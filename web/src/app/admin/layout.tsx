@@ -1,0 +1,65 @@
+/* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
+import { Menu, Smartphone } from "lucide-react";
+import { AdminNav } from "@/components/admin/nav";
+import { Avatar } from "@/components/ui/avatar";
+import { listIzin } from "@/lib/repo/izin";
+import { getBranding } from "@/lib/repo/settings";
+import { requireAdmin } from "@/lib/session";
+import { fileUrl } from "@/lib/ui";
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const me = await requireAdmin();
+  const [b, menunggu] = await Promise.all([getBranding(), listIzin({ status: "Menunggu" })]);
+  const badges = { "/admin/izin": menunggu.length };
+
+  const brand = (
+    <Link href="/admin" className="flex items-center gap-2.5 px-2">
+      <img src={b.logo} alt="" width={36} height={36} className="size-9 rounded-xl border border-line bg-white object-contain p-0.5" />
+      <div className="leading-tight">
+        <p className="font-bold tracking-tight">{b.name}</p>
+        <p className="text-xs text-muted">Panel Admin</p>
+      </div>
+    </Link>
+  );
+  const footer = (
+    <div className="space-y-2 border-t border-line pt-3">
+      <Link href="/beranda" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
+        <Smartphone className="size-4" /> Tampilan guru (absen saya)
+      </Link>
+      <Link href="/profil" className="flex items-center gap-2.5 px-3 py-1">
+        <Avatar name={me.nama} src={fileUrl(me.foto_profil)} size={32} />
+        <span className="truncate text-sm font-medium">{me.nama}</span>
+      </Link>
+    </div>
+  );
+
+  return (
+    <div className="min-h-dvh lg:flex">
+      {/* Sidebar desktop */}
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-5 border-r border-line bg-white p-4 lg:flex">
+        {brand}
+        <nav className="flex-1 overflow-y-auto" aria-label="Menu admin">
+          <AdminNav badges={badges} />
+        </nav>
+        {footer}
+      </aside>
+
+      {/* Header HP / tablet */}
+      <details className="group sticky top-0 z-30 border-b border-line bg-white lg:hidden">
+        <summary className="flex list-none items-center justify-between p-3 [&::-webkit-details-marker]:hidden">
+          {brand}
+          <span className="grid size-10 place-items-center rounded-xl border border-line" aria-label="Menu">
+            <Menu className="size-5" />
+          </span>
+        </summary>
+        <nav className="max-h-[75dvh] overflow-y-auto p-3 pt-0" aria-label="Menu admin">
+          <AdminNav badges={badges} />
+          <div className="mt-3">{footer}</div>
+        </nav>
+      </details>
+
+      <main className="min-w-0 flex-1 p-4 lg:p-8">{children}</main>
+    </div>
+  );
+}

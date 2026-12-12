@@ -1,0 +1,75 @@
+import "server-only";
+import { menitTelat } from "./attendance";
+import type { Absensi } from "./repo/absensi";
+import { izinOn, type Izin } from "./repo/izin";
+import type { Pegawai } from "./repo/pegawai";
+import type { Settings } from "./repo/settings";
+import { daysOfPeriod } from "./time";
+
+export type HariStatus = "Hadir" | "Telat" | "Izin" | "Sakit" | "Cuti" | "Alpa" | "Libur" | "Belum";
+
+export type RekapHari = { date: string; status: HariStatus; absen?: Absensi; izin?: Izin };
+
+export type RekapPegawai = {
+  pegawai: Pick<Pegawai, "id" | "nip" | "nama" | "jabatan">;
+  hadir: number;
+  telat: number;
+  menitTelat: number;
+  izin: number;
+  sakit: number;
+  cuti: number;
+  alpa: number;
+  pulangCepat: number;
+  hariKerja: number;
+  days: RekapHari[];
+};
+
+/** Rekap kehadiran satu periode (YYYY-MM), dihitung sampai `today`. */
+export function rekapPeriode(period: string, pegawai: Pegawai[], absensi: Absensi[], izin: Izin[], s: Settings, today: string): RekapPegawai[] {
+  const days = daysOfPeriod(period);
+  const byKey = new Map(absensi.map((a) => [`${a.pegawai_id}|${a.tanggal}`, a]));
+
+  return pegawai.map((p) => {
+    const r: RekapPegawai = {
+      pegawai: { id: p.id, nip: p.nip, nama: p.nama, jabatan: p.jabatan },
+      hadir: 0,
+      telat: 0,
+      menitTelat: 0,
+      izin: 0,
+      sakit: 0,
+      cuti: 0,
+      alpa: 0,
+      pulangCepat: 0,
+      hariKerja: 0,
+      days: [],
+    };
+    for (const d of days) {
+      const a = byKey.get(`${p.id}|${d.date}`);
+      const kerja = s.hari_kerja.includes(d.isoDay);
+      let status: HariStatus;
+      const iz = izinOn(izin, p.id, d.date);
+      if (a) {
+        status = a.status_masuk === "Telat" ? "Telat" : "Hadir";
+        r.hadir++;
+        if (status === "Telat") {
+          r.telat++;
+          r.menitTelat += menitTelat(a.jam_masuk, s);
+        }
+        if (a.status_pulang === "Pulang Cepat") r.pulangCepat++;
+      } else if (!kerja) status = "Libur";
+      else if (iz) {
+        status = iz.jenis;
+        if (iz.jenis === "Sakit") r.sakit++;
+        else if (iz.jenis === "Cuti") r.cuti++;
+        else r.izin++;
+      } else if (d.date >= today) status = "Belum";
+      else {
+        status = "Alpa";
+        r.alpa++;
+      }
+      if (kerja && d.date <= today) r.hariKerja++;
+      r.days.push({ date: d.date, status, absen: a, izin: iz });
+    }
+    return r;
+  });
+}

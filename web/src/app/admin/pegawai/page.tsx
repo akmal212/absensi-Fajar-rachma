@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import { btnGhost, inputSm, PageHead, Table, td, th } from "@/components/admin/ui";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { listPegawai } from "@/lib/repo/pegawai";
+import { fileUrl } from "@/lib/ui";
+import { PegawaiEditor, ResetPasswordBtn } from "./editor";
+
+export const metadata: Metadata = { title: "Pegawai" };
+
+export default async function PegawaiPage({ searchParams }: { searchParams: Promise<{ q?: string; nonaktif?: string }> }) {
+  const sp = await searchParams;
+  const q = (sp.q ?? "").toLowerCase();
+  const all = await listPegawai();
+  const list = all
+    .filter((p) => (sp.nonaktif ? true : p.aktif))
+    .filter((p) => !q || `${p.nama} ${p.nip} ${p.jabatan}`.toLowerCase().includes(q))
+    .sort((a, b) => a.nama.localeCompare(b.nama));
+
+  return (
+    <>
+      <PageHead title="Pegawai" desc={`${all.filter((p) => p.aktif).length} aktif · data tersimpan di sheet "Pegawai" dan bisa diedit langsung di sana`}>
+        <PegawaiEditor />
+      </PageHead>
+      <form className="mb-4 flex flex-wrap items-center gap-2">
+        <input name="q" defaultValue={sp.q} placeholder="Cari nama / NIP…" className={`${inputSm} w-64`} />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="nonaktif" value="1" defaultChecked={!!sp.nonaktif} className="size-4 accent-[var(--brand)]" /> Tampilkan nonaktif
+        </label>
+        <button className={btnGhost}>Cari</button>
+      </form>
+      <Table empty={list.length === 0}>
+        <thead>
+          <tr>
+            <th className={th}>Nama</th>
+            <th className={th}>NIP</th>
+            <th className={th}>Role</th>
+            <th className={th}>Login</th>
+            <th className={th}>Rekening</th>
+            <th className={th}>Finger</th>
+            <th className={th}>Status</th>
+            <th className={th}></th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((p) => (
+            <tr key={p.id} className={p.aktif ? "" : "opacity-60"}>
+              <td className={td}>
+                <div className="flex items-center gap-2.5">
+                  <Avatar name={p.nama} src={fileUrl(p.foto_profil)} size={34} />
+                  <div>
+                    <p className="font-medium">{p.nama}</p>
+                    <p className="text-xs text-muted">{p.jabatan}</p>
+                  </div>
+                </div>
+              </td>
+              <td className={`${td} tabular-nums`}>{p.nip}</td>
+              <td className={td}>{p.role === "admin" ? <Badge tone="Perlu Review">Admin</Badge> : "Guru"}</td>
+              <td className={`${td} text-xs`}>
+                {p.password_hash ? "Password" : <span className="text-amber-700">Password = NIP</span>}
+                {p.email_google && <span className="block text-muted">Google: {p.email_google}</span>}
+              </td>
+              <td className={`${td} text-xs`}>{p.no_rekening ? `${p.bank} ${p.no_rekening}` : <span className="text-amber-700">Belum diisi</span>}</td>
+              <td className={`${td} tabular-nums`}>{p.finger_id || "—"}</td>
+              <td className={td}>{p.aktif ? <Badge tone="Tepat">Aktif</Badge> : <Badge tone="Ditolak">Nonaktif</Badge>}</td>
+              <td className={td}>
+                <div className="flex">
+                  <PegawaiEditor
+                    p={{
+                      id: p.id, nip: p.nip, nama: p.nama, jabatan: p.jabatan, role: p.role, email_google: p.email_google, email_notifikasi: p.email_notifikasi,
+                      bank: p.bank, no_rekening: p.no_rekening, nama_pemilik_rekening: p.nama_pemilik_rekening, finger_id: p.finger_id, device_id: p.device_id, aktif: p.aktif,
+                    }}
+                  />
+                  <ResetPasswordBtn id={p.id} nama={p.nama} />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </>
+  );
+}

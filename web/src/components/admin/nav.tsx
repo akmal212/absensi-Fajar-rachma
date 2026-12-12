@@ -1,0 +1,41 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { CalendarCheck2, ClipboardList, Cpu, FileSpreadsheet, LayoutDashboard, ScrollText, Settings, Users, Wallet } from "lucide-react";
+
+export const ADMIN_MENU = [
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/absensi", label: "Absensi", icon: CalendarCheck2 },
+  { href: "/admin/pegawai", label: "Pegawai", icon: Users },
+  { href: "/admin/izin", label: "Izin & Cuti", icon: ClipboardList },
+  { href: "/admin/gaji", label: "Gaji", icon: Wallet },
+  { href: "/admin/rekap", label: "Rekap & Export", icon: FileSpreadsheet },
+  { href: "/admin/perangkat", label: "Hubungkan Perangkat", icon: Cpu },
+  { href: "/admin/pengaturan", label: "Pengaturan", icon: Settings },
+  { href: "/admin/audit", label: "Audit Log", icon: ScrollText },
+];
+
+export function AdminNav({ badges = {} }: { badges?: Record<string, number> }) {
+  const path = usePathname();
+  return (
+    <ul className="space-y-0.5">
+      {ADMIN_MENU.map(({ href, label, icon: Icon }) => {
+        const active = href === "/admin" ? path === href : path.startsWith(href);
+        const b = badges[href];
+        return (
+          <li key={href}>
+            <Link
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${active ? "bg-brand text-white" : "text-ink/80 hover:bg-brand-50"}`}
+            >
+              <Icon className="size-[18px]" />
+              <span className="flex-1">{label}</span>
+              {b ? <span className={`rounded-full px-1.5 text-[11px] font-bold ${active ? "bg-white/25" : "bg-red-500 text-white"}`}>{b}</span> : null}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

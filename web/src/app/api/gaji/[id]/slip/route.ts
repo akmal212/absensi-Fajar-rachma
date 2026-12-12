@@ -1,0 +1,30 @@
+import { promises as fs } from "fs";
+import path from "path";
+import { readFile } from "@/lib/files";
+import { renderSlip } from "@/lib/pdf/slip";
+import { listGaji } from "@/lib/repo/gaji";
+import { getPegawai } from "@/lib/repo/pegawai";
+import { getSettings } from "@/lib/repo/settings";
+import { apiUser, handle, HttpError } from "@/lib/session";
+
+export const runtime = "nodejs";
+
+export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const me = await apiUser();
+  const { id } = await ctx.params;
+  const g = (await listGaji()).find((x) => x.id === id);
+  if (!g) throw new HttpError(404, "Data gaji tidak ditemukan");
+  if (me.role !== "admin" && g.pegawai_id !== me.id) throw new HttpError(403, "Bukan slip milikmu");
+
+  const [s, p] = await Promise.all([getSettings(), getPegawai(g.pegawai_id)]);
+  let logo: Buffer | undefined;
+  const custom = s.logo_file_id ? await readFile(s.logo_file_id) : null;
+  if (custom && /png|jpe?g/.test(custom.mime)) logo = custom.data;
+  else logo = await fs.readFile(path.join(process.cwd(), "public", "logo.png")).catch(() => undefined);
+
+  const pdf = await renderSlip(g, { school: s.nama_sekolah, color: s.warna_utama, logo, nip: p?.nip ?? "", jabatan: p?.jabatan ?? "" });
+  const name = `Slip-Gaji-${g.periode}-${g.nama.replace(/[^\w]+/g, "-")}.pdf`;
+  return new Response(new Uint8Array(pdf), {
+    headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${name}"`, "Cache-Control": "private, no-store" },
+  });
+});
