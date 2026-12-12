@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Absensi & Gaji Fajar Rachma
 
-## Getting Started
+Web app absensi guru/karyawan: check-in/out dengan **foto + lokasi (geofence)**, mesin **fingerprint ESP32**,
+izin/cuti, rekap & export, **gaji + notifikasi**, audit log. Database **Google Sheets**, foto **Google Drive**.
+Tampilan guru mobile-first (ada **Mode Ringan** untuk HP spek rendah), admin berupa panel desktop.
 
-First, run the development server:
-
+## Coba cepat (tanpa Google)
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
+Tanpa kredensial Google, data disimpan di folder `.data/` (khusus uji coba).
+Akun contoh: admin `admin` / `admin123`; guru NIP `198701012010011001` (password awal = NIP).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup produksi (sekali saja)
+1. **Google Sheet**: buat spreadsheet kosong, salin ID dari URL-nya ke `SPREADSHEET_ID`.
+2. **Service account** (Google Cloud Console): aktifkan *Google Sheets API* → buat Service Account → buat key JSON.
+   Isi `GOOGLE_SERVICE_ACCOUNT_EMAIL` (`client_email`) dan `GOOGLE_PRIVATE_KEY` (`private_key`).
+   **Share spreadsheet ke email service account itu sebagai Editor.**
+3. Jalankan `ADMIN_NIP=admin ADMIN_PASSWORD=ganti-ini npm run setup:sheet` → membuat semua tab, dropdown, pengaturan awal, dan akun admin.
+4. **Drive & Email**: di Google Cloud aktifkan *Drive API* dan *Gmail API*, buat *OAuth client* (Web application) dengan redirect
+   `http://localhost:53682/callback`, isi `GOOGLE_OAUTH_CLIENT_ID/SECRET`, lalu `npm run google:token` (login dengan akun Google sekolah) dan salin `GOOGLE_REFRESH_TOKEN`.
+5. **Login Google (opsional)**: buat OAuth client lain dengan redirect `https://DOMAIN/api/auth/callback/google` → `AUTH_GOOGLE_ID/SECRET`.
+6. Deploy ke Vercel (root directory: `web`), isi semua variabel dari `.env.example`, set `APP_URL`.
+7. Login admin → **Pengaturan**: atur titik sekolah di peta, radius, jam kerja, logo, warna.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Mengelola data
+Semua data ada di Google Sheet dan boleh diedit langsung (tambah pegawai, ubah jam, isi gaji). Kolom dibaca berdasarkan **nama header**,
+jadi urutan kolom boleh digeser. Jangan mengganti nama header. Password kosong = sama dengan NIP.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Perangkat ESP32
+Perangkat berbicara lewat HTTPS ke API (semua JSON, cocok di Vercel):
 
-## Learn More
+| Endpoint | Fungsi |
+|---|---|
+| `POST /api/device/pair/start` `{serial}` | minta kode 6 digit (tampil di LCD) |
+| `POST /api/device/pair/status` `{serial, code}` | polling tiap ±3 dtk; setelah admin klaim, menerima `device_id` + `token` **sekali** |
+| `POST /api/device/attendance` `{events:[{finger_id, ts}]}` | kirim scan (batch untuk log offline). Header `Authorization: Bearer <token>` |
+| `POST /api/device/heartbeat` `{firmware?, done?}` | tiap ±60 dtk: waktu server (sinkron RTC) + perintah (mis. enroll) |
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`ts` = `"YYYY-MM-DD HH:mm:ss"` (WIB, dari RTC) atau epoch detik. Event yang sama tidak diproses dua kali, jadi aman dikirim ulang.
+Uji tanpa hardware: `node scripts/simulate-device.mjs pair | scan <finger_id> | batch <id@ts,...> | heartbeat`.
+Admin menghubungkan perangkat di **Admin → Hubungkan Perangkat** dengan memasukkan kode dari LCD.

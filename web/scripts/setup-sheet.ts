@@ -1,0 +1,98 @@
+/**
+ * Menyiapkan Google Sheet: membuat semua tab + header, dropdown validasi,
+ * format teks (agar NIP / no. rekening tidak kehilangan angka 0), dan data awal.
+ *
+ *   npm run setup:sheet                       (aman dijalankan ulang, tidak menimpa data)
+ *   ADMIN_NIP=admin ADMIN_PASSWORD=rahasia npm run setup:sheet   (buat akun admin pertama)
+ */
+import { config } from "dotenv";
+import bcrypt from "bcryptjs";
+import { JWT } from "google-auth-library";
+import { sheets as sheetsApi } from "@googleapis/sheets";
+import { DEFAULT_SETTINGS, DROPDOWNS, TABS, TEXT_COLUMNS, type TabName } from "../src/lib/schema";
+
+config({ path: ".env.local" });
+config();
+
+const id = process.env.SPREADSHEET_ID;
+const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+const key = (process.env.GOOGLE_PRIVATE_KEY ?? "").replace(/\\n/g, "\n");
+if (!id || !email || !key) {
+  console.error("Isi SPREADSHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY di .env.local dulu (lihat README).");
+  process.exit(1);
+}
+
+const api = sheetsApi({ version: "v4", auth: new JWT({ email, key, scopes: ["https://www.googleapis.com/auth/spreadsheets"] }) });
+const ROWS = 2000;
+
+async function main() {
+  const meta = await api.spreadsheets.get({ spreadsheetId: id! });
+  const existing = new Map((meta.data.sheets ?? []).map((s) => [s.properties!.title!, s.properties!.sheetId!]));
+
+  // 1) Buat tab yang belum ada
+  const add = (Object.keys(TABS) as TabName[]).filter((t) => !existing.has(t));
+  if (add.length)
+    await api.spreadsheets.batchUpdate({
+      spreadsheetId: id!,
+      requestBody: { requests: add.map((title) => ({ addSheet: { properties: { title, gridProperties: { frozenRowCount: 1 } } } })) },
+    });
+  const after = await api.spreadsheets.get({ spreadsheetId: id! });
+  const sheetId = new Map((after.data.sheets ?? []).map((s) => [s.properties!.title!, s.properties!.sheetId!]));
+
+  for (const tab of Object.keys(TABS) as TabName[]) {
+    const cols = [...TABS[tab]] as string[];
+    // 2) Header: hanya ditulis jika baris 1 kosong, atau menambah kolom yang hilang di kanan
+    const cur = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: `${tab}!1:1` })).data.values?.[0]?.map(String) ?? [];
+    const missing = cols.filter((c) => !cur.includes(c));
+    const header = [...cur, ...missing];
+    if (missing.length) {
+      await api.spreadsheets.values.update({ spreadsheetId: id!, range: `${tab}!A1`, valueInputOption: "RAW", requestBody: { values: [header] } });
+      console.log(`  ${tab}: header ${cur.length ? "ditambah " + missing.join(", ") : "dibuat"}`);
+    }
+
+    // 3) Format: header tebal, kolom teks, dropdown
+    const sid = sheetId.get(tab)!;
+    const reqs: object[] = [
+      { repeatCell: { range: { sheetId: sid, startRowIndex: 0, endRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: true }, backgroundColor: { red: 0.88, green: 0.96, blue: 0.92 } } }, fields: "userEnteredFormat(textFormat,backgroundColor)" } },
+    ];
+    for (const c of TEXT_COLUMNS[tab] ?? []) {
+      const i = header.indexOf(c);
+      if (i >= 0) reqs.push({ repeatCell: { range: { sheetId: sid, startRowIndex: 1, endRowIndex: ROWS, startColumnIndex: i, endColumnIndex: i + 1 }, cell: { userEnteredFormat: { numberFormat: { type: "TEXT" } } }, fields: "userEnteredFormat.numberFormat" } });
+    }
+    for (const [c, values] of Object.entries(DROPDOWNS[tab] ?? {})) {
+      const i = header.indexOf(c);
+      if (i >= 0)
+        reqs.push({ setDataValidation: { range: { sheetId: sid, startRowIndex: 1, endRowIndex: ROWS, startColumnIndex: i, endColumnIndex: i + 1 }, rule: { condition: { type: "ONE_OF_LIST", values: values.map((v) => ({ userEnteredValue: v })) }, showCustomUi: true, strict: false } } });
+    }
+    await api.spreadsheets.batchUpdate({ spreadsheetId: id!, requestBody: { requests: reqs } });
+  }
+
+  // 4) Pengaturan awal (hanya key yang belum ada)
+  const set = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pengaturan!A2:A" })).data.values?.flat().map(String) ?? [];
+  const toAdd = DEFAULT_SETTINGS.filter((s) => !set.includes(s.key));
+  if (toAdd.length) {
+    await api.spreadsheets.values.append({ spreadsheetId: id!, range: "Pengaturan", valueInputOption: "RAW", requestBody: { values: toAdd.map((s) => [s.key, s.value, s.keterangan]) } });
+    console.log(`  Pengaturan: ${toAdd.length} baris awal ditambahkan`);
+  }
+
+  // 5) Akun admin pertama (opsional)
+  const nip = process.env.ADMIN_NIP;
+  const pw = process.env.ADMIN_PASSWORD;
+  if (nip && pw) {
+    const head = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pegawai!1:1" })).data.values![0].map(String);
+    const rows = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pegawai", valueRenderOption: "UNFORMATTED_VALUE" })).data.values ?? [];
+    if (rows.slice(1).some((r) => String(r[head.indexOf("nip")] ?? "") === nip)) console.log(`  Pegawai: NIP ${nip} sudah ada, dilewati`);
+    else {
+      const rec: Record<string, string> = { id: "ADMIN1", nip, nama: "Administrator", jabatan: "Admin", role: "admin", aktif: "Ya", password_hash: await bcrypt.hash(pw, 10) };
+      await api.spreadsheets.values.append({ spreadsheetId: id!, range: "Pegawai", valueInputOption: "RAW", requestBody: { values: [head.map((h) => rec[h] ?? "")] } });
+      console.log(`  Pegawai: admin "${nip}" dibuat`);
+    }
+  }
+  console.log("Selesai. Sheet siap dipakai.");
+}
+
+main().catch((e) => {
+  console.error("Gagal:", e?.response?.data?.error?.message ?? e.message);
+  console.error("Pastikan sheet sudah di-share (Editor) ke:", email);
+  process.exit(1);
+});

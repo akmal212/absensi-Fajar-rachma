@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import { FileSpreadsheet, FileText } from "lucide-react";
+import { btnGhost, PageHead, Table, td, th } from "@/components/admin/ui";
+import { MonthNav, validPeriod } from "@/components/ui/month-nav";
+import { loadRekap } from "@/lib/rekap-data";
+import { nowParts } from "@/lib/time";
+
+export const metadata: Metadata = { title: "Rekap & Export" };
+
+const CELL: Record<string, string> = {
+  Hadir: "bg-emerald-100 text-emerald-800", Telat: "bg-amber-100 text-amber-800", Izin: "bg-sky-100 text-sky-800", Sakit: "bg-sky-100 text-sky-800",
+  Cuti: "bg-sky-100 text-sky-800", Alpa: "bg-red-100 text-red-700", Libur: "bg-slate-100 text-slate-400", Belum: "bg-white text-slate-300",
+};
+const KODE: Record<string, string> = { Hadir: "H", Telat: "T", Izin: "I", Sakit: "S", Cuti: "C", Alpa: "A", Libur: "·", Belum: "" };
+
+export default async function Rekap({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  const n = nowParts();
+  const period = validPeriod((await searchParams).p, n.period);
+  const { rekap } = await loadRekap(period);
+  const days = rekap[0]?.days ?? [];
+
+  return (
+    <>
+      <PageHead title="Rekap & Export" desc="Rekap bulanan per guru. Alpa = hari kerja tanpa absen dan tanpa izin yang disetujui.">
+        <a href={`/api/admin/rekap?p=${period}&format=xlsx`} className={btnGhost}>
+          <FileSpreadsheet className="size-4" /> Excel
+        </a>
+        <a href={`/api/admin/rekap?p=${period}&format=pdf`} className={btnGhost}>
+          <FileText className="size-4" /> PDF
+        </a>
+      </PageHead>
+      <div className="mb-4 max-w-xs">
+        <MonthNav period={period} base="/admin/rekap" />
+      </div>
+
+      <Table empty={rekap.length === 0}>
+        <thead>
+          <tr>
+            <th className={th}>Nama</th>
+            <th className={`${th} text-center`}>Hadir</th>
+            <th className={`${th} text-center`}>Telat</th>
+            <th className={`${th} text-center`}>Menit</th>
+            <th className={`${th} text-center`}>Izin</th>
+            <th className={`${th} text-center`}>Sakit</th>
+            <th className={`${th} text-center`}>Cuti</th>
+            <th className={`${th} text-center`}>Alpa</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rekap.map((r) => (
+            <tr key={r.pegawai.id}>
+              <td className={`${td} font-medium`}>{r.pegawai.nama}</td>
+              <td className={`${td} text-center tabular-nums`}>{r.hadir}</td>
+              <td className={`${td} text-center tabular-nums text-amber-700`}>{r.telat}</td>
+              <td className={`${td} text-center tabular-nums text-muted`}>{r.menitTelat}</td>
+              <td className={`${td} text-center tabular-nums`}>{r.izin}</td>
+              <td className={`${td} text-center tabular-nums`}>{r.sakit}</td>
+              <td className={`${td} text-center tabular-nums`}>{r.cuti}</td>
+              <td className={`${td} text-center font-semibold tabular-nums ${r.alpa ? "text-red-600" : ""}`}>{r.alpa}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+
+      <h2 className="mb-3 mt-8 font-semibold">Kalender kehadiran</h2>
+      <div className="card overflow-x-auto p-3">
+        <table className="text-[11px]">
+          <thead>
+            <tr>
+              <th className="sticky left-0 bg-white px-2 py-1 text-left">Nama</th>
+              {days.map((d) => (
+                <th key={d.date} className="w-6 px-0.5 py-1 font-medium text-muted">
+                  {d.date.slice(8)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rekap.map((r) => (
+              <tr key={r.pegawai.id}>
+                <td className="sticky left-0 whitespace-nowrap bg-white px-2 py-0.5 font-medium">{r.pegawai.nama}</td>
+                {r.days.map((d) => (
+                  <td key={d.date} className="p-0.5">
+                    <span title={`${d.date}: ${d.status}`} className={`grid size-6 place-items-center rounded font-semibold ${CELL[d.status]}`}>
+                      {KODE[d.status]}
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-3 text-xs text-muted">H=Hadir · T=Telat · I=Izin · S=Sakit · C=Cuti · A=Alpa · ·=Libur</p>
+      </div>
+    </>
+  );
+}

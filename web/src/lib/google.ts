@@ -14,9 +14,9 @@ export const env = {
 };
 
 /** Sheets tersedia jika service account + spreadsheet sudah diisi. */
-export const useSheets = () => Boolean(env.spreadsheetId && env.saEmail && env.saKey);
+export const hasSheets = () => Boolean(env.spreadsheetId && env.saEmail && env.saKey);
 /** Drive & Gmail tersedia jika refresh token akun sekolah sudah diisi. */
-export const useOAuth = () => Boolean(env.oauthId && env.oauthSecret && env.refreshToken);
+export const hasOAuth = () => Boolean(env.oauthId && env.oauthSecret && env.refreshToken);
 
 let jwt: JWT | null = null;
 export function serviceAccount() {

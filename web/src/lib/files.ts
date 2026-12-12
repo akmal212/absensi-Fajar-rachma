@@ -3,7 +3,7 @@ import { drive as driveApi, type drive_v3 } from "@googleapis/drive";
 import { promises as fs } from "fs";
 import path from "path";
 import { Readable } from "stream";
-import { env, schoolAccount, useOAuth } from "./google";
+import { env, schoolAccount, hasOAuth } from "./google";
 
 /**
  * Penyimpanan file (foto absensi, lampiran izin, bukti transfer, logo).
@@ -16,7 +16,10 @@ const drive = () => (api ??= driveApi({ version: "v3", auth: schoolAccount() }))
 
 const folderCache = new Map<string, string>();
 
-async function ensureFolder(parts: string[]) {
+async function ensureFolder(names: string[]) {
+  // Scope drive.file hanya mengakses folder/file buatan aplikasi, jadi semuanya
+  // ditaruh di dalam satu folder induk yang dibuat aplikasi sendiri.
+  const parts = env.driveRoot ? names : ["Absensi Fajar Rachma", ...names];
   let parent = env.driveRoot || "root";
   for (const name of parts) {
     const key = `${parent}/${name}`;
@@ -41,7 +44,7 @@ async function ensureFolder(parts: string[]) {
 
 /** Simpan file, kembalikan ID (Drive file ID atau nama file lokal). */
 export async function saveFile(opts: { data: Buffer; mime: string; name: string; folder: string[] }) {
-  if (!useOAuth()) {
+  if (!hasOAuth()) {
     await fs.mkdir(LOCAL_DIR, { recursive: true });
     const ext = opts.mime.split("/")[1]?.replace("jpeg", "jpg") ?? "bin";
     const id = `local_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -66,7 +69,7 @@ export async function readFile(id: string): Promise<{ data: Buffer; mime: string
       const mime = ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
       return { data, mime };
     }
-    if (!useOAuth()) return null;
+    if (!hasOAuth()) return null;
     const meta = await drive().files.get({ fileId: id, fields: "mimeType" });
     const res = await drive().files.get({ fileId: id, alt: "media" }, { responseType: "arraybuffer" });
     return { data: Buffer.from(res.data as ArrayBuffer), mime: meta.data.mimeType ?? "application/octet-stream" };

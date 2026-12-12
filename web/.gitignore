@@ -42,3 +42,6 @@ next-env.d.ts
 
 # database & file lokal (mode dev)
 /.data
+
+# token simulator perangkat
+/scripts/.device.json

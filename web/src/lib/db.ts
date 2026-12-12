@@ -2,7 +2,7 @@ import "server-only";
 import { sheets as sheetsApi, type sheets_v4 } from "@googleapis/sheets";
 import { promises as fs } from "fs";
 import path from "path";
-import { env, serviceAccount, useSheets } from "./google";
+import { env, serviceAccount, hasSheets } from "./google";
 import { TABS, type TabName } from "./schema";
 import { seedLocalDb } from "./seed";
 
@@ -145,7 +145,7 @@ class LocalBackend implements Backend {
 /* ---------------- API publik + cache ringan ---------------- */
 
 const g = globalThis as unknown as { __db?: Backend; __dbCache?: Map<string, { at: number; rows: Row[] }> };
-const backend = () => (g.__db ??= useSheets() ? new SheetsBackend() : new LocalBackend());
+const backend = () => (g.__db ??= hasSheets() ? new SheetsBackend() : new LocalBackend());
 const cache = (g.__dbCache ??= new Map());
 
 /** Tab yang jarang berubah di-cache sebentar untuk hemat kuota Sheets API. */
@@ -179,7 +179,7 @@ export const db = {
     await this.update(tab, row._row, patch);
     return { ...row, ...Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, toStr(v)])) } as Row;
   },
-  isLocal: () => !useSheets(),
+  isLocal: () => !hasSheets(),
 };
 
 export const newId = (prefix = "") =>
