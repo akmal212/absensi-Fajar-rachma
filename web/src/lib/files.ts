@@ -45,6 +45,8 @@ async function ensureFolder(names: string[]) {
 /** Simpan file, kembalikan ID (Drive file ID atau nama file lokal). */
 export async function saveFile(opts: { data: Buffer; mime: string; name: string; folder: string[] }) {
   if (!hasOAuth()) {
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_DB !== "1")
+      throw new Error("Penyimpanan foto (Google Drive) belum dikonfigurasi. Hubungi admin.");
     await fs.mkdir(LOCAL_DIR, { recursive: true });
     const ext = opts.mime.split("/")[1]?.replace("jpeg", "jpg") ?? "bin";
     const id = `local_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;

@@ -145,7 +145,14 @@ class LocalBackend implements Backend {
 /* ---------------- API publik + cache ringan ---------------- */
 
 const g = globalThis as unknown as { __db?: Backend; __dbCache?: Map<string, { at: number; rows: Row[] }> };
-const backend = () => (g.__db ??= hasSheets() ? new SheetsBackend() : new LocalBackend());
+/** Database lokal hanya untuk development. Di produksi tanpa Google Sheets, tolak dengan jelas (bukan diam-diam memakai akun contoh). */
+function createBackend(): Backend {
+  if (hasSheets()) return new SheetsBackend();
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_DB !== "1")
+    throw new Error("Google Sheets belum dikonfigurasi (isi SPREADSHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY).");
+  return new LocalBackend();
+}
+const backend = () => (g.__db ??= createBackend());
 const cache = (g.__dbCache ??= new Map());
 
 /** Tab yang jarang berubah di-cache sebentar untuk hemat kuota Sheets API. */
