@@ -1,7 +1,12 @@
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { registerStdFonts } from "pdfkit";
+import Helvetica from "pdfkit/standard-fonts/Helvetica";
+import HelveticaBold from "pdfkit/standard-fonts/HelveticaBold";
 import type { Gaji } from "../repo/gaji";
 import { money } from "../repo/gaji";
 import { formatPeriode, formatTanggal, rupiah } from "../time";
+
+registerStdFonts(Helvetica, HelveticaBold);
 
 const st = StyleSheet.create({
   page: { padding: 36, fontSize: 10, fontFamily: "Helvetica", color: "#14201b" },
