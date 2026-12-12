@@ -31,7 +31,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signIn({ account, profile }) {
       if (account?.provider !== "google") return true;
       const p = profile?.email ? await findByEmail(profile.email) : null;
-      if (!p || !p.aktif || profile?.email_verified === false) return "/login?error=google-tidak-terdaftar";
+      if (!p || !p.aktif || p.role !== "admin" || profile?.email_verified === false) return "/login?error=google-tidak-terdaftar";
       return true;
     },
     async jwt({ token, user, account, profile }) {

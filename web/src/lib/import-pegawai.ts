@@ -1,0 +1,96 @@
+// Logika murni (tanpa akses database) untuk import pegawai dari CSV.
+
+export const IMPORT_COLUMNS = ["nip", "nama", "jabatan", "email_notifikasi", "bank", "no_rekening", "nama_pemilik_rekening", "role", "finger_id"] as const;
+export const MAX_ROWS = 500;
+
+/** Parser CSV: mendukung tanda kutip, BOM, pemisah koma / titik koma / tab (Excel Indonesia memakai titik koma). */
+export function parseCsv(text: string): string[][] {
+  text = text.replace(/^\uFEFF/, "");
+  const first = text.split(/\r?\n/, 1)[0] ?? "";
+  const sep = [";", ",", "\t"].map((c) => ({ c, n: first.split(c).length })).sort((a, b) => b.n - a.n)[0].c;
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cur = "";
+  let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === sep) {
+      row.push(cur);
+      cur = "";
+    }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur);
+      cur = "";
+      if (row.some((c) => c.trim() !== "")) rows.push(row);
+      row = [];
+    } else cur += ch;
+  }
+  row.push(cur);
+  if (row.some((c) => c.trim() !== "")) rows.push(row);
+  return rows;
+}
+
+export type ImportRow = {
+  line: number; // nomor baris di file (header = 1)
+  status: "baru" | "lewati" | "error";
+  pesan: string;
+  data: Record<(typeof IMPORT_COLUMNS)[number], string>;
+};
+
+const norm = (h: string) => h.trim().toLowerCase().replace(/[\s-]+/g, "_");
+const ALIAS: Record<string, string> = { no_rek: "no_rekening", norek: "no_rekening", email: "email_notifikasi", pemilik_rekening: "nama_pemilik_rekening", atas_nama: "nama_pemilik_rekening" };
+
+export function validateImport(rows: string[][], existingNips: Set<string>, existingFingers: Set<string>) {
+  if (!rows.length) return { error: "File kosong." } as const;
+  const head = rows[0].map((h) => ALIAS[norm(h)] ?? norm(h));
+  if (!head.includes("nip") || !head.includes("nama")) return { error: 'Baris pertama harus berisi judul kolom, minimal "nip" dan "nama". Unduh contoh file di halaman ini.' } as const;
+  const body = rows.slice(1);
+  if (!body.length) return { error: "Tidak ada baris data di bawah judul kolom." } as const;
+  if (body.length > MAX_ROWS) return { error: `Maksimal ${MAX_ROWS} baris per file (file ini ${body.length}).` } as const;
+
+  const seen = new Set<string>();
+  const fingers = new Set(existingFingers);
+  const out: ImportRow[] = body.map((cells, i) => {
+    const raw = Object.fromEntries(IMPORT_COLUMNS.map((c) => [c, (cells[head.indexOf(c)] ?? "").trim()])) as ImportRow["data"];
+    const d = { ...raw, no_rekening: raw.no_rekening.replace(/[\s.-]/g, ""), role: raw.role.toLowerCase() || "guru", email_notifikasi: raw.email_notifikasi.toLowerCase() };
+    const r = (status: ImportRow["status"], pesan = ""): ImportRow => ({ line: i + 2, status, pesan, data: d });
+
+    if (!d.nip && !d.nama) return r("lewati", "Baris kosong");
+    if (!d.nip) return r("error", "NIP kosong");
+    if (!d.nama) return r("error", "Nama kosong");
+    // Excel sering merusak angka panjang menjadi 1.98701E+17 atau menghapus nol di depan.
+    if (/^\d+([.,]\d+)?e\+?\d+$/i.test(d.nip)) return r("error", `NIP rusak oleh Excel (${d.nip}). Ubah format kolom NIP menjadi Teks sebelum mengetik.`);
+    if (/^\d+([.,]\d+)?e\+?\d+$/i.test(d.no_rekening)) return r("error", "No. rekening rusak oleh Excel. Ubah format kolom menjadi Teks.");
+    if (d.nip.length < 3 || d.nip.length > 30) return r("error", "NIP harus 3–30 karakter");
+    if (d.nama.length < 2 || d.nama.length > 80) return r("error", "Nama harus 2–80 karakter");
+    if (!["guru", "admin"].includes(d.role)) return r("error", 'Role harus "guru" atau "admin"');
+    if (d.email_notifikasi && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email_notifikasi)) return r("error", "Email tidak valid");
+    if (d.no_rekening && !/^\d{5,20}$/.test(d.no_rekening)) return r("error", "No. rekening harus 5–20 digit angka");
+    if (d.finger_id && !/^\d{1,3}$/.test(d.finger_id)) return r("error", "Finger ID harus angka 0–161");
+    if (d.finger_id && fingers.has(d.finger_id)) return r("error", `Finger ID ${d.finger_id} sudah dipakai`);
+    if (existingNips.has(d.nip)) return r("lewati", "NIP sudah terdaftar (tidak diubah)");
+    if (seen.has(d.nip)) return r("error", "NIP dobel di dalam file");
+    seen.add(d.nip);
+    if (d.finger_id) fingers.add(d.finger_id);
+    return r("baru");
+  });
+  return { rows: out } as const;
+}
+
+export const TEMPLATE_CSV =
+  "\uFEFF" +
+  [
+    IMPORT_COLUMNS.join(";"),
+    "198701012010011001;Budi Santoso;Guru Matematika;budi@gmail.com;BRI;123456789012;Budi Santoso;guru;",
+    "199003152015022002;Siti Aminah;Guru Bahasa Indonesia;;BCA;9876543210;Siti Aminah;guru;",
+    "199512202020121003;Andi Wijaya;Tata Usaha;;Mandiri;;;guru;",
+  ].join("\r\n") +
+  "\r\n";

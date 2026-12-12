@@ -10,8 +10,8 @@ import { loginGoogle } from "./actions";
 export const metadata: Metadata = { title: "Masuk" };
 
 const ERR: Record<string, string> = {
-  "google-tidak-terdaftar": "Email Google ini belum terdaftar. Minta admin mengisi email Google kamu di data pegawai.",
-  AccessDenied: "Email Google ini belum terdaftar. Minta admin mengisi email Google kamu di data pegawai.",
+  "google-tidak-terdaftar": "Login Google hanya untuk admin dan email harus terdaftar. Guru masuk dengan NIP dan password.",
+  AccessDenied: "Login Google hanya untuk admin dan email harus terdaftar. Guru masuk dengan NIP dan password.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -49,7 +49,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </div>
               <form action={loginGoogle}>
                 <button className="pressable w-full h-12 rounded-xl border border-line bg-white font-medium flex items-center justify-center gap-2">
-                  <GoogleIcon /> Masuk dengan Google
+                  <GoogleIcon /> Masuk admin dengan Google
                 </button>
               </form>
             </>

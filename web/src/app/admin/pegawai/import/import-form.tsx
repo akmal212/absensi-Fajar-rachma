@@ -1,0 +1,100 @@
+"use client";
+import { useActionState, useRef, useState } from "react";
+import { CheckCircle2, Download, FileUp } from "lucide-react";
+import { btnGhost, btnPrimary } from "@/components/admin/ui";
+import { Badge } from "@/components/ui/badge";
+import { importPegawai } from "./actions";
+
+const TONE = { baru: "Tepat", lewati: "Menunggu", error: "Ditolak" } as const;
+
+export function ImportForm() {
+  const [state, action, pending] = useActionState(importPegawai, null);
+  const [confirm, setConfirm] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const rows = state?.rows ?? [];
+  const n = { baru: rows.filter((r) => r.status === "baru").length, lewati: rows.filter((r) => r.status === "lewati").length, error: rows.filter((r) => r.status === "error").length };
+
+  return (
+    <div className="space-y-6">
+      <form ref={form} action={action} className="card space-y-4 p-5">
+        <input type="hidden" name="konfirmasi" value={confirm ? "1" : "0"} />
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="file"
+            name="file"
+            accept=".csv,.txt,text/csv"
+            required
+            onChange={() => setConfirm(false)}
+            className="block text-sm file:mr-3 file:h-10 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:font-medium file:text-brand-700"
+          />
+          <button disabled={pending} onClick={() => setConfirm(false)} className={btnGhost}>
+            <FileUp className="size-4" /> {pending && !confirm ? "Memeriksa…" : "Periksa file"}
+          </button>
+        </div>
+        {state?.error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
+
+        {state?.done !== undefined && (
+          <p role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            <CheckCircle2 className="size-5" /> {state.done} pegawai berhasil ditambahkan. Password awal mereka sama dengan NIP.
+          </p>
+        )}
+
+        {rows.length > 0 && state?.done === undefined && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-50 px-4 py-3">
+            <p className="text-sm">
+              <b>{n.baru}</b> akan ditambahkan · <b>{n.lewati}</b> dilewati · <b className={n.error ? "text-red-600" : ""}>{n.error}</b> bermasalah
+            </p>
+            <button
+              disabled={pending || n.baru === 0}
+              onClick={() => setConfirm(true)}
+              className={btnPrimary}
+              title={n.error ? "Baris bermasalah tidak ikut disimpan" : undefined}
+            >
+              {pending && confirm ? "Menyimpan…" : `Simpan ${n.baru} pegawai`}
+            </button>
+          </div>
+        )}
+      </form>
+
+      {rows.length > 0 && (
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-line">
+            <thead>
+              <tr className="text-left text-xs uppercase tracking-wide text-muted">
+                <th className="px-3 py-2.5">Baris</th>
+                <th className="px-3 py-2.5">NIP</th>
+                <th className="px-3 py-2.5">Nama</th>
+                <th className="px-3 py-2.5">Jabatan</th>
+                <th className="px-3 py-2.5">Rekening</th>
+                <th className="px-3 py-2.5">Hasil</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.line} className={r.status === "error" ? "bg-red-50/60" : ""}>
+                  <td className="px-3 py-2 tabular-nums text-muted">{r.line}</td>
+                  <td className="px-3 py-2 tabular-nums">{r.data.nip}</td>
+                  <td className="px-3 py-2 font-medium">{r.data.nama}</td>
+                  <td className="px-3 py-2 text-muted">{r.data.jabatan}</td>
+                  <td className="px-3 py-2 text-xs">{r.data.no_rekening ? `${r.data.bank} ${r.data.no_rekening}` : "—"}</td>
+                  <td className="px-3 py-2">
+                    <Badge tone={TONE[r.status]}>{r.status === "baru" ? "Baru" : r.status === "lewati" ? "Dilewati" : "Error"}</Badge>
+                    {r.pesan && <span className="ml-2 text-xs text-muted">{r.pesan}</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function TemplateLink() {
+  return (
+    <a href="/api/admin/pegawai/template" className={btnGhost}>
+      <Download className="size-4" /> Unduh contoh CSV
+    </a>
+  );
+}

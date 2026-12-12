@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Upload } from "lucide-react";
 import { btnGhost, inputSm, PageHead, Table, td, th } from "@/components/admin/ui";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +22,9 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHead title="Pegawai" desc={`${all.filter((p) => p.aktif).length} aktif · data tersimpan di sheet "Pegawai" dan bisa diedit langsung di sana`}>
+        <Link href="/admin/pegawai/import" className={btnGhost}>
+          <Upload className="size-4" /> Import CSV
+        </Link>
         <PegawaiEditor />
       </PageHead>
       <form className="mb-4 flex flex-wrap items-center gap-2">

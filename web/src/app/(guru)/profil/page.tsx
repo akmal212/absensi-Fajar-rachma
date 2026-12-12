@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { KeyRound, Landmark, LogOut, Mail } from "lucide-react";
-import { googleEnabled } from "@/auth";
 import { BackHeader } from "@/components/guru/back-header";
 import { requireUser } from "@/lib/session";
 import { fileUrl } from "@/lib/ui";
@@ -50,8 +49,8 @@ export default async function Profil() {
         <Section icon={Landmark} title="Rekening gaji" open={!me.no_rekening}>
           <RekeningForm bank={me.bank} noRek={me.no_rekening} nama={me.nama_pemilik_rekening || me.nama} />
         </Section>
-        <Section icon={Mail} title="Email & login Google">
-          <KontakForm emailNotif={me.email_notifikasi} emailGoogle={me.email_google} googleEnabled={googleEnabled} />
+        <Section icon={Mail} title="Email notifikasi">
+          <KontakForm emailNotif={me.email_notifikasi} />
         </Section>
         <Section icon={KeyRound} title="Ganti password" open={!me.password_hash}>
           <PasswordForm />

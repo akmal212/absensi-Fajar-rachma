@@ -6,7 +6,7 @@ import type { FormState } from "@/components/ui/form";
 import { BANKS } from "@/lib/banks";
 import { driveLink, fileFromForm, saveFile } from "@/lib/files";
 import { audit } from "@/lib/repo/audit";
-import { hashPassword, listPegawai, maskRekening, updatePegawai, verifyPassword } from "@/lib/repo/pegawai";
+import { hashPassword, maskRekening, updatePegawai, verifyPassword } from "@/lib/repo/pegawai";
 import { currentUser } from "@/lib/session";
 
 async function me() {
@@ -34,21 +34,15 @@ export async function saveRekening(_: FormState, form: FormData): Promise<FormSt
   return { ok: "Rekening tersimpan." };
 }
 
-const Kontak = z.object({
-  email_notifikasi: z.union([z.literal(""), z.email("Email tidak valid")]),
-  email_google: z.union([z.literal(""), z.email("Email Google tidak valid")]),
-});
+const Kontak = z.object({ email_notifikasi: z.union([z.literal(""), z.email("Email tidak valid")]) });
 
 export async function saveKontak(_: FormState, form: FormData): Promise<FormState> {
   const p = await me();
   const r = Kontak.safeParse(Object.fromEntries(form));
   if (!r.success) return { error: r.error.issues[0].message };
-  const g = r.data.email_google.toLowerCase();
-  if (g && (await listPegawai({ fresh: true })).some((x) => x.id !== p.id && x.email_google === g))
-    return { error: "Email Google ini sudah dipakai akun lain." };
-  await updatePegawai(p.id, { email_notifikasi: r.data.email_notifikasi.toLowerCase(), email_google: g });
+  await updatePegawai(p.id, { email_notifikasi: r.data.email_notifikasi.toLowerCase() });
   revalidatePath("/profil");
-  return { ok: "Kontak tersimpan." };
+  return { ok: "Email tersimpan." };
 }
 
 export async function changePassword(_: FormState, form: FormData): Promise<FormState> {

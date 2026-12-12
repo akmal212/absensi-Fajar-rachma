@@ -40,18 +40,15 @@ export function RekeningForm({ bank, noRek, nama }: { bank: string; noRek: strin
   );
 }
 
-export function KontakForm({ emailNotif, emailGoogle, googleEnabled }: { emailNotif: string; emailGoogle: string; googleEnabled: boolean }) {
+export function KontakForm({ emailNotif }: { emailNotif: string }) {
   const [state, action, pending] = useActionState(saveKontak, null);
   return (
     <form action={action} className="space-y-3">
-      <Field label="Email untuk notifikasi" hint="Kosongkan jika tidak punya. Notifikasi tetap muncul di aplikasi.">
+      <Field label="Email untuk notifikasi" hint="Opsional. Kosongkan jika tidak punya: notifikasi tetap muncul di aplikasi.">
         <input name="email_notifikasi" type="email" defaultValue={emailNotif} className={inputCls} />
       </Field>
-      <Field label="Email Google untuk login" hint={googleEnabled ? "Agar bisa masuk dengan tombol 'Masuk dengan Google'." : "Login Google belum diaktifkan admin."}>
-        <input name="email_google" type="email" defaultValue={emailGoogle} className={inputCls} />
-      </Field>
       <FormMsg state={state} />
-      <SubmitBtn pending={pending}>Simpan kontak</SubmitBtn>
+      <SubmitBtn pending={pending}>Simpan email</SubmitBtn>
     </form>
   );
 }
