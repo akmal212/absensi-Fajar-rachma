@@ -1,0 +1,4 @@
+# cache alat bantu & berkas sementara
+.impeccable/
+*.log
+*.tmp
