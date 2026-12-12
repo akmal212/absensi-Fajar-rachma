@@ -15,7 +15,3 @@ export async function loginNip(_: string | null, form: FormData) {
     throw e; // redirect sukses dilempar sebagai error khusus Next.js
   }
 }
-
-export async function loginGoogle() {
-  await signIn("google", { redirectTo: "/" });
-}

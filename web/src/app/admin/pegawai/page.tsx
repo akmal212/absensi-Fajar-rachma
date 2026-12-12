@@ -63,7 +63,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
               <td className={td}>{p.role === "admin" ? <Badge tone="Perlu Review">Admin</Badge> : "Guru"}</td>
               <td className={`${td} text-xs`}>
                 {p.password_hash ? "Password" : <span className="text-amber-700">Password = NIP</span>}
-                {p.email_google && <span className="block text-muted">Google: {p.email_google}</span>}
+                {p.email_google && <span className="block text-muted">{p.email_google}</span>}
               </td>
               <td className={`${td} text-xs`}>{p.no_rekening ? `${p.bank} ${p.no_rekening}` : <span className="text-amber-700">Belum diisi</span>}</td>
               <td className={`${td} tabular-nums`}>{p.finger_id || "—"}</td>

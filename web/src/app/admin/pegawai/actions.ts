@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/components/ui/form";
 import { audit } from "@/lib/repo/audit";
-import { createPegawai, getPegawai, listPegawai, maskRekening, updatePegawai } from "@/lib/repo/pegawai";
+import { createPegawai, getPegawai, listPegawai, maskRekening, PASS_NIP, updatePegawai } from "@/lib/repo/pegawai";
 import { currentUser } from "@/lib/session";
 
 async function admin() {
@@ -61,7 +61,7 @@ export async function resetPassword(id: string) {
   const me = await admin();
   const p = await getPegawai(id, true);
   if (!p) return { error: "Pegawai tidak ditemukan" };
-  await updatePegawai(id, { password_hash: "" });
+  await updatePegawai(id, { password_hash: PASS_NIP });
   await audit(me, "Reset password", `${p.nama} (${id})`, null, "Password kembali ke NIP");
   revalidatePath("/admin/pegawai");
   return { ok: `Password ${p.nama} direset menjadi NIP-nya.` };

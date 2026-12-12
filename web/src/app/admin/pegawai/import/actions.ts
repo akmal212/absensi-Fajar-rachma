@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db, newId } from "@/lib/db";
 import { parseCsv, validateImport, type ImportRow } from "@/lib/import-pegawai";
 import { audit } from "@/lib/repo/audit";
-import { listPegawai } from "@/lib/repo/pegawai";
+import { listPegawai, PASS_NIP } from "@/lib/repo/pegawai";
 import { currentUser } from "@/lib/session";
 
 export type ImportState = { error?: string; rows?: ImportRow[]; done?: number; fileName?: string } | null;
@@ -34,7 +34,7 @@ export async function importPegawai(_: ImportState, form: FormData): Promise<Imp
   if (!baru.length) return { error: "Tidak ada baris baru yang bisa disimpan.", rows, fileName: f.name };
   await db.append(
     "Pegawai",
-    ...baru.map((r) => ({ id: newId("P"), aktif: "Ya", ...r.data })),
+    ...baru.map((r) => ({ id: newId("P"), aktif: "Ya", password_hash: PASS_NIP, ...r.data })),
   );
   await audit(me, "Import pegawai (CSV)", f.name, null, { ditambah: baru.length, dilewati: rows.filter((r) => r.status === "lewati").length, error: rows.filter((r) => r.status === "error").length });
   revalidatePath("/admin/pegawai");

@@ -67,7 +67,7 @@ export function PegawaiEditor({ p }: { p?: PegawaiRow }) {
               </select>
             </Field>
           </div>
-          <Field label="Email Google (login)">
+          <Field label="Email Google (cadangan notifikasi)">
             <input name="email_google" type="email" defaultValue={p?.email_google} className={inputCls} />
           </Field>
           <Field label="Email notifikasi">

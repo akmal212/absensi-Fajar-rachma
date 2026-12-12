@@ -11,6 +11,12 @@ import { JWT } from "google-auth-library";
 import { sheets as sheetsApi } from "@googleapis/sheets";
 import { DEFAULT_SETTINGS, DROPDOWNS, TABS, TEXT_COLUMNS, type TabName } from "../src/lib/schema";
 
+function colLetter(i: number) {
+  let s = "";
+  for (i += 1; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s;
+  return s;
+}
+
 config({ path: ".env.local" });
 config();
 
@@ -86,6 +92,23 @@ async function main() {
       const rec: Record<string, string> = { id: "ADMIN1", nip, nama: "Administrator", jabatan: "Admin", role: "admin", aktif: "Ya", password_hash: await bcrypt.hash(pw, 10) };
       await api.spreadsheets.values.append({ spreadsheetId: id!, range: "Pegawai", valueInputOption: "RAW", requestBody: { values: [head.map((h) => rec[h] ?? "")] } });
       console.log(`  Pegawai: admin "${nip}" dibuat`);
+    }
+  }
+  // 6) Isi penanda "(pass masih NIP)" di sel password_hash yang masih kosong (pegawai lama)
+  {
+    const rows = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pegawai", valueRenderOption: "UNFORMATTED_VALUE" })).data.values ?? [];
+    const head = (rows[0] ?? []).map(String);
+    const pc = head.indexOf("password_hash");
+    const ic = head.indexOf("id");
+    if (pc >= 0 && ic >= 0) {
+      const data: { range: string; values: string[][] }[] = [];
+      rows.slice(1).forEach((r, i) => {
+        if (String(r[ic] ?? "").trim() && !String(r[pc] ?? "").trim()) data.push({ range: `Pegawai!${colLetter(pc)}${i + 2}`, values: [["(pass masih NIP)"]] });
+      });
+      if (data.length) {
+        await api.spreadsheets.values.batchUpdate({ spreadsheetId: id!, requestBody: { valueInputOption: "RAW", data } });
+        console.log(`  Pegawai: ${data.length} sel password_hash diberi penanda "(pass masih NIP)"`);
+      }
     }
   }
   console.log("Selesai. Sheet siap dipakai.");

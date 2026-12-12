@@ -15,6 +15,20 @@ interface Backend {
   read(tab: TabName): Promise<Row[]>;
   append(tab: TabName, rows: RowInput[]): Promise<void>;
   update(tab: TabName, rowNumber: number, patch: RowInput): Promise<void>;
+  /** Hapus baris (nomor baris sheet, 1 = header; header tidak bisa dihapus). */
+  deleteRows(tab: TabName, rowNumbers: number[]): Promise<void>;
+}
+
+/** Kelompokkan nomor baris jadi blok berurutan, dari bawah ke atas (aman dihapus tanpa menggeser nomor lain). */
+function blocksDescending(rowNumbers: number[]) {
+  const sorted = [...new Set(rowNumbers.filter((n) => n >= 2))].sort((a, b) => b - a);
+  const blocks: { from: number; to: number }[] = [];
+  for (const n of sorted) {
+    const last = blocks[blocks.length - 1];
+    if (last && n === last.from - 1) last.from = n;
+    else blocks.push({ from: n, to: n });
+  }
+  return blocks;
 }
 
 const toStr = (v: unknown) => (v === undefined || v === null ? "" : String(v));
@@ -83,6 +97,34 @@ class SheetsBackend implements Backend {
       requestBody: { valueInputOption: "RAW", data },
     });
   }
+
+  private sheetIds = new Map<string, number>();
+  private async sheetId(tab: TabName): Promise<number> {
+    const hit = this.sheetIds.get(tab);
+    if (hit !== undefined) return hit;
+    const res = await this.api.spreadsheets.get({ spreadsheetId: env.spreadsheetId, fields: "sheets.properties(sheetId,title)" });
+    for (const s of res.data.sheets ?? []) {
+      const p = s.properties;
+      if (p?.title && p.sheetId !== undefined && p.sheetId !== null) this.sheetIds.set(p.title, p.sheetId);
+    }
+    const id = this.sheetIds.get(tab);
+    if (id === undefined) throw new Error(`Tab ${tab} tidak ditemukan di spreadsheet`);
+    return id;
+  }
+
+  async deleteRows(tab: TabName, rowNumbers: number[]) {
+    const blocks = blocksDescending(rowNumbers);
+    if (!blocks.length) return;
+    const sheetId = await this.sheetId(tab);
+    await this.api.spreadsheets.batchUpdate({
+      spreadsheetId: env.spreadsheetId,
+      requestBody: {
+        requests: blocks.map((b) => ({
+          deleteDimension: { range: { sheetId, dimension: "ROWS", startIndex: b.from - 1, endIndex: b.to } },
+        })),
+      },
+    });
+  }
 }
 
 function colLetter(i: number) {
@@ -140,6 +182,13 @@ class LocalBackend implements Backend {
       await this.save(data);
     });
   }
+  deleteRows(tab: TabName, rowNumbers: number[]) {
+    return this.serial(async () => {
+      const data = await this.load();
+      for (const b of blocksDescending(rowNumbers)) data[tab]?.splice(b.from - 2, b.to - b.from + 1);
+      await this.save(data);
+    });
+  }
 }
 
 /* ---------------- API publik + cache ringan ---------------- */
@@ -178,6 +227,11 @@ export const db = {
   async update(tab: TabName, rowNumber: number, patch: RowInput) {
     cache.delete(tab);
     await backend().update(tab, rowNumber, patch);
+  },
+  /** Hapus baris berdasarkan nomor baris sheet (header tidak ikut). Panggil dengan data terbaru (`fresh`). */
+  async deleteRows(tab: TabName, rowNumbers: number[]) {
+    cache.delete(tab);
+    await backend().deleteRows(tab, rowNumbers);
   },
   /** Cari baris (data terbaru, tanpa cache) lalu update. Aman dari baris yang bergeser. */
   async updateWhere(tab: TabName, match: (r: Row) => boolean, patch: RowInput) {

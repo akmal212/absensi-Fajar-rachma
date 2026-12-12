@@ -56,6 +56,22 @@ body {
     linear-gradient(160deg, var(--brand) 0%, var(--brand-700) 100%);
 }
 
+/* Ornamen dekoratif (halaman login) */
+.dot-grid {
+  background-image: radial-gradient(currentColor 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+  color: white;
+}
+.float {
+  animation: float 7s ease-in-out infinite;
+}
+.float-2 { animation-duration: 9s; animation-delay: -3s; }
+.float-3 { animation-duration: 11s; animation-delay: -6s; }
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
+
 .pressable {
   transition:
     transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
@@ -177,7 +193,7 @@ html:not([data-lite="1"]) .lite-only {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .pop-in, .skeleton, .pulse-ring, dialog[open].dialog-anim, dialog[open].dialog-anim::backdrop {
+  .rise, .pop-in, .float, .skeleton, .pulse-ring, dialog[open].dialog-anim, dialog[open].dialog-anim::backdrop {
     animation: none !important;
   }
   .pressable, .card {

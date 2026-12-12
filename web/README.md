@@ -20,9 +20,8 @@ Akun contoh: admin `admin` / `admin123`; guru NIP `198701012010011001` (password
 3. Jalankan `ADMIN_NIP=admin ADMIN_PASSWORD=ganti-ini npm run setup:sheet` → membuat semua tab, dropdown, pengaturan awal, dan akun admin.
 4. **Drive & Email**: di Google Cloud aktifkan *Drive API* dan *Gmail API*, buat *OAuth client* (Web application) dengan redirect
    `http://localhost:53682/callback`, isi `GOOGLE_OAUTH_CLIENT_ID/SECRET`, lalu `npm run google:token` (login dengan akun Google sekolah) dan salin `GOOGLE_REFRESH_TOKEN`.
-5. **Login Google (opsional)**: buat OAuth client lain dengan redirect `https://DOMAIN/api/auth/callback/google` → `AUTH_GOOGLE_ID/SECRET`.
-6. Deploy ke Vercel (root directory: `web`), isi semua variabel dari `.env.example`, set `APP_URL`.
-7. Login admin → **Pengaturan**: atur titik sekolah di peta, radius, jam kerja, logo, warna.
+5. Deploy ke Vercel (root directory: `web`), isi semua variabel dari `.env.example`, set `APP_URL`.
+6. Login (admin dan guru sama-sama dengan NIP + password; selama belum diganti, kolom `password_hash` di sheet berisi `(pass masih NIP)`). Login admin → **Pengaturan**: atur titik sekolah di peta, radius, jam kerja, logo, warna.
 
 ## Mengelola data
 Semua data ada di Google Sheet dan boleh diedit langsung (tambah pegawai, ubah jam, isi gaji). Kolom dibaca berdasarkan **nama header**,

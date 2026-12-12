@@ -34,7 +34,7 @@ export function toPegawai(r: Row): Pegawai {
     jabatan: r.jabatan ?? "",
     email_google: (r.email_google ?? "").toLowerCase(),
     email_notifikasi: (r.email_notifikasi ?? "").toLowerCase(),
-    password_hash: r.password_hash ?? "",
+    password_hash: r.password_hash === PASS_NIP ? "" : (r.password_hash ?? ""),
     role: r.role?.toLowerCase() === "admin" ? "admin" : "guru",
     foto_profil: r.foto_profil ?? "",
     bank: r.bank ?? "",
@@ -59,12 +59,10 @@ export async function findByNip(nip: string) {
   return (await listPegawai()).find((p) => p.nip === n) ?? null;
 }
 
-export async function findByEmail(email: string) {
-  const e = email.trim().toLowerCase();
-  return (await listPegawai()).find((p) => p.email_google === e) ?? null;
-}
+/** Teks di sel password_hash selama password belum diganti (artinya: password = NIP). */
+export const PASS_NIP = "(pass masih NIP)";
 
-/** Password kosong di sheet = password default sama dengan NIP. */
+/** Password kosong / bertanda PASS_NIP di sheet = password default sama dengan NIP. */
 export async function verifyPassword(p: Pegawai, password: string) {
   if (!p.password_hash) return password === p.nip;
   return bcrypt.compare(password, p.password_hash);
@@ -79,7 +77,7 @@ export async function updatePegawai(id: string, patch: Partial<Record<keyof Pega
 
 export async function createPegawai(data: Partial<Record<keyof Pegawai, string>>) {
   const id = newId("P");
-  await db.append("Pegawai", { aktif: "Ya", role: "guru", ...data, id });
+  await db.append("Pegawai", { aktif: "Ya", role: "guru", ...data, password_hash: data.password_hash || PASS_NIP, id });
   return id;
 }
 
