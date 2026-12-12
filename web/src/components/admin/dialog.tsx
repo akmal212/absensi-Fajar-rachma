@@ -16,13 +16,13 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-md"} rounded-2xl p-0 backdrop:bg-black/40`}
+      className={`dialog-anim m-auto w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-md"} rounded-2xl border border-line/60 bg-white p-0 shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[2px]`}
     >
       {open && (
         <div className="p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold">{title}</h2>
-            <button onClick={onClose} aria-label="Tutup" className="grid size-9 place-items-center rounded-full hover:bg-slate-100">
+            <button onClick={onClose} aria-label="Tutup" className="pressable grid size-9 place-items-center rounded-full text-muted hover:bg-slate-100 hover:text-ink">
               <X className="size-5" />
             </button>
           </div>

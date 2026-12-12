@@ -1,5 +1,7 @@
+import { Loader2 } from "lucide-react";
+
 export const inputCls =
-  "w-full h-12 rounded-xl border border-line bg-white px-4 outline-none focus:border-brand focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50";
+  "w-full h-12 rounded-xl border border-line bg-white px-4 outline-none transition-all duration-150 focus:border-brand focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -16,15 +18,16 @@ export type FormState = { ok?: string; error?: string } | null;
 export function FormMsg({ state }: { state: FormState }) {
   if (!state) return null;
   return state.error ? (
-    <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>
+    <p role="alert" className="pop-in rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 border border-red-100">{state.error}</p>
   ) : state.ok ? (
-    <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{state.ok}</p>
+    <p role="status" className="pop-in rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700 border border-emerald-100">{state.ok}</p>
   ) : null;
 }
 
 export function SubmitBtn({ pending, children, className = "" }: { pending: boolean; children: React.ReactNode; className?: string }) {
   return (
-    <button disabled={pending} className={`pressable h-12 w-full rounded-xl bg-brand font-semibold text-white disabled:opacity-60 ${className}`}>
+    <button disabled={pending} className={`pressable inline-flex items-center justify-center gap-2 h-12 w-full rounded-xl bg-brand font-semibold text-white shadow-sm disabled:opacity-60 ${className}`}>
+      {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {pending ? "Menyimpan…" : children}
     </button>
   );

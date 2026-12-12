@@ -62,10 +62,13 @@ export default async function Beranda() {
               {me.nama} <span className="text-xs font-normal text-muted">({me.jabatan || (me.role === "admin" ? "Admin" : "Guru")})</span>
             </p>
           </div>
-          <Link href="/notifikasi" prefetch={false} aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ""}`} className="pressable relative grid place-items-center size-11 rounded-full text-brand-700 bg-brand-50">
+          <Link href="/notifikasi" prefetch={false} aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ""}`} className="pressable relative grid place-items-center size-11 rounded-full text-brand-700 bg-brand-50 hover:bg-brand-100">
             <Bell className="size-6" />
             {unread > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[11px] font-bold grid place-items-center">{unread > 9 ? "9+" : unread}</span>
+              <>
+                <span aria-hidden className="lite-hide pulse-ring absolute -top-0.5 -right-0.5 size-5 rounded-full bg-red-400" />
+                <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-red-500 text-white text-[11px] font-bold grid place-items-center shadow-sm">{unread > 9 ? "9+" : unread}</span>
+              </>
             )}
           </Link>
         </div>
@@ -73,7 +76,13 @@ export default async function Beranda() {
         <div className="mt-4 rounded-2xl bg-brand-50 border border-brand-100 p-4">
           <div className="flex items-start justify-between gap-2 text-[13px]">
             <div>
-              <p className="text-[11px] font-semibold tracking-wider text-brand-700">SHIFT HARI INI</p>
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-brand-700">
+                <span className="relative flex size-2" aria-hidden>
+                  <span className="lite-hide pulse-ring absolute inline-flex h-full w-full rounded-full bg-brand opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-brand" />
+                </span>
+                SHIFT HARI INI
+              </p>
               <p className="font-medium mt-0.5">
                 {hariKerja ? "Reguler" : "Hari libur"} ({s.jam_masuk} – {s.jam_pulang})
               </p>
@@ -97,13 +106,13 @@ export default async function Beranda() {
               </p>
             </div>
             {state === "selesai" ? (
-              <span className="rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 border border-brand-200">Selesai ✓</span>
+              <span className="pop-in rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 border border-brand-200 shadow-xs">Selesai ✓</span>
             ) : state === "masuk" ? (
-              <Link href="/absen" prefetch={false} className="pressable rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white">
+              <Link href="/absen" prefetch={false} className="pressable rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-600">
                 Check in
               </Link>
             ) : (
-              <Link href="/absen" prefetch={false} className="pressable rounded-full border-2 border-red-400 bg-white px-5 py-2 text-sm font-semibold text-red-500">
+              <Link href="/absen" prefetch={false} className="pressable rounded-full border-2 border-red-400 bg-white px-5 py-2 text-sm font-semibold text-red-500 shadow-xs hover:bg-red-50">
                 Check out
               </Link>
             )}
@@ -112,7 +121,7 @@ export default async function Beranda() {
       </section>
 
       {/* Aksi cepat */}
-      <section className="mt-6 px-4 grid grid-cols-4 gap-1" aria-label="Aksi cepat">
+      <section className="rise rise-1 mt-6 px-4 grid grid-cols-4 gap-1" aria-label="Aksi cepat">
         <QuickAction href="/izin/ajukan" label="Ajukan Izin" icon={Send} tint="#E0891B" />
         <QuickAction href="/gaji" label="Slip Gaji" icon={ReceiptText} tint="#7B5CE6" />
         <QuickAction href="/izin" label={`Sisa Cuti ${sisaCuti} hari`} icon={CalendarClock} tint="#1595B8" badge={menunggu} />
@@ -120,7 +129,7 @@ export default async function Beranda() {
       </section>
 
       {/* Aktivitas */}
-      <section className="mt-7 px-4">
+      <section className="rise rise-2 mt-7 px-4">
         <h2 className="text-[17px] font-semibold text-brand-700 mb-3">Aktivitas Saya</h2>
         <div className="grid grid-cols-2 gap-3">
           <ActivityCard href="/riwayat" kicker="Rekap" title="Kehadiranku" color="#F5A524" icon={CalendarCheck2} />

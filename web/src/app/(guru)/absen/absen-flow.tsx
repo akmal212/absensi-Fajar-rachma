@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, CheckCircle2, ImageUp, LocateFixed, MapPin, RefreshCcw, XCircle } from "lucide-react";
+import { Camera, CheckCircle2, ImageUp, Loader2, LocateFixed, MapPin, RefreshCcw, XCircle } from "lucide-react";
 import { checkGeofence } from "@/lib/geo";
 import { compressImage } from "@/lib/image";
 
@@ -56,7 +56,9 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
   useEffect(locate, [locate]);
 
   const geo = pos ? checkGeofence(pos, school) : null;
-  const canSend = !!photo && !!pos && !!geo && geo.accuracyOk && (geo.inside || school.outside === "review") && !sending;
+  const geoReady = !!pos && !!geo && geo.accuracyOk && (geo.inside || school.outside === "review");
+  const canSend = !!photo && geoReady && !sending;
+  const progressPct = geoReady && photo ? 100 : geoReady || photo ? 55 : 15;
 
   async function submit() {
     if (!photo || !pos) return;
@@ -82,36 +84,62 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
   if (result?.ok) {
     return (
       <div className="card rise mx-4 mt-6 p-6 text-center">
-        <CheckCircle2 className="mx-auto size-16 text-brand" />
+        <div className="relative mx-auto flex size-20 items-center justify-center">
+          <span aria-hidden className="lite-hide pulse-ring absolute inset-0 rounded-full bg-brand/25" />
+          <CheckCircle2 className="pop-in relative size-16 text-brand" />
+        </div>
         <h2 className="mt-3 text-xl font-bold">{mode === "masuk" ? "Check in berhasil" : "Check out berhasil"}</h2>
         <p className="mt-1 text-muted">{result.message}</p>
         <p className="mt-4 text-4xl font-bold tabular-nums text-brand-700">{result.time.slice(0, 5)}</p>
-        <p className="mt-1 text-sm font-semibold">{result.status}</p>
-        <Link href="/beranda" className="pressable mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-brand px-8 font-semibold text-white">
-          Kembali ke Beranda
-        </Link>
+        <p className="mt-1 inline-block rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700">{result.status}</p>
+        <div>
+          <Link href="/beranda" className="pressable mt-6 inline-flex h-12 items-center justify-center rounded-xl bg-brand px-8 font-semibold text-white shadow-sm">
+            Kembali ke Beranda
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-4 px-4 pt-4">
+      {/* Progress langkah */}
+      <div className="rise px-1">
+        <div className="flex items-center justify-between text-xs font-medium text-muted mb-1.5">
+          <span className={geoReady ? "text-brand-700 font-semibold" : ""}>1. Lokasi {geoReady ? "✓" : ""}</span>
+          <span className={photo ? "text-brand-700 font-semibold" : ""}>2. Foto {photo ? "✓" : ""}</span>
+          <span className={canSend ? "text-brand-700 font-semibold" : ""}>3. Kirim</span>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-brand-100">
+          <div
+            className="h-full rounded-full bg-brand transition-all duration-500 ease-out"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      </div>
+
       {/* LOKASI */}
-      <section className="card p-4" aria-labelledby="h-lokasi">
+      <section className="card rise rise-1 p-4" aria-labelledby="h-lokasi">
         <div className="flex items-center justify-between">
           <h2 id="h-lokasi" className="font-semibold flex items-center gap-2">
             <MapPin className="size-5 text-brand" /> 1. Lokasi
           </h2>
-          <button onClick={locate} disabled={locating} className="pressable inline-flex items-center gap-1 text-sm font-medium text-brand-700 disabled:opacity-50">
-            <LocateFixed className="size-4" /> {locating ? "Mencari…" : "Perbarui"}
+          <button onClick={locate} disabled={locating} className="pressable inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 disabled:opacity-50">
+            <LocateFixed className={`size-3.5 ${locating ? "animate-spin" : ""}`} /> {locating ? "Mencari…" : "Perbarui"}
           </button>
         </div>
 
         <div className="mt-3" aria-live="polite">
           {geoErr ? (
-            <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{geoErr}</p>
+            <p className="pop-in rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">{geoErr}</p>
           ) : !geo ? (
-            <p className="text-sm text-muted">Mencari posisi GPS…</p>
+            <div className="flex items-center gap-2.5 rounded-xl bg-brand-50/70 px-3 py-2.5 text-sm text-brand-700">
+              <span className="relative flex size-3 shrink-0" aria-hidden>
+                <span className="lite-hide pulse-ring absolute inline-flex h-full w-full rounded-full bg-brand opacity-75" />
+                <span className="relative inline-flex size-3 rounded-full bg-brand" />
+              </span>
+              Mencari posisi GPS…
+            </div>
           ) : !geo.accuracyOk ? (
             <Status tone="warn" title={`Sinyal GPS lemah (±${pos!.accuracy} m)`} desc="Pindah ke tempat terbuka / dekat jendela, lalu tekan Perbarui." />
           ) : geo.inside ? (
@@ -126,18 +154,18 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
         </div>
 
         {showMap ? (
-          <div className="mt-3">
+          <div className="mt-3 overflow-hidden rounded-2xl">
             <SchoolMap school={school} me={pos} height={200} />
           </div>
         ) : (
-          <button onClick={() => setShowMap(true)} className="mt-3 w-full rounded-xl border border-line py-2.5 text-sm font-medium">
+          <button onClick={() => setShowMap(true)} className="pressable mt-3 w-full rounded-xl border border-line py-2.5 text-sm font-medium">
             Tampilkan peta
           </button>
         )}
       </section>
 
       {/* FOTO */}
-      <section className="card p-4" aria-labelledby="h-foto">
+      <section className="card rise rise-2 p-4" aria-labelledby="h-foto">
         <h2 id="h-foto" className="font-semibold flex items-center gap-2">
           <Camera className="size-5 text-brand" /> 2. Foto
         </h2>
@@ -145,7 +173,7 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
       </section>
 
       {result && !result.ok && (
-        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="pop-in rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">
           {result.message}
         </p>
       )}
@@ -153,8 +181,9 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
       <button
         onClick={submit}
         disabled={!canSend}
-        className={`pressable h-14 w-full rounded-2xl text-lg font-bold text-white disabled:opacity-45 ${mode === "masuk" ? "bg-brand" : "bg-red-500"}`}
+        className={`pressable rise rise-3 inline-flex items-center justify-center gap-2 h-14 w-full rounded-2xl text-lg font-bold text-white shadow-sm disabled:opacity-45 ${mode === "masuk" ? "bg-brand hover:bg-brand-600" : "bg-red-500 hover:bg-red-600"}`}
       >
+        {sending && <Loader2 className="size-5 animate-spin" aria-hidden />}
         {sending ? "Mengirim…" : mode === "masuk" ? "Kirim Check in" : "Kirim Check out"}
       </button>
       {!canSend && !sending && (
@@ -167,10 +196,10 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
 }
 
 function Status({ tone, title, desc }: { tone: "ok" | "warn" | "bad"; title: string; desc: string }) {
-  const c = tone === "ok" ? "bg-emerald-50 text-emerald-800" : tone === "warn" ? "bg-amber-50 text-amber-800" : "bg-red-50 text-red-800";
+  const c = tone === "ok" ? "bg-emerald-50 text-emerald-800 border-emerald-100" : tone === "warn" ? "bg-amber-50 text-amber-800 border-amber-100" : "bg-red-50 text-red-800 border-red-100";
   const Icon = tone === "ok" ? CheckCircle2 : XCircle;
   return (
-    <div className={`flex gap-2.5 rounded-xl px-3 py-2.5 ${c}`}>
+    <div className={`pop-in flex gap-2.5 rounded-xl border px-3 py-2.5 ${c}`}>
       <Icon className="mt-0.5 size-5 shrink-0" />
       <div>
         <p className="text-sm font-semibold">{title}</p>
@@ -241,19 +270,19 @@ export function PhotoPicker({ photo, onChange }: { photo: { blob: Blob; url: str
 
   if (photo) {
     return (
-      <div className="mt-3">
+      <div className="pop-in mt-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo.url} alt="Foto absensi" className="mx-auto aspect-square w-full max-w-[280px] rounded-2xl object-cover" />
-        <div className="mt-2 flex items-center justify-center gap-3 text-sm">
+        <img src={photo.url} alt="Foto absensi" className="mx-auto aspect-square w-full max-w-[280px] rounded-2xl object-cover shadow-sm" />
+        <div className="mt-2.5 flex items-center justify-center gap-3 text-sm">
           <span className="text-muted">{Math.round(photo.blob.size / 1024)} KB (sudah dikompres)</span>
           <button
             onClick={() => {
               URL.revokeObjectURL(photo.url);
               onChange(null);
             }}
-            className="inline-flex items-center gap-1 font-medium text-brand-700"
+            className="pressable inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700"
           >
-            <RefreshCcw className="size-4" /> Ulangi
+            <RefreshCcw className="size-3.5" /> Ulangi
           </button>
         </div>
       </div>

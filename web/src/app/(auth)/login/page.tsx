@@ -21,9 +21,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="min-h-dvh flex flex-col">
       <section className="hero-bg text-white px-6 pt-14 pb-24 rounded-b-[2.5rem]">
-        <div className="mx-auto max-w-sm flex items-center gap-4">
+        <div className="rise mx-auto max-w-sm flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={b.logo} alt="" width={56} height={56} className="size-14 rounded-2xl bg-white p-1.5 object-contain" />
+          <img src={b.logo} alt="" width={56} height={56} className="size-14 rounded-2xl bg-white p-1.5 object-contain shadow-sm" />
           <div>
             <p className="text-sm/5 opacity-85">Sistem Absensi</p>
             <h1 className="text-2xl font-bold tracking-tight">{b.name}</h1>
@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </section>
 
       <section className="-mt-16 px-4 pb-10">
-        <div className="card mx-auto max-w-sm p-6">
+        <div className="card rise rise-1 mx-auto max-w-sm p-6">
           <h2 className="text-lg font-semibold">Masuk ke akunmu</h2>
           <p className="text-sm text-muted mt-1">Gunakan NIP dan password. Akun baru: password awal sama dengan NIP.</p>
 

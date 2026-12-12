@@ -27,9 +27,9 @@ export function AdminNav({ badges = {} }: { badges?: Record<string, number> }) {
             <Link
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${active ? "bg-brand text-white" : "text-ink/80 hover:bg-brand-50"}`}
+              className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.98] ${active ? "bg-brand text-white shadow-sm" : "text-ink/80 hover:bg-brand-50 hover:text-brand-700"}`}
             >
-              <Icon className="size-[18px]" />
+              <Icon className="size-[18px] transition-transform duration-150 group-hover:scale-105" />
               <span className="flex-1">{label}</span>
               {b ? <span className={`rounded-full px-1.5 text-[11px] font-bold ${active ? "bg-white/25" : "bg-red-500 text-white"}`}>{b}</span> : null}
             </Link>
