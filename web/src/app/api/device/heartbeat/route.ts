@@ -29,10 +29,16 @@ export const POST = handle(async (req: Request) => {
   }
   if (body.done?.length) queue = queue.filter((c) => !body.done!.some((x) => x.id === c.id));
 
-  await db.update("Perangkat", d._row, {
-    terakhir_online: new Date().toISOString(),
-    ...(body.firmware ? { firmware: body.firmware } : {}),
-    perintah: queue.length ? JSON.stringify(queue) : "",
-  });
+  // Hemat kuota Sheets: tulis hanya bila ada perubahan (perintah, firmware, laporan selesai) atau sudah >4 menit sejak tulis terakhir.
+  const perintahBaru = queue.length ? JSON.stringify(queue) : "";
+  const lama = Date.now() - Date.parse(d.terakhir_online || "");
+  const berubah = (body.done?.length ?? 0) > 0 || perintahBaru !== (d.perintah || "") || (!!body.firmware && body.firmware !== d.firmware);
+  if (berubah || !(lama < 4 * 60_000)) {
+    await db.update("Perangkat", d._row, {
+      terakhir_online: new Date().toISOString(),
+      ...(body.firmware ? { firmware: body.firmware } : {}),
+      perintah: perintahBaru,
+    });
+  }
   return Response.json({ server_time: `${n.date} ${n.time}`, epoch: Math.floor(Date.now() / 1000), tz: "WIB", commands: queue });
 });

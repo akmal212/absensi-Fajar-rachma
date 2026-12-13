@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AreaLock } from "@/components/admin/area-lock";
 import { PageHead, Stat } from "@/components/admin/ui";
 import { MonthNav, validPeriod } from "@/components/ui/month-nav";
 import { listAbsensi } from "@/lib/repo/absensi";
@@ -11,7 +12,6 @@ import { hasGajiAccess, requireStaff } from "@/lib/session";
 import { formatPeriode, nowParts, rupiah } from "@/lib/time";
 import { fileUrl } from "@/lib/ui";
 import { BuatDaftarBtn } from "./buat";
-import { GajiLock } from "./gaji-lock";
 import { GajiTable, type GajiRow } from "./gaji-table";
 
 export const metadata: Metadata = { title: "Gaji" };
@@ -24,7 +24,7 @@ export default async function AdminGaji({ searchParams }: { searchParams: Promis
     return (
       <>
         <PageHead title="Gaji" desc="Hanya yayasan yang dapat melihat dan mengubah gaji." />
-        <GajiLock />
+        <AreaLock judul="Bagian gaji terkunci" />
       </>
     );
   }

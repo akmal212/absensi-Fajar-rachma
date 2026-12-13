@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { AreaLock } from "@/components/admin/area-lock";
 import { PageHead } from "@/components/admin/ui";
 import { getBranding, getSettings } from "@/lib/repo/settings";
+import { hasGajiAccess, requireStaff } from "@/lib/session";
 import { nowParts } from "@/lib/time";
 import { LogoForm, PengaturanForm } from "./form";
 import { LiburPanel } from "./libur";
@@ -9,6 +11,15 @@ export const metadata: Metadata = { title: "Pengaturan" };
 export const dynamic = "force-dynamic";
 
 export default async function Pengaturan() {
+  const me = await requireStaff();
+  if (!(await hasGajiAccess(me))) {
+    return (
+      <>
+        <PageHead title="Pengaturan" desc="Jam kerja, area absen, dan libur hanya bisa diubah oleh yayasan." />
+        <AreaLock judul="Pengaturan terkunci" />
+      </>
+    );
+  }
   const [s, b] = await Promise.all([getSettings(), getBranding()]);
   return (
     <>

@@ -1,6 +1,6 @@
 import "server-only";
 import { db, newId } from "./db";
-import { getAbsensiHari, type Absensi } from "./repo/absensi";
+import { getAbsensiHari, toAbsensi, type Absensi } from "./repo/absensi";
 import type { Pegawai } from "./repo/pegawai";
 import type { Settings } from "./repo/settings";
 import { toMinutes } from "./time";
@@ -41,7 +41,8 @@ export function menitTelat(jamMasuk: string, s: Settings) {
 /** Aturan check-in/check-out yang sama untuk web dan perangkat fingerprint. */
 export async function punch(i: PunchInput): Promise<PunchResult> {
   const { pegawai: p, settings: s } = i;
-  const today = await getAbsensiHari(p.id, i.date);
+  // Jalur tulis selalu membaca data terbaru (cache bisa basi dan nomor baris bisa bergeser).
+  const today = await getAbsensiHari(p.id, i.date, { fresh: true });
 
   if (!today) {
     const status = i.review ? "Perlu Review" : statusMasuk(i.time, s);
@@ -60,7 +61,18 @@ export async function punch(i: PunchInput): Promise<PunchResult> {
       keterangan: i.note ?? "",
     };
     await db.append("Absensi", rec);
-    return { action: "masuk", status, record: (await getAbsensiHari(p.id, i.date))! };
+    // Tahan duplikat (dobel ketuk / dua instance): hanya baris paling atas yang berlaku.
+    // Baris kelebihan TIDAK dihapus (menghapus menggeser nomor baris dan bisa mengenai baris lain saat serempak),
+    // melainkan dikosongkan id-nya dan diberi catatan, sama seperti "Hapus" oleh admin. Tiap permintaan hanya membatalkan barisnya sendiri.
+    const sehari = (await db.all("Absensi", { fresh: true }))
+      .filter((r) => r.id && r.pegawai_id === p.id && r.tanggal === i.date)
+      .sort((a, b) => a._row - b._row);
+    const pertama = sehari[0];
+    if (pertama && pertama.id !== rec.id) {
+      await db.updateWhere("Absensi", (r) => r.id === rec.id, { id: "", keterangan: `DUPLIKAT dibatalkan otomatis (${rec.id})` });
+      return { action: "masuk", status: pertama.status_masuk || status, record: toAbsensi(pertama) };
+    }
+    return { action: "masuk", status, record: toAbsensi(pertama ?? ({ ...rec, _row: 0 } as never)) };
   }
 
   if (i.mode === "device") {
@@ -84,6 +96,7 @@ export async function punch(i: PunchInput): Promise<PunchResult> {
     foto_pulang: i.photo ?? "",
     ...(i.note ? { keterangan: [today.keterangan, i.note].filter(Boolean).join("; ") } : {}),
   };
-  await db.update("Absensi", today._row, patch);
+  const ok = await db.updateWhere("Absensi", (r) => r.id === today.id, patch);
+  if (!ok) return { action: "sudah", record: today, message: "Data absensi berubah, muat ulang halaman." };
   return { action: "pulang", status, record: { ...today, ...(patch as Partial<Absensi>) } };
 }

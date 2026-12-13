@@ -26,10 +26,10 @@ export async function listPerangkat(fresh = false) {
   return ((await db.all("Perangkat", { fresh })) as unknown as Perangkat[]).filter((d) => d.device_id);
 }
 
-/** Perangkat dianggap online jika heartbeat terakhir < 3 menit. */
+/** Perangkat dianggap online jika heartbeat terakhir < 7 menit (heartbeat tiap 5 menit + toleransi). */
 export function isOnline(d: Perangkat, nowMs = Date.now()) {
   const t = Date.parse(d.terakhir_online);
-  return Number.isFinite(t) && nowMs - t < 3 * 60_000;
+  return Number.isFinite(t) && nowMs - t < 7 * 60_000;
 }
 
 export function commands(d: Perangkat): Command[] {

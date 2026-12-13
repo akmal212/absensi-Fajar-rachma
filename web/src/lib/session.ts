@@ -22,6 +22,9 @@ export async function requireUser() {
   return p;
 }
 
+/** Akun masih memakai password bawaan (= NIP): wajib diganti sebelum memakai aplikasi. */
+export const mustChangePassword = (p: Pick<Pegawai, "password_hash">) => !p.password_hash;
+
 /** Staf = admin atau yayasan (boleh masuk panel /admin). */
 export const isStaff = (p: Pick<Pegawai, "role">) => p.role === "admin" || p.role === "yayasan";
 

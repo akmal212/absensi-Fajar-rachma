@@ -7,9 +7,10 @@ import { fileFromForm, saveFile } from "@/lib/files";
 import { audit } from "@/lib/repo/audit";
 import { sinkronLibur } from "@/lib/libur-sync";
 import { getSettings, saveSettings } from "@/lib/repo/settings";
-import { actionStaff } from "@/lib/session";
+import { actionGaji } from "@/lib/session";
 
-const admin = actionStaff;
+// Pengaturan ikut terkunci untuk admin (butuh password yayasan), sama seperti gaji.
+const admin = actionGaji;
 
 const hhmm = z.string().regex(/^\d{2}:\d{2}$/, "Format jam HH:MM");
 const S = z.object({

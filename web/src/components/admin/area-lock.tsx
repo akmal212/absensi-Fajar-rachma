@@ -1,11 +1,11 @@
 "use client";
-import { useActionState } from "react";
-import { Lock } from "lucide-react";
+import { useActionState, useTransition } from "react";
+import { Lock, LockKeyhole } from "lucide-react";
 import { FormMsg, inputCls, SubmitBtn } from "@/components/ui/form";
-import { bukaGaji } from "./actions";
+import { bukaGaji, kunciGaji } from "@/app/admin/gaji/actions";
 
-/** Tampilan terkunci untuk admin. Tidak ada data gaji yang dikirim ke browser. */
-export function GajiLock() {
+/** Tampilan terkunci untuk admin (Gaji, Pengaturan). Tidak ada data area itu yang dikirim ke browser. */
+export function AreaLock({ judul = "Bagian ini terkunci" }: { judul?: string }) {
   const [state, action, pending] = useActionState(bukaGaji, null);
   return (
     <div className="relative">
@@ -27,14 +27,28 @@ export function GajiLock() {
       <div className="absolute inset-0 grid place-items-start justify-items-center pt-10">
         <form action={action} className="card w-full max-w-sm space-y-3 p-6 shadow-lg">
           <div className="flex items-center gap-2 font-semibold">
-            <Lock className="size-5 text-brand-700" /> Bagian gaji terkunci
+            <Lock className="size-5 text-brand-700" /> {judul}
           </div>
           <p className="text-sm text-muted">Masukkan password yayasan untuk membuka. Akan terkunci lagi otomatis setelah ±15 menit.</p>
           <input type="password" name="password" required autoComplete="off" placeholder="Password yayasan" className={inputCls} />
           <FormMsg state={state} />
-          <SubmitBtn pending={pending}>Buka gaji</SubmitBtn>
+          <SubmitBtn pending={pending}>Buka</SubmitBtn>
         </form>
       </div>
     </div>
+  );
+}
+
+/** Tombol di sidebar: kunci lagi area gaji dan pengaturan sebelum 15 menit habis. */
+export function KunciKembali() {
+  const [pending, start] = useTransition();
+  return (
+    <button
+      disabled={pending}
+      onClick={() => start(async () => void (await kunciGaji()))}
+      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+    >
+      <LockKeyhole className="size-4" /> Kunci gaji &amp; pengaturan
+    </button>
   );
 }

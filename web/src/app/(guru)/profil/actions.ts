@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { signOut } from "@/auth";
+import { clearGajiUnlock } from "@/lib/gaji-unlock";
 import type { FormState } from "@/components/ui/form";
 import { BANKS } from "@/lib/banks";
 import { driveLink, fileFromForm, saveFile } from "@/lib/files";
@@ -54,7 +55,7 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   if (baru === p.nip) return { error: "Password baru jangan sama dengan NIP." };
   if (baru !== form.get("ulang")) return { error: "Ulangi password tidak sama." };
   await updatePegawai(p.id, { password_hash: await hashPassword(baru) });
-  revalidatePath("/profil");
+  revalidatePath("/", "layout");
   return { ok: "Password berhasil diganti." };
 }
 
@@ -73,5 +74,6 @@ export async function uploadFotoProfil(_: FormState, form: FormData): Promise<Fo
 }
 
 export async function logout() {
+  await clearGajiUnlock();
   await signOut({ redirectTo: "/login" });
 }

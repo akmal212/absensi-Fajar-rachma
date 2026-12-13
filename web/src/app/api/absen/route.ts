@@ -15,13 +15,15 @@ const Body = z.object({
 });
 
 export const POST = handle(async (req: Request) => {
+  // Waktu absen = saat request DITERIMA, sebelum ada panggilan Sheets/Drive. Retry atau antrean tidak boleh membuat orang tercatat telat.
+  const t0 = new Date();
   const me = await apiUser();
   const form = await req.formData();
   const b = Body.parse(Object.fromEntries(form));
   const s = await getSettings();
-  const n = nowParts(new Date(), s.zona_waktu);
+  const n = nowParts(t0, s.zona_waktu);
 
-  const today = await getAbsensiHari(me.id, n.date);
+  const today = await getAbsensiHari(me.id, n.date, { fresh: true });
   const expected = !today ? "masuk" : !today.jam_pulang ? "pulang" : null;
   if (!expected) throw new HttpError(409, "Kamu sudah absen masuk dan pulang hari ini.");
   if (expected !== b.mode) throw new HttpError(409, "Status absen berubah, muat ulang halaman.");

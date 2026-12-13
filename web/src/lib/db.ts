@@ -31,12 +31,38 @@ function blocksDescending(rowNumbers: number[]) {
   return blocks;
 }
 
+/** Ulangi panggilan Google API yang kena batas kuota (429) atau gangguan sementara (500/503), dengan jeda bertahap + jitter. */
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      const err = e as { code?: number | string; status?: number; response?: { status?: number } };
+      const code = Number(err.response?.status ?? err.status ?? err.code);
+      if (i >= 3 || ![429, 500, 502, 503, 504].includes(code)) throw e;
+      await new Promise((r) => setTimeout(r, 350 * 2 ** i + Math.random() * 250));
+    }
+  }
+}
+
+/** Bungkus klien Google API: setiap pemanggilan fungsi otomatis lewat withRetry (429/5xx diulang). */
+function retrying<T extends object>(target: T): T {
+  return new Proxy(target, {
+    get(t, prop, receiver) {
+      const v = Reflect.get(t, prop, receiver);
+      if (typeof v === "function") return (...args: unknown[]) => withRetry(async () => (v as (...a: unknown[]) => unknown).apply(t, args));
+      if (v && typeof v === "object") return retrying(v as object);
+      return v;
+    },
+  });
+}
+
 const toStr = (v: unknown) => (v === undefined || v === null ? "" : String(v));
 
 /* ---------------- Google Sheets ---------------- */
 
 class SheetsBackend implements Backend {
-  private api: sheets_v4.Sheets = sheetsApi({ version: "v4", auth: serviceAccount() });
+  private api: sheets_v4.Sheets = retrying(sheetsApi({ version: "v4", auth: serviceAccount() }));
   private headers = new Map<TabName, { cols: string[]; at: number }>();
 
   private async header(tab: TabName): Promise<string[]> {
@@ -193,7 +219,12 @@ class LocalBackend implements Backend {
 
 /* ---------------- API publik + cache ringan ---------------- */
 
-const g = globalThis as unknown as { __db?: Backend; __dbCache?: Map<string, { at: number; rows: Row[] }> };
+const g = globalThis as unknown as {
+  __db?: Backend;
+  __dbCache?: Map<string, { at: number; rows: Row[] }>;
+  __dbInflight?: Map<string, Promise<Row[]>>;
+  __dbReads?: number;
+};
 /** Database lokal hanya untuk development. Di produksi tanpa Google Sheets, tolak dengan jelas (bukan diam-diam memakai akun contoh). */
 function createBackend(): Backend {
   if (hasSheets()) return new SheetsBackend();
@@ -203,6 +234,8 @@ function createBackend(): Backend {
 }
 const backend = () => (g.__db ??= createBackend());
 const cache = (g.__dbCache ??= new Map());
+/** Baca tab yang sama yang sedang berjalan dipakai bersama (satu panggilan API untuk banyak permintaan serempak di satu instance). */
+const inflight = (g.__dbInflight ??= new Map());
 
 /** Tab yang jarang berubah di-cache sebentar untuk hemat kuota Sheets API. */
 const CACHE_MS: Partial<Record<TabName, number>> = {
@@ -210,6 +243,11 @@ const CACHE_MS: Partial<Record<TabName, number>> = {
   Pegawai: 30_000,
   Perangkat: 15_000,
   Libur: 60_000,
+  // Dibaca di hampir setiap halaman guru; 15 dtk cukup pendek. Jalur tulis (absen, aksi admin) selalu memakai { fresh: true }.
+  Absensi: 15_000,
+  Izin: 15_000,
+  Gaji: 15_000,
+  Notifikasi: 15_000,
 };
 
 export const db = {
@@ -217,9 +255,21 @@ export const db = {
     const ttl = CACHE_MS[tab];
     const hit = cache.get(tab);
     if (ttl && !opts.fresh && hit && Date.now() - hit.at < ttl) return hit.rows;
-    const rows = await backend().read(tab);
-    if (ttl) cache.set(tab, { at: Date.now(), rows });
-    return rows;
+    const read = async () => {
+      g.__dbReads = (g.__dbReads ?? 0) + 1;
+      if (process.env.DB_DEBUG === "1") console.log(`[db] read ${tab}${opts.fresh ? " (fresh)" : ""} #${g.__dbReads}`);
+      const rows = await backend().read(tab);
+      if (ttl) cache.set(tab, { at: Date.now(), rows });
+      return rows;
+    };
+    // Pembaca "fresh" tidak pernah berbagi: ia harus melihat tulisan terbaru.
+    if (opts.fresh) return read();
+    let p = inflight.get(tab);
+    if (!p) {
+      p = read().finally(() => inflight.delete(tab));
+      inflight.set(tab, p);
+    }
+    return p;
   },
   async append(tab: TabName, ...rows: RowInput[]) {
     cache.delete(tab);

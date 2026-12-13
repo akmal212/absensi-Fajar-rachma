@@ -13,7 +13,7 @@ export const ADMIN_MENU: Item[] = [
   { href: "/admin/gaji", label: "Gaji", icon: Wallet, gaji: true },
   { href: "/admin/rekap", label: "Rekap & Export", icon: FileSpreadsheet },
   { href: "/admin/perangkat", label: "Hubungkan Perangkat", icon: Cpu },
-  { href: "/admin/pengaturan", label: "Pengaturan", icon: Settings },
+  { href: "/admin/pengaturan", label: "Pengaturan", icon: Settings, gaji: true },
   { href: "/admin/audit", label: "Audit Log", icon: ScrollText, yayasanOnly: true },
 ];
 

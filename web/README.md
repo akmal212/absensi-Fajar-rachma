@@ -35,7 +35,7 @@ Perangkat berbicara lewat HTTPS ke API (semua JSON, cocok di Vercel):
 | `POST /api/device/pair/start` `{serial}` | minta kode 6 digit (tampil di LCD) |
 | `POST /api/device/pair/status` `{serial, code}` | polling tiap ±3 dtk; setelah admin klaim, menerima `device_id` + `token` **sekali** |
 | `POST /api/device/attendance` `{events:[{finger_id, ts}]}` | kirim scan (batch untuk log offline). Header `Authorization: Bearer <token>` |
-| `POST /api/device/heartbeat` `{firmware?, done?}` | tiap ±60 dtk: waktu server (sinkron RTC) + perintah (mis. enroll) |
+| `POST /api/device/heartbeat` `{firmware?, done?}` | tiap ±5 menit (jangan lebih sering; setiap panggilan memakai kuota Vercel dan Sheets): waktu server (sinkron RTC) + perintah (mis. enroll). Perangkat dianggap online bila heartbeat terakhir < 7 menit |
 
 `ts` = `"YYYY-MM-DD HH:mm:ss"` (WIB, dari RTC) atau epoch detik. Event yang sama tidak diproses dua kali, jadi aman dikirim ulang.
 Uji tanpa hardware: `node scripts/simulate-device.mjs pair | scan <finger_id> | batch <id@ts,...> | heartbeat`.
