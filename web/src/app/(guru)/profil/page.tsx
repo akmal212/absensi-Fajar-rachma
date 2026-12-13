@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { KeyRound, Landmark, LogOut, Mail } from "lucide-react";
+import { Download, KeyRound, Landmark, LogOut, Mail } from "lucide-react";
 import { BackHeader } from "@/components/guru/back-header";
 import { requireUser } from "@/lib/session";
 import { fileUrl } from "@/lib/ui";
@@ -55,6 +55,10 @@ export default async function Profil() {
         <Section icon={KeyRound} title="Ganti password" open={!me.password_hash}>
           <PasswordForm />
         </Section>
+
+        <a href="/pasang" className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-white font-semibold text-slate-700">
+          <Download className="size-5" /> Pasang aplikasi di HP
+        </a>
 
         <form action={logout}>
           <button className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-white font-semibold text-red-600">
