@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import { BackHeader } from "@/components/guru/back-header";
+import { KalenderBulan } from "@/components/guru/kalender-bulan";
 import { Badge } from "@/components/ui/badge";
 import { MonthNav, validPeriod } from "@/components/ui/month-nav";
 import { listAbsensi } from "@/lib/repo/absensi";
@@ -23,7 +24,7 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
     listIzin({ pegawaiId: me.id }),
   ]);
   const [r] = rekapPeriode(period, [me], absensi, izin, s, n.date);
-  const days = r.days.filter((d) => d.date <= n.date && (d.status !== "Libur" || d.absen)).reverse();
+  const days = r.days.filter((d) => d.date <= n.date && (d.status !== "Libur" || d.absen || s.libur[d.date])).reverse();
 
   const stats = [
     { label: "Hadir", value: r.hadir, c: "text-emerald-700" },
@@ -47,10 +48,12 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
         </section>
         {r.menitTelat > 0 && <p className="text-center text-xs text-muted">Total keterlambatan bulan ini: {r.menitTelat} menit</p>}
 
+        <KalenderBulan period={period} days={r.days} libur={s.libur} today={n.date} />
+
         <ul className="space-y-2">
           {days.length === 0 && <li className="card p-6 text-center text-sm text-muted">Belum ada data di bulan ini.</li>}
           {days.map((d) => (
-            <li key={d.date} className="card flex items-center gap-3 p-3">
+            <li key={d.date} id={`d-${d.date}`} className="card flex scroll-mt-16 items-center gap-3 p-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{formatTanggal(d.date, true)}</p>
                 {d.absen ? (
@@ -60,6 +63,8 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
                   </p>
                 ) : d.izin ? (
                   <p className="mt-0.5 truncate text-xs text-muted">{d.izin.alasan}</p>
+                ) : s.libur[d.date] ? (
+                  <p className="mt-0.5 truncate text-xs text-red-600">{s.libur[d.date]}</p>
                 ) : null}
               </div>
               {d.absen && (

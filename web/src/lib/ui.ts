@@ -24,6 +24,7 @@ export const STATUS_TONE: Record<string, string> = {
   Sakit: "bg-sky-50 text-sky-700",
   Acara: "bg-violet-50 text-violet-700",
   Cuti: "bg-sky-50 text-sky-700",
+  Libur: "bg-red-50 text-red-700",
 };
 
 /** Nama jenis pengajuan untuk ditampilkan ("Acara" → "Izin Acara"; data lama "Izin"/"Cuti" tetap). */
