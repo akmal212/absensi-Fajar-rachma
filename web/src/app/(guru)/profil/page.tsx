@@ -35,7 +35,7 @@ export default async function Profil() {
           <FotoProfil name={me.nama} src={fileUrl(me.foto_profil)} />
           <h2 className="mt-3 text-lg font-bold">{me.nama}</h2>
           <p className="text-sm text-muted">
-            {me.jabatan || (me.role === "admin" ? "Admin" : "Guru")} · NIP {me.nip}
+            {me.jabatan || (me.role === "yayasan" ? "Yayasan" : me.role === "admin" ? "Admin" : "Guru")} · NIP {me.nip}
           </p>
           {!me.password_hash && (
             <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">Kamu masih memakai password awal (NIP). Segera ganti password.</p>

@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getPegawai, type Pegawai } from "./repo/pegawai";
+import { isGajiUnlocked } from "./gaji-unlock";
 
 /**
  * Pegawai yang sedang login, dibaca ulang dari sheet setiap request
@@ -21,9 +22,46 @@ export async function requireUser() {
   return p;
 }
 
-export async function requireAdmin() {
+/** Staf = admin atau yayasan (boleh masuk panel /admin). */
+export const isStaff = (p: Pick<Pegawai, "role">) => p.role === "admin" || p.role === "yayasan";
+
+export async function requireStaff() {
   const p = await requireUser();
-  if (p.role !== "admin") redirect("/beranda");
+  if (!isStaff(p)) redirect("/beranda");
+  return p;
+}
+
+/** Khusus yayasan (role tertinggi). */
+export async function requireYayasan() {
+  const p = await requireUser();
+  if (p.role !== "yayasan") redirect(isStaff(p) ? "/admin" : "/beranda");
+  return p;
+}
+
+/** Untuk server action: staf (admin/yayasan). Melempar error bila bukan. */
+export async function actionStaff() {
+  const p = await currentUser();
+  if (!p || !isStaff(p)) throw new Error("Khusus admin");
+  return p;
+}
+
+/** Untuk server action: khusus yayasan. */
+export async function actionYayasan() {
+  const p = await currentUser();
+  if (!p || p.role !== "yayasan") throw new Error("Khusus yayasan");
+  return p;
+}
+
+/** Akses gaji: yayasan, atau admin yang sudah memasukkan password yayasan (cookie unlock). */
+export async function hasGajiAccess(p: Pegawai) {
+  if (p.role === "yayasan") return true;
+  if (p.role !== "admin") return false;
+  return isGajiUnlocked(p.id);
+}
+
+export async function actionGaji() {
+  const p = await actionStaff();
+  if (!(await hasGajiAccess(p))) throw new Error("Bagian gaji terkunci. Masukkan password yayasan.");
   return p;
 }
 
@@ -42,7 +80,7 @@ export async function apiUser() {
 
 export async function apiAdmin() {
   const p = await apiUser();
-  if (p.role !== "admin") throw new HttpError(403, "Khusus admin");
+  if (!isStaff(p)) throw new HttpError(403, "Khusus admin");
   return p;
 }
 

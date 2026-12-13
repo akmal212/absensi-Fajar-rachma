@@ -5,11 +5,12 @@ import { AdminNav } from "@/components/admin/nav";
 import { Avatar } from "@/components/ui/avatar";
 import { listIzin } from "@/lib/repo/izin";
 import { getBranding } from "@/lib/repo/settings";
-import { requireAdmin } from "@/lib/session";
+import { hasGajiAccess, requireStaff } from "@/lib/session";
 import { fileUrl } from "@/lib/ui";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const me = await requireAdmin();
+  const me = await requireStaff();
+  const gajiTerbuka = await hasGajiAccess(me);
   const [b, menunggu] = await Promise.all([getBranding(), listIzin({ status: "Menunggu" })]);
   const badges = { "/admin/izin": menunggu.length };
 
@@ -18,7 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <img src={b.logo} alt="" width={36} height={36} className="size-9 rounded-xl border border-line bg-white object-contain p-0.5" />
       <div className="leading-tight">
         <p className="font-bold tracking-tight">{b.name}</p>
-        <p className="text-xs text-muted">Panel Admin</p>
+        <p className="text-xs text-muted">{me.role === "yayasan" ? "Panel Yayasan" : "Panel Admin"}</p>
       </div>
     </Link>
   );
@@ -40,7 +41,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-5 border-r border-line bg-white p-4 lg:flex">
         {brand}
         <nav className="flex-1 overflow-y-auto" aria-label="Menu admin">
-          <AdminNav badges={badges} />
+          <AdminNav badges={badges} role={me.role} gajiTerbuka={gajiTerbuka} />
         </nav>
         {footer}
       </aside>
@@ -54,7 +55,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </span>
         </summary>
         <nav className="max-h-[75dvh] overflow-y-auto p-3 pt-0" aria-label="Menu admin">
-          <AdminNav badges={badges} />
+          <AdminNav badges={badges} role={me.role} gajiTerbuka={gajiTerbuka} />
           <div className="mt-3">{footer}</div>
         </nav>
       </details>

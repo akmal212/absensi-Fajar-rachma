@@ -6,7 +6,7 @@ import { ajukanIzin } from "../actions";
 
 export function IzinForm({ today }: { today: string }) {
   const [state, action, pending] = useActionState(ajukanIzin, null);
-  const [jenis, setJenis] = useState("Izin");
+  const [jenis, setJenis] = useState("Sakit");
   const [mulai, setMulai] = useState(today);
   const [file, setFile] = useState<File | Blob | null>(null);
   const [fileInfo, setFileInfo] = useState("");
@@ -22,11 +22,11 @@ export function IzinForm({ today }: { today: string }) {
     >
       <fieldset>
         <legend className="text-sm font-medium">Jenis</legend>
-        <div className="mt-1.5 grid grid-cols-3 gap-2">
-          {["Izin", "Sakit", "Cuti"].map((j) => (
+        <div className="mt-1.5 grid grid-cols-2 gap-2">
+          {["Sakit", "Acara"].map((j) => (
             <label key={j} className={`flex h-12 cursor-pointer items-center justify-center rounded-xl border font-medium ${jenis === j ? "border-brand bg-brand-50 text-brand-700" : "border-line bg-white"}`}>
               <input type="radio" name="jenis" value={j} checked={jenis === j} onChange={() => setJenis(j)} className="sr-only" />
-              {j}
+              {j === "Acara" ? "Izin Acara" : "Izin Sakit"}
             </label>
           ))}
         </div>
@@ -40,7 +40,7 @@ export function IzinForm({ today }: { today: string }) {
         </Field>
       </div>
       <Field label="Alasan">
-        <textarea name="alasan" required rows={3} maxLength={500} className={`${inputCls} h-auto py-3`} placeholder={jenis === "Sakit" ? "Contoh: Demam, istirahat sesuai saran dokter" : "Tuliskan alasan singkat"} />
+        <textarea name="alasan" required rows={3} maxLength={500} className={`${inputCls} h-auto py-3`} placeholder={jenis === "Sakit" ? "Contoh: Demam, istirahat sesuai saran dokter" : "Contoh: Acara keluarga (pernikahan, dll.)"} />
       </Field>
       <Field label={`Lampiran ${jenis === "Sakit" ? "(surat dokter, disarankan)" : "(opsional)"}`} hint="Foto otomatis dikompres. PDF maksimal 800 KB.">
         <input

@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/admin/ui";
 import { MAX_ROWS } from "@/lib/import-pegawai";
-import { requireAdmin } from "@/lib/session";
+import { requireStaff } from "@/lib/session";
 import { ImportForm, TemplateLink } from "./import-form";
 
 export const metadata: Metadata = { title: "Import Pegawai" };
 
 export default async function ImportPage() {
-  await requireAdmin();
+  await requireStaff();
   return (
     <>
       <PageHead title="Import pegawai dari CSV" desc="Tambah banyak pegawai sekaligus. Hanya admin yang bisa mengunggah.">

@@ -8,10 +8,10 @@ import { nowParts } from "@/lib/time";
 export const metadata: Metadata = { title: "Rekap & Export" };
 
 const CELL: Record<string, string> = {
-  Hadir: "bg-emerald-100 text-emerald-800", Telat: "bg-amber-100 text-amber-800", Izin: "bg-sky-100 text-sky-800", Sakit: "bg-sky-100 text-sky-800",
-  Cuti: "bg-sky-100 text-sky-800", Alpa: "bg-red-100 text-red-700", Libur: "bg-slate-100 text-slate-400", Belum: "bg-white text-slate-300",
+  Hadir: "bg-emerald-100 text-emerald-800", Telat: "bg-amber-100 text-amber-800", Sakit: "bg-sky-100 text-sky-800",
+  Acara: "bg-violet-100 text-violet-800", Alpa: "bg-red-100 text-red-700", Libur: "bg-slate-100 text-slate-400", Belum: "bg-white text-slate-300",
 };
-const KODE: Record<string, string> = { Hadir: "H", Telat: "T", Izin: "I", Sakit: "S", Cuti: "C", Alpa: "A", Libur: "·", Belum: "" };
+const KODE: Record<string, string> = { Hadir: "H", Telat: "T", Sakit: "S", Acara: "E", Alpa: "A", Libur: "·", Belum: "" };
 
 export default async function Rekap({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const n = nowParts();
@@ -40,9 +40,8 @@ export default async function Rekap({ searchParams }: { searchParams: Promise<{ 
             <th className={`${th} text-center`}>Hadir</th>
             <th className={`${th} text-center`}>Telat</th>
             <th className={`${th} text-center`}>Menit</th>
-            <th className={`${th} text-center`}>Izin</th>
             <th className={`${th} text-center`}>Sakit</th>
-            <th className={`${th} text-center`}>Cuti</th>
+            <th className={`${th} text-center`}>Izin Acara</th>
             <th className={`${th} text-center`}>Alpa</th>
           </tr>
         </thead>
@@ -53,9 +52,8 @@ export default async function Rekap({ searchParams }: { searchParams: Promise<{ 
               <td className={`${td} text-center tabular-nums`}>{r.hadir}</td>
               <td className={`${td} text-center tabular-nums text-amber-700`}>{r.telat}</td>
               <td className={`${td} text-center tabular-nums text-muted`}>{r.menitTelat}</td>
-              <td className={`${td} text-center tabular-nums`}>{r.izin}</td>
               <td className={`${td} text-center tabular-nums`}>{r.sakit}</td>
-              <td className={`${td} text-center tabular-nums`}>{r.cuti}</td>
+              <td className={`${td} text-center tabular-nums`}>{r.acara}</td>
               <td className={`${td} text-center font-semibold tabular-nums ${r.alpa ? "text-red-600" : ""}`}>{r.alpa}</td>
             </tr>
           ))}
@@ -90,7 +88,7 @@ export default async function Rekap({ searchParams }: { searchParams: Promise<{ 
             ))}
           </tbody>
         </table>
-        <p className="mt-3 text-xs text-muted">H=Hadir · T=Telat · I=Izin · S=Sakit · C=Cuti · A=Alpa · ·=Libur</p>
+        <p className="mt-3 text-xs text-muted">H=Hadir · T=Telat · S=Sakit · E=Izin Acara · A=Alpa · ·=Libur</p>
       </div>
     </>
   );

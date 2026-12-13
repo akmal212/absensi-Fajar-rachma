@@ -4,13 +4,9 @@ import { z } from "zod";
 import type { FormState } from "@/components/ui/form";
 import { audit } from "@/lib/repo/audit";
 import { createPegawai, getPegawai, listPegawai, maskRekening, PASS_NIP, updatePegawai } from "@/lib/repo/pegawai";
-import { currentUser } from "@/lib/session";
+import { actionStaff, hasGajiAccess } from "@/lib/session";
 
-async function admin() {
-  const p = await currentUser();
-  if (!p || p.role !== "admin") throw new Error("Khusus admin");
-  return p;
-}
+const admin = actionStaff;
 
 const optEmail = z.union([z.literal(""), z.email("Email tidak valid")]);
 const P = z.object({
@@ -18,7 +14,7 @@ const P = z.object({
   nip: z.string().trim().min(3, "NIP minimal 3 karakter").max(30),
   nama: z.string().trim().min(2, "Nama wajib diisi").max(80),
   jabatan: z.string().trim().max(60).default(""),
-  role: z.enum(["guru", "admin"]),
+  role: z.enum(["guru", "admin", "yayasan"]),
   email_google: optEmail,
   email_notifikasi: optEmail,
   bank: z.string().trim().max(60).default(""),
@@ -32,15 +28,26 @@ const safe = (o: Record<string, string>) => ({ ...o, no_rekening: maskRekening(o
 
 export async function simpanPegawai(_: FormState, form: FormData): Promise<FormState> {
   const me = await admin();
-  const r = P.safeParse(Object.fromEntries(form));
+  const akses = await hasGajiAccess(me);
+  const input: Record<string, FormDataEntryValue> = Object.fromEntries(form);
+  if (!akses) for (const k of ["bank", "no_rekening", "nama_pemilik_rekening"]) input[k] = "";
+  const r = P.safeParse(input);
   if (!r.success) return { error: r.error.issues[0].message };
   const { id, ...v } = r.data;
+  // Tanpa akses gaji, data rekening tidak disentuh sama sekali.
+  if (!akses) for (const k of ["bank", "no_rekening", "nama_pemilik_rekening"] as const) delete (v as Record<string, unknown>)[k];
   v.email_google = v.email_google.toLowerCase();
   const all = await listPegawai({ fresh: true });
   if (all.some((p) => p.id !== id && p.nip === v.nip)) return { error: "NIP sudah dipakai pegawai lain." };
   if (v.email_google && all.some((p) => p.id !== id && p.email_google === v.email_google)) return { error: "Email Google sudah dipakai pegawai lain." };
   if (v.finger_id && all.some((p) => p.id !== id && p.finger_id === v.finger_id && p.aktif)) return { error: `Finger ID ${v.finger_id} sudah dipakai.` };
-  if (id === me.id && (v.role !== "admin" || v.aktif !== "Ya")) return { error: "Kamu tidak bisa menurunkan / menonaktifkan akunmu sendiri." };
+  if (id === me.id && (v.role !== me.role || v.aktif !== "Ya")) return { error: "Kamu tidak bisa menurunkan / menonaktifkan akunmu sendiri." };
+  // Hanya yayasan yang boleh membuat/mengubah akun admin & yayasan.
+  if (me.role !== "yayasan") {
+    if (v.role !== "guru") return { error: "Hanya yayasan yang boleh menambah atau mengubah akun admin/yayasan." };
+    const target = id ? all.find((p) => p.id === id) : null;
+    if (target && target.role !== "guru") return { error: "Akun admin/yayasan hanya bisa diubah oleh yayasan." };
+  }
 
   if (id) {
     const before = all.find((p) => p.id === id);
@@ -61,6 +68,7 @@ export async function resetPassword(id: string) {
   const me = await admin();
   const p = await getPegawai(id, true);
   if (!p) return { error: "Pegawai tidak ditemukan" };
+  if (me.role !== "yayasan" && p.role !== "guru") return { error: "Akun admin/yayasan hanya bisa direset oleh yayasan." };
   await updatePegawai(id, { password_hash: PASS_NIP });
   await audit(me, "Reset password", `${p.nama} (${id})`, null, "Password kembali ke NIP");
   revalidatePath("/admin/pegawai");

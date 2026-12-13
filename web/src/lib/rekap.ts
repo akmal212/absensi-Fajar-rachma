@@ -6,7 +6,7 @@ import type { Pegawai } from "./repo/pegawai";
 import type { Settings } from "./repo/settings";
 import { daysOfPeriod } from "./time";
 
-export type HariStatus = "Hadir" | "Telat" | "Izin" | "Sakit" | "Cuti" | "Alpa" | "Libur" | "Belum";
+export type HariStatus = "Hadir" | "Telat" | "Sakit" | "Acara" | "Alpa" | "Libur" | "Belum";
 
 export type RekapHari = { date: string; status: HariStatus; absen?: Absensi; izin?: Izin };
 
@@ -15,9 +15,8 @@ export type RekapPegawai = {
   hadir: number;
   telat: number;
   menitTelat: number;
-  izin: number;
   sakit: number;
-  cuti: number;
+  acara: number;
   alpa: number;
   pulangCepat: number;
   hariKerja: number;
@@ -35,9 +34,8 @@ export function rekapPeriode(period: string, pegawai: Pegawai[], absensi: Absens
       hadir: 0,
       telat: 0,
       menitTelat: 0,
-      izin: 0,
       sakit: 0,
-      cuti: 0,
+      acara: 0,
       alpa: 0,
       pulangCepat: 0,
       hariKerja: 0,
@@ -58,10 +56,14 @@ export function rekapPeriode(period: string, pegawai: Pegawai[], absensi: Absens
         if (a.status_pulang === "Pulang Cepat") r.pulangCepat++;
       } else if (!kerja) status = "Libur";
       else if (iz) {
-        status = iz.jenis;
-        if (iz.jenis === "Sakit") r.sakit++;
-        else if (iz.jenis === "Cuti") r.cuti++;
-        else r.izin++;
+        // Data lama berjenis "Izin"/"Cuti" dihitung sebagai izin acara.
+        if (iz.jenis === "Sakit") {
+          status = "Sakit";
+          r.sakit++;
+        } else {
+          status = "Acara";
+          r.acara++;
+        }
       } else if (d.date >= today) status = "Belum";
       else {
         status = "Alpa";

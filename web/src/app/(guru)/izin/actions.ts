@@ -11,7 +11,7 @@ import { formatTanggal, nowParts } from "@/lib/time";
 
 const Izin = z
   .object({
-    jenis: z.enum(["Izin", "Sakit", "Cuti"]),
+    jenis: z.enum(["Sakit", "Acara"]),
     tgl_mulai: z.iso.date("Tanggal mulai tidak valid"),
     tgl_selesai: z.iso.date("Tanggal selesai tidak valid"),
     alasan: z.string().trim().min(3, "Tuliskan alasan").max(500),
@@ -48,7 +48,7 @@ export async function ajukanIzin(_: FormState, form: FormData): Promise<FormStat
   });
 
   // Beri tahu semua admin.
-  const admins = (await listPegawai()).filter((p) => p.role === "admin" && p.aktif && p.id !== me.id);
+  const admins = (await listPegawai()).filter((p) => p.role !== "guru" && p.aktif && p.id !== me.id);
   await Promise.all(
     admins.map((a) =>
       notify(a, {

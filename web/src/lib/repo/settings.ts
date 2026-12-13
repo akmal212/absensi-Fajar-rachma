@@ -15,7 +15,6 @@ export type Settings = {
   toleransi_telat_menit: number;
   jam_pulang: string;
   hari_kerja: number[];
-  kuota_cuti_tahunan: number;
   zona_waktu: string;
 };
 
@@ -42,7 +41,6 @@ export async function getSettings(): Promise<Settings> {
       .split(",")
       .map((x) => parseInt(x))
       .filter((x) => x >= 1 && x <= 7),
-    kuota_cuti_tahunan: num(raw.kuota_cuti_tahunan, 12),
     zona_waktu: raw.zona_waktu || "Asia/Jakarta",
   };
 }

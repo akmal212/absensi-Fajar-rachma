@@ -6,13 +6,9 @@ import { db, newId } from "@/lib/db";
 import { audit } from "@/lib/repo/audit";
 import { getPegawai, listPegawai } from "@/lib/repo/pegawai";
 import { commands, hashToken, listPerangkat, newToken } from "@/lib/repo/perangkat";
-import { currentUser } from "@/lib/session";
+import { actionStaff } from "@/lib/session";
 
-async function admin() {
-  const p = await currentUser();
-  if (!p || p.role !== "admin") throw new Error("Khusus admin");
-  return p;
-}
+const admin = actionStaff;
 
 const Claim = z.object({
   kode: z.string().regex(/^\d{6}$/, "Kode harus 6 angka"),

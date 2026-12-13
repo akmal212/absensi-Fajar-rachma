@@ -14,7 +14,7 @@ export async function seedLocalDb() {
       nip: "admin",
       nama: "Administrator",
       jabatan: "Tata Usaha",
-      role: "admin",
+      role: "yayasan",
       password_hash: await bcrypt.hash("admin123", 10),
       aktif: "Ya",
     },

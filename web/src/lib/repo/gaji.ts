@@ -1,5 +1,6 @@
 import "server-only";
-import { db } from "../db";
+import { db, newId } from "../db";
+import { listPegawai } from "./pegawai";
 
 export type Gaji = {
   _row: number;
@@ -40,4 +41,40 @@ export async function listGaji(f: { periode?: string; pegawaiId?: string } = {})
     .filter((r) => !f.periode || r.periode === f.periode)
     .filter((r) => !f.pegawaiId || r.pegawai_id === f.pegawaiId)
     .sort((a, b) => (a.periode === b.periode ? a.nama.localeCompare(b.nama) : b.periode.localeCompare(a.periode)));
+}
+
+/**
+ * Buat baris gaji "Belum Dibayar" untuk semua pegawai aktif yang belum punya baris di periode ini.
+ * Aman dipanggil berulang (hanya menambah yang belum ada). Nominal disalin dari bulan sebelumnya.
+ * Mengembalikan jumlah baris baru.
+ */
+export async function pastikanDaftarGaji(periode: string) {
+  const [pegawai, semua] = await Promise.all([listPegawai({ fresh: true }), (db.all("Gaji", { fresh: true }) as Promise<unknown>).then((r) => r as Gaji[])]);
+  const ada = new Set(semua.filter((g) => g.id && g.periode === periode).map((g) => g.pegawai_id));
+  const baru = pegawai
+    .filter((p) => p.aktif && !ada.has(p.id))
+    .map((p) => {
+      const prev = semua
+        .filter((g) => g.id && g.pegawai_id === p.id && g.periode < periode)
+        .sort((a, b) => b.periode.localeCompare(a.periode))[0];
+      const pokok = prev ? money(prev.gaji_pokok) : 0;
+      const tunj = prev ? money(prev.tunjangan) : 0;
+      return {
+        id: newId("S"),
+        periode,
+        pegawai_id: p.id,
+        nama: p.nama,
+        gaji_pokok: pokok,
+        tunjangan: tunj,
+        potongan: 0,
+        keterangan_potongan: "",
+        total: pokok + tunj,
+        bank: p.bank,
+        no_rekening: p.no_rekening,
+        nama_pemilik_rekening: p.nama_pemilik_rekening,
+        status: "Belum Dibayar",
+      };
+    });
+  if (baru.length) await db.append("Gaji", ...baru);
+  return baru.length;
 }

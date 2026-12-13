@@ -6,7 +6,7 @@ import { ActivityCard, QuickAction } from "@/components/guru/cards";
 import { LiveClock } from "@/components/guru/live-clock";
 import { getAbsensiHari } from "@/lib/repo/absensi";
 import { listGaji, money } from "@/lib/repo/gaji";
-import { hariIzin, listIzin } from "@/lib/repo/izin";
+import { listIzin } from "@/lib/repo/izin";
 import { unreadCount } from "@/lib/repo/notifikasi";
 import { getBranding, getSettings } from "@/lib/repo/settings";
 import { requireUser } from "@/lib/session";
@@ -27,9 +27,6 @@ export default async function Beranda() {
     listGaji({ pegawaiId: me.id }),
   ]);
 
-  const year = n.date.slice(0, 4);
-  const cutiTerpakai = izin.filter((i) => i.jenis === "Cuti" && i.status === "Disetujui").reduce((a, i) => a + hariIzin(i, year), 0);
-  const sisaCuti = Math.max(0, s.kuota_cuti_tahunan - cutiTerpakai);
   const menunggu = izin.filter((i) => i.status === "Menunggu").length;
   const gajiTerakhir = gaji[0];
   const hariKerja = s.hari_kerja.includes(n.isoDay);
@@ -45,7 +42,7 @@ export default async function Beranda() {
           <img src={b.logo} alt="" width={28} height={28} className="size-7 rounded-lg bg-white p-0.5 object-contain" />
           <span className="text-sm font-semibold tracking-tight">{b.name}</span>
         </div>
-        {me.role === "admin" && (
+        {me.role !== "guru" && (
           <Link href="/admin" prefetch={false} className="pressable mt-0.5 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold">
             <LayoutDashboard className="size-4" /> Panel Admin
           </Link>
@@ -59,7 +56,7 @@ export default async function Beranda() {
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">Halo,</p>
             <p className="font-bold text-lg/6 truncate">
-              {me.nama} <span className="text-xs font-normal text-muted">({me.jabatan || (me.role === "admin" ? "Admin" : "Guru")})</span>
+              {me.nama} <span className="text-xs font-normal text-muted">({me.jabatan || (me.role === "yayasan" ? "Yayasan" : me.role === "admin" ? "Admin" : "Guru")})</span>
             </p>
           </div>
           <Link href="/notifikasi" prefetch={false} aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ""}`} className="pressable relative grid place-items-center size-11 rounded-full text-brand-700 bg-brand-50 hover:bg-brand-100">
@@ -124,7 +121,7 @@ export default async function Beranda() {
       <section className="rise rise-1 mt-6 px-4 grid grid-cols-4 gap-1" aria-label="Aksi cepat">
         <QuickAction href="/izin/ajukan" label="Ajukan Izin" icon={Send} tint="#E0891B" />
         <QuickAction href="/gaji" label="Slip Gaji" icon={ReceiptText} tint="#7B5CE6" />
-        <QuickAction href="/izin" label={`Sisa Cuti ${sisaCuti} hari`} icon={CalendarClock} tint="#1595B8" badge={menunggu} />
+        <QuickAction href="/izin" label="Status Izin" icon={CalendarClock} tint="#1595B8" badge={menunggu} />
         <QuickAction href="/riwayat" label="Riwayat Absen" icon={History} tint="#D9534F" />
       </section>
 
@@ -133,7 +130,7 @@ export default async function Beranda() {
         <h2 className="text-[17px] font-semibold text-brand-700 mb-3">Aktivitas Saya</h2>
         <div className="grid grid-cols-2 gap-3">
           <ActivityCard href="/riwayat" kicker="Rekap" title="Kehadiranku" color="#F5A524" icon={CalendarCheck2} />
-          <ActivityCard href="/izin" kicker="Pengajuan" title="Izin & Cuti" color="#16A9C4" icon={FileText} meta={menunggu ? `${menunggu} menunggu` : undefined} />
+          <ActivityCard href="/izin" kicker="Pengajuan" title="Izin" color="#16A9C4" icon={FileText} meta={menunggu ? `${menunggu} menunggu` : undefined} />
           <ActivityCard
             href="/gaji"
             kicker="Gaji"

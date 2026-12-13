@@ -4,7 +4,8 @@ import { Upload } from "lucide-react";
 import { btnGhost, inputSm, PageHead, Table, td, th } from "@/components/admin/ui";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { listPegawai } from "@/lib/repo/pegawai";
+import { listPegawai, maskRekening } from "@/lib/repo/pegawai";
+import { hasGajiAccess, requireStaff } from "@/lib/session";
 import { fileUrl } from "@/lib/ui";
 import { PegawaiEditor, ResetPasswordBtn } from "./editor";
 
@@ -13,6 +14,9 @@ export const metadata: Metadata = { title: "Pegawai" };
 export default async function PegawaiPage({ searchParams }: { searchParams: Promise<{ q?: string; nonaktif?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").toLowerCase();
+  const me = await requireStaff();
+  const yayasan = me.role === "yayasan";
+  const lihatRekening = await hasGajiAccess(me);
   const all = await listPegawai();
   const list = all
     .filter((p) => (sp.nonaktif ? true : p.aktif))
@@ -25,7 +29,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
         <Link href="/admin/pegawai/import" className={btnGhost}>
           <Upload className="size-4" /> Import CSV
         </Link>
-        <PegawaiEditor />
+        <PegawaiEditor bisaAturRole={yayasan} tampilRekening={lihatRekening} />
       </PageHead>
       <form className="mb-4 flex flex-wrap items-center gap-2">
         <input name="q" defaultValue={sp.q} placeholder="Cari nama / NIP…" className={`${inputSm} w-64`} />
@@ -60,24 +64,31 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
                 </div>
               </td>
               <td className={`${td} tabular-nums`}>{p.nip}</td>
-              <td className={td}>{p.role === "admin" ? <Badge tone="Perlu Review">Admin</Badge> : "Guru"}</td>
+              <td className={td}>{p.role === "yayasan" ? <Badge tone="Tepat">Yayasan</Badge> : p.role === "admin" ? <Badge tone="Perlu Review">Admin</Badge> : "Guru"}</td>
               <td className={`${td} text-xs`}>
                 {p.password_hash ? "Password" : <span className="text-amber-700">Password = NIP</span>}
                 {p.email_google && <span className="block text-muted">{p.email_google}</span>}
               </td>
-              <td className={`${td} text-xs`}>{p.no_rekening ? `${p.bank} ${p.no_rekening}` : <span className="text-amber-700">Belum diisi</span>}</td>
+              <td className={`${td} text-xs`}>{p.no_rekening ? `${p.bank} ${lihatRekening ? p.no_rekening : maskRekening(p.no_rekening)}` : <span className="text-amber-700">Belum diisi</span>}</td>
               <td className={`${td} tabular-nums`}>{p.finger_id || "—"}</td>
               <td className={td}>{p.aktif ? <Badge tone="Tepat">Aktif</Badge> : <Badge tone="Ditolak">Nonaktif</Badge>}</td>
               <td className={td}>
-                <div className="flex">
-                  <PegawaiEditor
-                    p={{
-                      id: p.id, nip: p.nip, nama: p.nama, jabatan: p.jabatan, role: p.role, email_google: p.email_google, email_notifikasi: p.email_notifikasi,
-                      bank: p.bank, no_rekening: p.no_rekening, nama_pemilik_rekening: p.nama_pemilik_rekening, finger_id: p.finger_id, device_id: p.device_id, aktif: p.aktif,
-                    }}
-                  />
-                  <ResetPasswordBtn id={p.id} nama={p.nama} />
-                </div>
+                {yayasan || p.role === "guru" ? (
+                  <div className="flex">
+                    <PegawaiEditor
+                      bisaAturRole={yayasan}
+                      tampilRekening={lihatRekening}
+                      p={{
+                        id: p.id, nip: p.nip, nama: p.nama, jabatan: p.jabatan, role: p.role, email_google: p.email_google, email_notifikasi: p.email_notifikasi,
+                        bank: lihatRekening ? p.bank : "", no_rekening: lihatRekening ? p.no_rekening : "", nama_pemilik_rekening: lihatRekening ? p.nama_pemilik_rekening : "",
+                        finger_id: p.finger_id, device_id: p.device_id, aktif: p.aktif,
+                      }}
+                    />
+                    <ResetPasswordBtn id={p.id} nama={p.nama} />
+                  </div>
+                ) : (
+                  <span className="text-xs text-muted">Hanya yayasan</span>
+                )}
               </td>
             </tr>
           ))}

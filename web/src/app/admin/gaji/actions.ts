@@ -2,55 +2,59 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/components/ui/form";
-import { db, newId } from "@/lib/db";
+import { db } from "@/lib/db";
 import { driveLink, fileFromForm, saveFile } from "@/lib/files";
 import { audit } from "@/lib/repo/audit";
-import { listGaji, money, totalGaji } from "@/lib/repo/gaji";
+import { money, pastikanDaftarGaji, totalGaji } from "@/lib/repo/gaji";
 import { notify } from "@/lib/repo/notifikasi";
-import { listPegawai, maskRekening } from "@/lib/repo/pegawai";
-import { currentUser } from "@/lib/session";
+import { listPegawai, maskRekening, verifyPassword } from "@/lib/repo/pegawai";
+import { clearGajiUnlock, setGajiUnlock } from "@/lib/gaji-unlock";
+import { actionGaji, actionStaff } from "@/lib/session";
 import { formatPeriode, nowParts, rupiah } from "@/lib/time";
 
-async function admin() {
-  const p = await currentUser();
-  if (!p || p.role !== "admin") throw new Error("Khusus admin");
-  return p;
+const admin = actionGaji;
+
+const gagal = new Map<string, { n: number; sampai: number }>();
+
+/** Admin membuka bagian gaji dengan password salah satu akun yayasan aktif. Berlaku sementara. */
+export async function bukaGaji(_: FormState, form: FormData): Promise<FormState> {
+  const me = await actionStaff();
+  if (me.role === "yayasan") return { ok: "Akun yayasan tidak perlu membuka kunci." };
+  const g = gagal.get(me.id);
+  if (g && g.n >= 5 && g.sampai > Date.now()) return { error: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi." };
+  const pw = String(form.get("password") ?? "");
+  if (!pw) return { error: "Masukkan password yayasan." };
+  const yayasan = (await listPegawai({ fresh: true })).filter((p) => p.aktif && p.role === "yayasan");
+  let cocok = false;
+  for (const y of yayasan) if (await verifyPassword(y, pw)) cocok = true;
+  if (!cocok) {
+    const n = (g && g.sampai > Date.now() ? g.n : 0) + 1;
+    gagal.set(me.id, { n, sampai: Date.now() + 10 * 60_000 });
+    await audit(me, "Gagal membuka gaji", me.nama, null, "password yayasan salah");
+    return { error: "Password yayasan salah." };
+  }
+  gagal.delete(me.id);
+  await setGajiUnlock(me.id);
+  await audit(me, "Buka kunci gaji", me.nama, null, "password yayasan benar");
+  revalidatePath("/admin", "layout");
+  return { ok: "Terbuka." };
+}
+
+export async function kunciGaji() {
+  await actionStaff();
+  await clearGajiUnlock();
+  revalidatePath("/admin", "layout");
 }
 
 /** Buat baris gaji untuk semua pegawai aktif yang belum punya baris di periode ini. */
 export async function buatDaftarGaji(periode: string) {
   const me = await admin();
   if (!/^\d{4}-\d{2}$/.test(periode)) return { error: "Periode tidak valid" };
-  const [pegawai, semua] = await Promise.all([listPegawai({ fresh: true }), listGaji()]);
-  const ada = new Set(semua.filter((g) => g.periode === periode).map((g) => g.pegawai_id));
-  const baru = pegawai
-    .filter((p) => p.aktif && !ada.has(p.id))
-    .map((p) => {
-      // Salin nominal dari bulan sebelumnya yang terakhir (jika ada).
-      const prev = semua.find((g) => g.pegawai_id === p.id && g.periode < periode);
-      const pokok = prev ? money(prev.gaji_pokok) : 0;
-      const tunj = prev ? money(prev.tunjangan) : 0;
-      return {
-        id: newId("S"),
-        periode,
-        pegawai_id: p.id,
-        nama: p.nama,
-        gaji_pokok: pokok,
-        tunjangan: tunj,
-        potongan: 0,
-        keterangan_potongan: "",
-        total: pokok + tunj,
-        bank: p.bank,
-        no_rekening: p.no_rekening,
-        nama_pemilik_rekening: p.nama_pemilik_rekening,
-        status: "Belum Dibayar",
-      };
-    });
-  if (!baru.length) return { ok: "Semua pegawai aktif sudah ada di daftar." };
-  await db.append("Gaji", ...baru);
-  await audit(me, "Buat daftar gaji", formatPeriode(periode), null, `${baru.length} pegawai`);
+  const n = await pastikanDaftarGaji(periode);
+  if (!n) return { ok: "Semua pegawai aktif sudah ada di daftar." };
+  await audit(me, "Buat daftar gaji", formatPeriode(periode), null, `${n} pegawai`);
   revalidatePath("/admin/gaji");
-  return { ok: `${baru.length} baris gaji dibuat.` };
+  return { ok: `${n} baris gaji dibuat.` };
 }
 
 const Edit = z.object({

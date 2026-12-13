@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHead, Table, td, th } from "@/components/admin/ui";
 import { listAudit } from "@/lib/repo/audit";
+import { requireYayasan } from "@/lib/session";
 import { nowParts } from "@/lib/time";
 import { ArsipPanel } from "./arsip-panel";
 
@@ -8,11 +9,12 @@ export const metadata: Metadata = { title: "Audit Log" };
 export const dynamic = "force-dynamic";
 
 export default async function AuditPage() {
+  await requireYayasan();
   const rows = await listAudit(300);
   const today = nowParts().date;
   return (
     <>
-      <PageHead title="Audit Log" desc="Catatan perubahan penting oleh admin (300 terakhir). Tidak bisa diubah dari aplikasi. Tiap tanggal 1 log lama diarsipkan otomatis ke email admin." />
+      <PageHead title="Audit Log" desc="Catatan perubahan penting oleh admin (300 terakhir). Tidak bisa diubah dari aplikasi. Tiap tanggal 1 log lama diarsipkan otomatis ke email yayasan." />
       <ArsipPanel today={today} monthStart={`${today.slice(0, 7)}-01`} />
       <Table empty={rows.length === 0}>
         <thead>

@@ -2,7 +2,7 @@ import "server-only";
 import bcrypt from "bcryptjs";
 import { db, newId, type Row } from "../db";
 
-export type Role = "admin" | "guru";
+export type Role = "yayasan" | "admin" | "guru";
 
 export type Pegawai = {
   _row: number;
@@ -25,6 +25,11 @@ export type Pegawai = {
 
 const yes = (v: string) => !/^(tidak|no|false|0|nonaktif)$/i.test((v || "Ya").trim());
 
+function toRole(v: string | undefined): Role {
+  const x = (v ?? "").trim().toLowerCase();
+  return x === "yayasan" ? "yayasan" : x === "admin" ? "admin" : "guru";
+}
+
 export function toPegawai(r: Row): Pegawai {
   return {
     _row: r._row,
@@ -35,7 +40,7 @@ export function toPegawai(r: Row): Pegawai {
     email_google: (r.email_google ?? "").toLowerCase(),
     email_notifikasi: (r.email_notifikasi ?? "").toLowerCase(),
     password_hash: r.password_hash === PASS_NIP ? "" : (r.password_hash ?? ""),
-    role: r.role?.toLowerCase() === "admin" ? "admin" : "guru",
+    role: toRole(r.role),
     foto_profil: r.foto_profil ?? "",
     bank: r.bank ?? "",
     no_rekening: r.no_rekening ?? "",

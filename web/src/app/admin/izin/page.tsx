@@ -4,10 +4,10 @@ import { PageHead, Table, td, th } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/badge";
 import { hariIzin, listIzin } from "@/lib/repo/izin";
 import { formatTanggal } from "@/lib/time";
-import { fileUrl } from "@/lib/ui";
+import { fileUrl, labelJenis } from "@/lib/ui";
 import { ProsesIzin } from "./proses";
 
-export const metadata: Metadata = { title: "Izin & Cuti" };
+export const metadata: Metadata = { title: "Izin" };
 
 const range = (a: string, b: string) => (b && b !== a ? `${formatTanggal(a)} – ${formatTanggal(b)}` : formatTanggal(a));
 
@@ -18,7 +18,7 @@ export default async function AdminIzin() {
 
   return (
     <>
-      <PageHead title="Izin, Sakit & Cuti" desc="Guru menerima notifikasi (aplikasi + email jika ada) setelah pengajuan diproses." />
+      <PageHead title="Izin Sakit & Izin Acara" desc="Guru menerima notifikasi (aplikasi + email jika ada) setelah pengajuan diproses." />
 
       <h2 className="mb-3 font-semibold">Menunggu persetujuan ({wait.length})</h2>
       {wait.length === 0 ? (
@@ -34,7 +34,7 @@ export default async function AdminIzin() {
                     {range(i.tgl_mulai, i.tgl_selesai)} · {hariIzin(i)} hari
                   </p>
                 </div>
-                <Badge>{i.jenis}</Badge>
+                <Badge>{labelJenis(i.jenis)}</Badge>
               </div>
               <p className="mt-2 text-sm">{i.alasan}</p>
               {i.lampiran && (
@@ -65,7 +65,7 @@ export default async function AdminIzin() {
           {done.map((i) => (
             <tr key={i.id}>
               <td className={`${td} font-medium`}>{i.nama}</td>
-              <td className={td}>{i.jenis}</td>
+              <td className={td}>{labelJenis(i.jenis)}</td>
               <td className={`${td} whitespace-nowrap`}>{range(i.tgl_mulai, i.tgl_selesai)}</td>
               <td className={`${td} max-w-xs text-muted`}>
                 {i.alasan}

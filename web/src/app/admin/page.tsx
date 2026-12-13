@@ -9,7 +9,7 @@ import { listPegawai } from "@/lib/repo/pegawai";
 import { isOnline, listPerangkat } from "@/lib/repo/perangkat";
 import { getSettings } from "@/lib/repo/settings";
 import { formatTanggal, nowParts, toMinutes } from "@/lib/time";
-import { fileUrl } from "@/lib/ui";
+import { fileUrl, labelJenis } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "Dashboard Admin" };
 
@@ -41,7 +41,7 @@ export default async function Dashboard() {
         <Stat label="Hadir" value={absen.length} tone="text-brand-700" sub={`dari ${aktif.length} guru aktif`} />
         <Stat label="Telat" value={telat} tone="text-amber-600" />
         <Stat label="Belum absen" value={belum.length} tone={lewatJamMasuk && kerja ? "text-red-600" : "text-ink"} />
-        <Stat label="Izin/Sakit/Cuti" value={izinHariIni.length} tone="text-sky-700" />
+        <Stat label="Izin/Sakit" value={izinHariIni.length} tone="text-sky-700" />
         <Link href="/admin/izin" className="contents">
           <Stat label="Pengajuan menunggu" value={menunggu} tone={menunggu ? "text-violet-700" : "text-ink"} sub="Klik untuk proses" />
         </Link>
@@ -126,7 +126,7 @@ export default async function Dashboard() {
                 {izinHariIni.map((p) => (
                   <li key={p.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
                     <span className="font-medium">{p.nama}</span>
-                    <Badge>{izinOn(izin, p.id, n.date)!.jenis}</Badge>
+                    <Badge>{labelJenis(izinOn(izin, p.id, n.date)!.jenis)}</Badge>
                   </li>
                 ))}
               </ul>

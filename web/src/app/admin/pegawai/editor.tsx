@@ -23,7 +23,7 @@ export type PegawaiRow = {
   aktif: boolean;
 };
 
-export function PegawaiEditor({ p }: { p?: PegawaiRow }) {
+export function PegawaiEditor({ p, bisaAturRole = false, tampilRekening = true }: { p?: PegawaiRow; bisaAturRole?: boolean; tampilRekening?: boolean }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(simpanPegawai, null);
   useEffect(() => {
@@ -54,12 +54,17 @@ export function PegawaiEditor({ p }: { p?: PegawaiRow }) {
             <input name="jabatan" defaultValue={p?.jabatan} placeholder="Guru Matematika" className={inputCls} />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Role">
-              <select name="role" defaultValue={p?.role ?? "guru"} className={inputCls}>
-                <option value="guru">Guru</option>
-                <option value="admin">Admin</option>
-              </select>
-            </Field>
+            {bisaAturRole ? (
+              <Field label="Role">
+                <select name="role" defaultValue={p?.role ?? "guru"} className={inputCls}>
+                  <option value="guru">Guru</option>
+                  <option value="admin">Admin</option>
+                  <option value="yayasan">Yayasan</option>
+                </select>
+              </Field>
+            ) : (
+              <input type="hidden" name="role" value="guru" />
+            )}
             <Field label="Status">
               <select name="aktif" defaultValue={p && !p.aktif ? "Tidak" : "Ya"} className={inputCls}>
                 <option value="Ya">Aktif</option>
@@ -73,20 +78,24 @@ export function PegawaiEditor({ p }: { p?: PegawaiRow }) {
           <Field label="Email notifikasi">
             <input name="email_notifikasi" type="email" defaultValue={p?.email_notifikasi} className={inputCls} />
           </Field>
-          <Field label="Bank">
-            <input name="bank" list="bank-list" defaultValue={p?.bank} className={inputCls} />
-            <datalist id="bank-list">
-              {BANKS.filter((b) => b !== "Lainnya").map((b) => (
-                <option key={b} value={b} />
-              ))}
-            </datalist>
-          </Field>
-          <Field label="No. rekening">
-            <input name="no_rekening" inputMode="numeric" defaultValue={p?.no_rekening} className={inputCls} />
-          </Field>
-          <Field label="Nama pemilik rekening">
-            <input name="nama_pemilik_rekening" defaultValue={p?.nama_pemilik_rekening} className={inputCls} />
-          </Field>
+          {tampilRekening && (
+            <>
+              <Field label="Bank">
+                <input name="bank" list="bank-list" defaultValue={p?.bank} className={inputCls} />
+                <datalist id="bank-list">
+                  {BANKS.filter((b) => b !== "Lainnya").map((b) => (
+                    <option key={b} value={b} />
+                  ))}
+                </datalist>
+              </Field>
+              <Field label="No. rekening">
+                <input name="no_rekening" inputMode="numeric" defaultValue={p?.no_rekening} className={inputCls} />
+              </Field>
+              <Field label="Nama pemilik rekening">
+                <input name="nama_pemilik_rekening" defaultValue={p?.nama_pemilik_rekening} className={inputCls} />
+              </Field>
+            </>
+          )}
           <Field label="Finger ID (sidik jari)" hint="Nomor slot di sensor AS608 (0–161)">
             <input name="finger_id" inputMode="numeric" defaultValue={p?.finger_id} className={inputCls} />
           </Field>

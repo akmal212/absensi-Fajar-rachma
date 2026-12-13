@@ -11,7 +11,7 @@ const SchoolMap = dynamic(() => import("@/components/map/school-map"), { ssr: fa
 
 type S = {
   nama_sekolah: string; warna_utama: string; lat: number; lng: number; radius_meter: number; batas_akurasi_gps: number;
-  di_luar_radius: string; jam_masuk: string; toleransi_telat_menit: number; jam_pulang: string; hari_kerja: number[]; kuota_cuti_tahunan: number;
+  di_luar_radius: string; jam_masuk: string; toleransi_telat_menit: number; jam_pulang: string; hari_kerja: number[];
 };
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
@@ -48,9 +48,6 @@ export function PengaturanForm({ s }: { s: S }) {
             </Field>
             <Field label="Toleransi telat (menit)" hint="Lewat dari jam masuk + toleransi = Telat">
               <input type="number" name="toleransi_telat_menit" defaultValue={s.toleransi_telat_menit} min={0} className={inputCls} />
-            </Field>
-            <Field label="Jatah cuti / tahun (hari)">
-              <input type="number" name="kuota_cuti_tahunan" defaultValue={s.kuota_cuti_tahunan} min={0} className={inputCls} />
             </Field>
           </div>
           <fieldset>

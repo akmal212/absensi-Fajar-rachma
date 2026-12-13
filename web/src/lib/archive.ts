@@ -107,9 +107,9 @@ export async function runMonthlyArchive(
   const bad = validateRange(range);
   if (bad) return { ok: false, error: bad };
 
-  const admins = (await listPegawai({ fresh: true })).filter((p) => p.role === "admin" && p.aktif);
+  const admins = (await listPegawai({ fresh: true })).filter((p) => p.role === "yayasan" && p.aktif);
   const to = [...new Set(admins.map((p) => notifEmail(p)).filter(Boolean))];
-  if (!to.length) return { ok: false, error: "Tidak ada admin aktif dengan email. Tidak ada yang dihapus." };
+  if (!to.length) return { ok: false, error: "Tidak ada akun yayasan aktif dengan email. Tidak ada yang dihapus." };
 
   const selected = await selectPurge(range);
   const total = Object.values(selected).reduce((n, rows) => n + (rows?.length ?? 0), 0);

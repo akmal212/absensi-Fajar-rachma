@@ -104,7 +104,7 @@ export const TEXT_COLUMNS: Partial<Record<TabName, string[]>> = {
 
 // Dropdown validasi untuk memudahkan admin awam mengedit langsung di Sheet.
 export const DROPDOWNS: Partial<Record<TabName, Record<string, string[]>>> = {
-  Pegawai: { role: ["guru", "admin"], aktif: ["Ya", "Tidak"] },
+  Pegawai: { role: ["guru", "admin", "yayasan"], aktif: ["Ya", "Tidak"] },
   Absensi: {
     status_masuk: ["Tepat", "Telat", "Perlu Review"],
     metode_masuk: ["Web", "Fingerprint", "Manual"],
@@ -112,7 +112,7 @@ export const DROPDOWNS: Partial<Record<TabName, Record<string, string[]>>> = {
     metode_pulang: ["Web", "Fingerprint", "Manual"],
   },
   Izin: {
-    jenis: ["Izin", "Sakit", "Cuti"],
+    jenis: ["Sakit", "Acara"],
     status: ["Menunggu", "Disetujui", "Ditolak"],
   },
   Gaji: { status: ["Belum Dibayar", "Sudah Ditransfer"] },
@@ -132,6 +132,5 @@ export const DEFAULT_SETTINGS: { key: string; value: string; keterangan: string 
   { key: "toleransi_telat_menit", value: "10", keterangan: "Toleransi sebelum dihitung telat (menit)" },
   { key: "jam_pulang", value: "14:00", keterangan: "Jam pulang (HH:MM)" },
   { key: "hari_kerja", value: "1,2,3,4,5,6", keterangan: "1=Senin ... 7=Minggu, pisahkan dengan koma" },
-  { key: "kuota_cuti_tahunan", value: "12", keterangan: "Jatah cuti per tahun (hari)" },
   { key: "zona_waktu", value: "Asia/Jakarta", keterangan: "Zona waktu" },
 ];

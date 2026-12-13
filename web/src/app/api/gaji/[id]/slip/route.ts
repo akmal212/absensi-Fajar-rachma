@@ -5,7 +5,7 @@ import { renderSlip } from "@/lib/pdf/slip";
 import { listGaji } from "@/lib/repo/gaji";
 import { getPegawai } from "@/lib/repo/pegawai";
 import { getSettings } from "@/lib/repo/settings";
-import { apiUser, handle, HttpError } from "@/lib/session";
+import { apiUser, handle, hasGajiAccess, HttpError, isStaff } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -14,7 +14,10 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
   const { id } = await ctx.params;
   const g = (await listGaji()).find((x) => x.id === id);
   if (!g) throw new HttpError(404, "Data gaji tidak ditemukan");
-  if (me.role !== "admin" && g.pegawai_id !== me.id) throw new HttpError(403, "Bukan slip milikmu");
+  if (g.pegawai_id !== me.id) {
+    if (!isStaff(me)) throw new HttpError(403, "Bukan slip milikmu");
+    if (!(await hasGajiAccess(me))) throw new HttpError(403, "Bagian gaji terkunci. Masukkan password yayasan di halaman Gaji.");
+  }
 
   const [s, p] = await Promise.all([getSettings(), getPegawai(g.pegawai_id)]);
   let logo: Buffer | undefined;

@@ -4,12 +4,12 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/repo/audit";
 import { notify } from "@/lib/repo/notifikasi";
 import { getPegawai } from "@/lib/repo/pegawai";
-import { currentUser } from "@/lib/session";
+import { currentUser, isStaff } from "@/lib/session";
 import { formatTanggal, nowParts } from "@/lib/time";
 
 export async function prosesIzin(id: string, status: "Disetujui" | "Ditolak", catatan: string) {
   const me = await currentUser();
-  if (!me || me.role !== "admin") return { error: "Khusus admin" };
+  if (!me || !isStaff(me)) return { error: "Khusus admin" };
   const row = (await db.all("Izin", { fresh: true })).find((r) => r.id === id);
   if (!row) return { error: "Pengajuan tidak ditemukan" };
   if (row.status !== "Menunggu") return { error: `Pengajuan sudah ${row.status.toLowerCase()}` };

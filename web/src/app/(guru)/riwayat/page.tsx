@@ -28,7 +28,7 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
   const stats = [
     { label: "Hadir", value: r.hadir, c: "text-emerald-700" },
     { label: "Telat", value: r.telat, c: "text-amber-600" },
-    { label: "Izin/Sakit/Cuti", value: r.izin + r.sakit + r.cuti, c: "text-sky-700" },
+    { label: "Izin/Sakit", value: r.acara + r.sakit, c: "text-sky-700" },
     { label: "Alpa", value: r.alpa, c: "text-red-600" },
   ];
 

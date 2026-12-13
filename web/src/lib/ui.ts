@@ -22,5 +22,9 @@ export const STATUS_TONE: Record<string, string> = {
   Alpa: "bg-red-50 text-red-700",
   Izin: "bg-sky-50 text-sky-700",
   Sakit: "bg-sky-50 text-sky-700",
+  Acara: "bg-violet-50 text-violet-700",
   Cuti: "bg-sky-50 text-sky-700",
 };
+
+/** Nama jenis pengajuan untuk ditampilkan ("Acara" → "Izin Acara"; data lama "Izin"/"Cuti" tetap). */
+export const labelJenis = (j: string) => (j === "Acara" ? "Izin Acara" : j === "Sakit" ? "Izin Sakit" : j);

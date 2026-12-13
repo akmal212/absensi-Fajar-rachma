@@ -71,7 +71,7 @@ export function validateImport(rows: string[][], existingNips: Set<string>, exis
     if (/^\d+([.,]\d+)?e\+?\d+$/i.test(d.no_rekening)) return r("error", "No. rekening rusak oleh Excel. Ubah format kolom menjadi Teks.");
     if (d.nip.length < 3 || d.nip.length > 30) return r("error", "NIP harus 3–30 karakter");
     if (d.nama.length < 2 || d.nama.length > 80) return r("error", "Nama harus 2–80 karakter");
-    if (!["guru", "admin"].includes(d.role)) return r("error", 'Role harus "guru" atau "admin"');
+    if (!["guru", "admin", "yayasan"].includes(d.role)) return r("error", 'Role harus "guru", "admin" atau "yayasan"');
     if (d.email_notifikasi && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email_notifikasi)) return r("error", "Email tidak valid");
     if (d.no_rekening && !/^\d{5,20}$/.test(d.no_rekening)) return r("error", "No. rekening harus 5–20 digit angka");
     if (d.finger_id && !/^\d{1,3}$/.test(d.finger_id)) return r("error", "Finger ID harus angka 0–161");

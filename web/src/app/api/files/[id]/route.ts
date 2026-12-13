@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { readFile } from "@/lib/files";
-import { apiUser, handle, HttpError } from "@/lib/session";
+import { apiUser, handle, hasGajiAccess, HttpError, isStaff } from "@/lib/session";
 import { photoId } from "@/lib/ui";
 
 /**
@@ -12,7 +12,13 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
   const id = decodeURIComponent((await ctx.params).id);
   if (!/^[\w.-]+$/.test(id)) throw new HttpError(400, "ID tidak valid");
 
-  if (me.role !== "admin") {
+  if (isStaff(me)) {
+    // Staf boleh melihat semua file, kecuali bukti transfer gaji (butuh akses gaji).
+    if (!(await hasGajiAccess(me))) {
+      const bukti = (await db.all("Gaji")).some((r) => photoId(r.bukti_transfer ?? "") === id);
+      if (bukti) throw new HttpError(403, "Bagian gaji terkunci");
+    }
+  } else {
     const owns = async (tab: "Absensi" | "Izin" | "Gaji", cols: string[]) =>
       (await db.all(tab)).some((r) => r.pegawai_id === me.id && cols.some((c) => photoId(r[c] ?? "") === id));
     const ok =

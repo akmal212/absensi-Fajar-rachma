@@ -1,13 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { previewArchive, runMonthlyArchive, validateRange } from "@/lib/archive";
-import { currentUser } from "@/lib/session";
+import { actionYayasan } from "@/lib/session";
 
-async function admin() {
-  const p = await currentUser();
-  if (!p || p.role !== "admin") throw new Error("Khusus admin");
-  return p;
-}
+const admin = actionYayasan;
 
 export type PreviewState = { error: string } | { counts: Record<string, number> };
 export type ArsipState = { error: string } | { ok: string };

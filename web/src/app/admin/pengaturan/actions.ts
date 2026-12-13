@@ -5,13 +5,9 @@ import type { FormState } from "@/components/ui/form";
 import { fileFromForm, saveFile } from "@/lib/files";
 import { audit } from "@/lib/repo/audit";
 import { getSettings, saveSettings } from "@/lib/repo/settings";
-import { currentUser } from "@/lib/session";
+import { actionStaff } from "@/lib/session";
 
-async function admin() {
-  const p = await currentUser();
-  if (!p || p.role !== "admin") throw new Error("Khusus admin");
-  return p;
-}
+const admin = actionStaff;
 
 const hhmm = z.string().regex(/^\d{2}:\d{2}$/, "Format jam HH:MM");
 const S = z.object({
@@ -25,7 +21,6 @@ const S = z.object({
   jam_masuk: hhmm,
   toleransi_telat_menit: z.coerce.number().min(0).max(120),
   jam_pulang: hhmm,
-  kuota_cuti_tahunan: z.coerce.number().min(0).max(60),
 });
 
 export async function simpanPengaturan(_: FormState, form: FormData): Promise<FormState> {

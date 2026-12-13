@@ -5,6 +5,7 @@ import { btnGhost, inputSm, PageHead, Table, td, th } from "@/components/admin/u
 import { Badge } from "@/components/ui/badge";
 import { listAbsensi } from "@/lib/repo/absensi";
 import { listPegawai } from "@/lib/repo/pegawai";
+import { requireStaff } from "@/lib/session";
 import { formatTanggal, nowParts } from "@/lib/time";
 import { fileUrl } from "@/lib/ui";
 import { AbsensiEditor } from "./editor";
@@ -24,6 +25,8 @@ function Loc({ lat, lng, jarak }: { lat: string; lng: string; jarak: string }) {
 }
 
 export default async function AdminAbsensi({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; pid?: string; st?: string }> }) {
+  const me = await requireStaff();
+  const bisaEdit = me.role === "yayasan";
   const sp = await searchParams;
   const n = nowParts();
   const from = isDate(sp.from) ? sp.from! : n.date;
@@ -35,7 +38,7 @@ export default async function AdminAbsensi({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHead title="Data Absensi" desc={from === to ? formatTanggal(from, true) : `${formatTanggal(from)} – ${formatTanggal(to)}`}>
-        <AbsensiEditor pegawai={peg} date={from} />
+        {bisaEdit && <AbsensiEditor pegawai={peg} date={from} />}
       </PageHead>
 
       <form className="card mb-4 flex flex-wrap items-end gap-3 p-4">
@@ -122,7 +125,7 @@ export default async function AdminAbsensi({ searchParams }: { searchParams: Pro
               </td>
               <td className={`${td} max-w-[220px] text-xs text-muted`}>{a.keterangan}</td>
               <td className={td}>
-                <AbsensiEditor rec={a} pegawai={peg} date={a.tanggal} />
+                {bisaEdit && <AbsensiEditor rec={a} pegawai={peg} date={a.tanggal} />}
               </td>
             </tr>
           ))}

@@ -7,13 +7,9 @@ import { db, newId } from "@/lib/db";
 import { audit } from "@/lib/repo/audit";
 import { getPegawai } from "@/lib/repo/pegawai";
 import { getSettings } from "@/lib/repo/settings";
-import { currentUser } from "@/lib/session";
+import { actionYayasan } from "@/lib/session";
 
-async function admin() {
-  const p = await currentUser();
-  if (!p || p.role !== "admin") throw new Error("Khusus admin");
-  return p;
-}
+const admin = actionYayasan;
 
 const jam = z.union([z.literal(""), z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/, "Format jam HH:MM")]);
 const Koreksi = z.object({

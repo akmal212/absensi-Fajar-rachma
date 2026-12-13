@@ -1,25 +1,27 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck2, ClipboardList, Cpu, FileSpreadsheet, LayoutDashboard, ScrollText, Settings, Users, Wallet } from "lucide-react";
+import { CalendarCheck2, ClipboardList, Cpu, FileSpreadsheet, LayoutDashboard, Lock, ScrollText, Settings, Users, Wallet } from "lucide-react";
 
-export const ADMIN_MENU = [
+type Item = { href: string; label: string; icon: typeof Wallet; yayasanOnly?: boolean; gaji?: boolean };
+
+export const ADMIN_MENU: Item[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/absensi", label: "Absensi", icon: CalendarCheck2 },
   { href: "/admin/pegawai", label: "Pegawai", icon: Users },
-  { href: "/admin/izin", label: "Izin & Cuti", icon: ClipboardList },
-  { href: "/admin/gaji", label: "Gaji", icon: Wallet },
+  { href: "/admin/izin", label: "Izin", icon: ClipboardList },
+  { href: "/admin/gaji", label: "Gaji", icon: Wallet, gaji: true },
   { href: "/admin/rekap", label: "Rekap & Export", icon: FileSpreadsheet },
   { href: "/admin/perangkat", label: "Hubungkan Perangkat", icon: Cpu },
   { href: "/admin/pengaturan", label: "Pengaturan", icon: Settings },
-  { href: "/admin/audit", label: "Audit Log", icon: ScrollText },
+  { href: "/admin/audit", label: "Audit Log", icon: ScrollText, yayasanOnly: true },
 ];
 
-export function AdminNav({ badges = {} }: { badges?: Record<string, number> }) {
+export function AdminNav({ badges = {}, role = "admin", gajiTerbuka = false }: { badges?: Record<string, number>; role?: string; gajiTerbuka?: boolean }) {
   const path = usePathname();
   return (
     <ul className="space-y-0.5">
-      {ADMIN_MENU.map(({ href, label, icon: Icon }) => {
+      {ADMIN_MENU.filter((m) => !m.yayasanOnly || role === "yayasan").map(({ href, label, icon: Icon, gaji }) => {
         const active = href === "/admin" ? path === href : path.startsWith(href);
         const b = badges[href];
         return (
@@ -31,6 +33,7 @@ export function AdminNav({ badges = {} }: { badges?: Record<string, number> }) {
             >
               <Icon className="size-[18px] transition-transform duration-150 group-hover:scale-105" />
               <span className="flex-1">{label}</span>
+              {gaji && !gajiTerbuka ? <Lock className="size-3.5 opacity-60" aria-label="Terkunci" /> : null}
               {b ? <span className={`rounded-full px-1.5 text-[11px] font-bold ${active ? "bg-white/25" : "bg-red-500 text-white"}`}>{b}</span> : null}
             </Link>
           </li>

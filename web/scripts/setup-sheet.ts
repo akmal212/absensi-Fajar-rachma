@@ -3,7 +3,7 @@
  * format teks (agar NIP / no. rekening tidak kehilangan angka 0), dan data awal.
  *
  *   npm run setup:sheet                       (aman dijalankan ulang, tidak menimpa data)
- *   ADMIN_NIP=admin ADMIN_PASSWORD=rahasia npm run setup:sheet   (buat akun admin pertama)
+ *   ADMIN_NIP=admin ADMIN_PASSWORD=rahasia npm run setup:sheet   (buat akun pertama dengan role yayasan; admin lain ditambah yayasan lewat web)
  */
 import { config } from "dotenv";
 import bcrypt from "bcryptjs";
@@ -89,9 +89,9 @@ async function main() {
     const rows = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pegawai", valueRenderOption: "UNFORMATTED_VALUE" })).data.values ?? [];
     if (rows.slice(1).some((r) => String(r[head.indexOf("nip")] ?? "") === nip)) console.log(`  Pegawai: NIP ${nip} sudah ada, dilewati`);
     else {
-      const rec: Record<string, string> = { id: "ADMIN1", nip, nama: "Administrator", jabatan: "Admin", role: "admin", aktif: "Ya", password_hash: await bcrypt.hash(pw, 10) };
+      const rec: Record<string, string> = { id: "ADMIN1", nip, nama: "Administrator", jabatan: "Yayasan", role: "yayasan", aktif: "Ya", password_hash: await bcrypt.hash(pw, 10) };
       await api.spreadsheets.values.append({ spreadsheetId: id!, range: "Pegawai", valueInputOption: "RAW", requestBody: { values: [head.map((h) => rec[h] ?? "")] } });
-      console.log(`  Pegawai: admin "${nip}" dibuat`);
+      console.log(`  Pegawai: yayasan "${nip}" dibuat`);
     }
   }
   // 6) Isi penanda "(pass masih NIP)" di sel password_hash yang masih kosong (pegawai lama)

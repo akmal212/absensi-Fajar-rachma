@@ -10,7 +10,7 @@ export default async function Ajukan() {
   await requireUser();
   return (
     <main>
-      <BackHeader title="Ajukan Izin / Cuti" href="/izin" />
+      <BackHeader title="Ajukan Izin" href="/izin" />
       <div className="px-4 pt-4">
         <section className="card p-4">
           <IzinForm today={nowParts().date} />

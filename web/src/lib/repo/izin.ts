@@ -6,7 +6,7 @@ export type Izin = {
   id: string;
   pegawai_id: string;
   nama: string;
-  jenis: "Izin" | "Sakit" | "Cuti";
+  jenis: "Sakit" | "Acara" | "Izin" | "Cuti"; // "Izin"/"Cuti" hanya data lama
   tgl_mulai: string;
   tgl_selesai: string;
   alasan: string;

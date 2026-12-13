@@ -7,7 +7,7 @@ import { formatPeriode } from "@/lib/time";
 
 export const runtime = "nodejs";
 
-const KODE: Record<string, string> = { Hadir: "H", Telat: "T", Izin: "I", Sakit: "S", Cuti: "C", Alpa: "A", Libur: "", Belum: "" };
+const KODE: Record<string, string> = { Hadir: "H", Telat: "T", Sakit: "S", Acara: "E", Alpa: "A", Libur: "", Belum: "" };
 
 export const GET = handle(async (req: Request) => {
   await apiAdmin();
@@ -24,17 +24,17 @@ export const GET = handle(async (req: Request) => {
     ws.addRow([title]).font = { bold: true, size: 14 };
     ws.addRow([]);
     const days = rekap[0]?.days ?? [];
-    const head = ["No", "Nama", "NIP", "Hadir", "Telat", "Menit Telat", "Izin", "Sakit", "Cuti", "Alpa", "Pulang Cepat", ...days.map((d) => d.date.slice(8))];
+    const head = ["No", "Nama", "NIP", "Hadir", "Telat", "Menit Telat", "Sakit", "Izin Acara", "Alpa", "Pulang Cepat", ...days.map((d) => d.date.slice(8))];
     const h = ws.addRow(head);
     h.font = { bold: true, color: { argb: "FFFFFFFF" } };
     h.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + s.warna_utama.slice(1).toUpperCase() } };
     rekap.forEach((r, i) =>
-      ws.addRow([i + 1, r.pegawai.nama, r.pegawai.nip, r.hadir, r.telat, r.menitTelat, r.izin, r.sakit, r.cuti, r.alpa, r.pulangCepat, ...r.days.map((d) => KODE[d.status] ?? "")]),
+      ws.addRow([i + 1, r.pegawai.nama, r.pegawai.nip, r.hadir, r.telat, r.menitTelat, r.sakit, r.acara, r.alpa, r.pulangCepat, ...r.days.map((d) => KODE[d.status] ?? "")]),
     );
     ws.getColumn(2).width = 28;
     ws.getColumn(3).width = 20;
     ws.addRow([]);
-    ws.addRow(["Keterangan: H=Hadir, T=Telat, I=Izin, S=Sakit, C=Cuti, A=Alpa"]);
+    ws.addRow(["Keterangan: H=Hadir, T=Telat, S=Sakit, E=Izin Acara, A=Alpa"]);
     ws.views = [{ state: "frozen", xSplit: 2, ySplit: 3 }];
     const buf = await wb.xlsx.writeBuffer();
     return new Response(new Uint8Array(buf as ArrayBuffer), {
@@ -55,9 +55,8 @@ export const GET = handle(async (req: Request) => {
     { k: "Hadir", w: 48, v: (r: (typeof rekap)[number]) => String(r.hadir) },
     { k: "Telat", w: 48, v: (r: (typeof rekap)[number]) => String(r.telat) },
     { k: "Mnt Telat", w: 58, v: (r: (typeof rekap)[number]) => String(r.menitTelat) },
-    { k: "Izin", w: 40, v: (r: (typeof rekap)[number]) => String(r.izin) },
     { k: "Sakit", w: 40, v: (r: (typeof rekap)[number]) => String(r.sakit) },
-    { k: "Cuti", w: 40, v: (r: (typeof rekap)[number]) => String(r.cuti) },
+    { k: "Acara", w: 44, v: (r: (typeof rekap)[number]) => String(r.acara) },
     { k: "Alpa", w: 40, v: (r: (typeof rekap)[number]) => String(r.alpa) },
   ] as const;
   const e = React.createElement;

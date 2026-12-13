@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { PageHead, Stat } from "@/components/admin/ui";
 import { MonthNav, validPeriod } from "@/components/ui/month-nav";
 import { listAbsensi } from "@/lib/repo/absensi";
-import { listGaji, money } from "@/lib/repo/gaji";
+import { listGaji, money, pastikanDaftarGaji } from "@/lib/repo/gaji";
 import { listIzin } from "@/lib/repo/izin";
 import { listPegawai } from "@/lib/repo/pegawai";
 import { getSettings } from "@/lib/repo/settings";
 import { rekapPeriode } from "@/lib/rekap";
+import { hasGajiAccess, requireStaff } from "@/lib/session";
 import { formatPeriode, nowParts, rupiah } from "@/lib/time";
 import { fileUrl } from "@/lib/ui";
 import { BuatDaftarBtn } from "./buat";
+import { GajiLock } from "./gaji-lock";
 import { GajiTable, type GajiRow } from "./gaji-table";
 
 export const metadata: Metadata = { title: "Gaji" };
@@ -17,6 +19,17 @@ export const metadata: Metadata = { title: "Gaji" };
 export default async function AdminGaji({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const n = nowParts();
   const period = validPeriod((await searchParams).p, n.period);
+  const me = await requireStaff();
+  if (!(await hasGajiAccess(me))) {
+    return (
+      <>
+        <PageHead title="Gaji" desc="Hanya yayasan yang dapat melihat dan mengubah gaji." />
+        <GajiLock />
+      </>
+    );
+  }
+  // Daftar bulan berjalan dibuat otomatis (Belum Dibayar) bila belum ada. Bulan lama tidak disentuh.
+  if (period >= n.period) await pastikanDaftarGaji(period);
   const [rows, pegawai, s, absensi, izin] = await Promise.all([
     listGaji({ periode: period }),
     listPegawai(),
@@ -45,7 +58,7 @@ export default async function AdminGaji({ searchParams }: { searchParams: Promis
       status: g.status,
       tgl_transfer: g.tgl_transfer,
       bukti: g.bukti_transfer ? fileUrl(g.bukti_transfer) : "",
-      info: r ? `Hadir ${r.hadir} · Telat ${r.telat} · Izin ${r.izin + r.sakit + r.cuti} · Alpa ${r.alpa}` : "",
+      info: r ? `Hadir ${r.hadir} · Telat ${r.telat} · Izin ${r.acara + r.sakit} · Alpa ${r.alpa}` : "",
     };
   });
   const total = data.reduce((a, r) => a + r.total, 0);
