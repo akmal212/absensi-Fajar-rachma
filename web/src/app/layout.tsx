@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: `Sistem absensi & gaji ${b.name}`,
     manifest: "/manifest.webmanifest",
     icons: { icon: b.logo, apple: b.logo },
+    appleWebApp: { capable: true, title: b.name, statusBarStyle: "default" },
   };
 }
 
@@ -25,6 +26,8 @@ export async function generateViewport(): Promise<Viewport> {
  */
 const liteScript = `(function(){try{var d=document.documentElement;if(/(?:^|; )lite=/.test(document.cookie))return;var n=navigator,c=n.connection||{},low=(n.deviceMemory&&n.deviceMemory<=2)||c.saveData||/(^|-)2g|3g/.test(c.effectiveType||"")||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(low)d.setAttribute("data-lite","1");}catch(e){}})();`;
 
+const swScript = `if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [b, jar] = await Promise.all([getBranding(), cookies()]);
   const lite = jar.get("lite")?.value === "1";
@@ -33,7 +36,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <script dangerouslySetInnerHTML={{ __html: liteScript }} />
       </head>
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">
+        {children}
+        <script dangerouslySetInnerHTML={{ __html: swScript }} />
+      </body>
     </html>
   );
 }

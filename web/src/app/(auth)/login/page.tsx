@@ -41,6 +41,9 @@ export default async function LoginPage() {
         )}
       </section>
 
+      <p className="px-4 pb-2 text-center text-xs">
+        <a href="/pasang" className="text-muted underline">Pasang sebagai aplikasi di HP</a>
+      </p>
       <footer className="px-4 pb-6 text-center text-xs text-muted">
         {b.name} · Sistem Absensi · {new Date().getFullYear()}
       </footer>
