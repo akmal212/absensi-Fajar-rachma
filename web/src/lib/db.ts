@@ -45,12 +45,16 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Bungkus klien Google API: setiap pemanggilan fungsi otomatis lewat withRetry (429/5xx diulang). */
+/**
+ * Bungkus klien Google API: setiap pemanggilan fungsi otomatis lewat withRetry (429/5xx diulang).
+ * Target Proxy sengaja objek kosong: properti klien Google bersifat read-only/non-configurable,
+ * dan Proxy yang membungkus objek aslinya langsung melanggar aturan invarian JS (TypeError saat dibaca).
+ */
 function retrying<T extends object>(target: T): T {
-  return new Proxy(target, {
-    get(t, prop, receiver) {
-      const v = Reflect.get(t, prop, receiver);
-      if (typeof v === "function") return (...args: unknown[]) => withRetry(async () => (v as (...a: unknown[]) => unknown).apply(t, args));
+  return new Proxy({} as T, {
+    get(_, prop) {
+      const v = Reflect.get(target, prop);
+      if (typeof v === "function") return (...args: unknown[]) => withRetry(async () => (v as (...a: unknown[]) => unknown).apply(target, args));
       if (v && typeof v === "object") return retrying(v as object);
       return v;
     },
