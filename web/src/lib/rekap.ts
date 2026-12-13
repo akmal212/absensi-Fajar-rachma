@@ -3,7 +3,7 @@ import { menitTelat } from "./attendance";
 import type { Absensi } from "./repo/absensi";
 import { izinOn, type Izin } from "./repo/izin";
 import type { Pegawai } from "./repo/pegawai";
-import type { Settings } from "./repo/settings";
+import { isHariKerja, type Settings } from "./repo/settings";
 import { daysOfPeriod } from "./time";
 
 export type HariStatus = "Hadir" | "Telat" | "Sakit" | "Acara" | "Alpa" | "Libur" | "Belum";
@@ -43,7 +43,7 @@ export function rekapPeriode(period: string, pegawai: Pegawai[], absensi: Absens
     };
     for (const d of days) {
       const a = byKey.get(`${p.id}|${d.date}`);
-      const kerja = s.hari_kerja.includes(d.isoDay);
+      const kerja = isHariKerja(s, d.date, d.isoDay);
       let status: HariStatus;
       const iz = izinOn(izin, p.id, d.date);
       if (a) {

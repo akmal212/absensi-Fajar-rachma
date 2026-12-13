@@ -3,6 +3,7 @@
 
 export const TABS = {
   Pengaturan: ["key", "value", "keterangan"],
+  Libur: ["tanggal", "keterangan", "sumber"],
   Pegawai: [
     "id",
     "nip",
@@ -99,6 +100,7 @@ export const TEXT_COLUMNS: Partial<Record<TabName, string[]>> = {
   Gaji: ["no_rekening", "periode"],
   Absensi: ["tanggal", "jam_masuk", "jam_pulang"],
   Izin: ["tgl_mulai", "tgl_selesai"],
+  Libur: ["tanggal"],
   Pairing: ["kode"],
 };
 
@@ -133,4 +135,33 @@ export const DEFAULT_SETTINGS: { key: string; value: string; keterangan: string 
   { key: "jam_pulang", value: "14:00", keterangan: "Jam pulang (HH:MM)" },
   { key: "hari_kerja", value: "1,2,3,4,5,6", keterangan: "1=Senin ... 7=Minggu, pisahkan dengan koma" },
   { key: "zona_waktu", value: "Asia/Jakarta", keterangan: "Zona waktu" },
+];
+
+/**
+ * Libur nasional awal (tanggal merah). Bisa ditambah/dihapus di web (Pengaturan) atau langsung di sheet "Libur".
+ * Cuti bersama tidak dimasukkan. Tanggal hari raya berbasis kalender bulan perlu dicek ulang dengan SKB resmi tiap tahun.
+ */
+export const LIBUR_AWAL: [string, string][] = [
+  ["2026-01-01", "Tahun Baru Masehi"],
+  ["2026-01-16", "Isra Mikraj Nabi Muhammad SAW"],
+  ["2026-02-17", "Tahun Baru Imlek"],
+  ["2026-03-19", "Hari Suci Nyepi"],
+  ["2026-03-21", "Idulfitri 1447 H"],
+  ["2026-03-22", "Idulfitri 1447 H"],
+  ["2026-04-03", "Wafat Yesus Kristus"],
+  ["2026-04-05", "Paskah"],
+  ["2026-05-01", "Hari Buruh Internasional"],
+  ["2026-05-14", "Kenaikan Yesus Kristus"],
+  ["2026-05-27", "Iduladha 1447 H"],
+  ["2026-05-31", "Hari Raya Waisak"],
+  ["2026-06-01", "Hari Lahir Pancasila"],
+  ["2026-06-16", "Tahun Baru Islam 1448 H"],
+  ["2026-08-17", "Hari Kemerdekaan RI"],
+  ["2026-08-25", "Maulid Nabi Muhammad SAW"],
+  ["2026-12-25", "Hari Raya Natal"],
+  ["2027-01-01", "Tahun Baru Masehi"],
+  ["2027-05-01", "Hari Buruh Internasional"],
+  ["2027-06-01", "Hari Lahir Pancasila"],
+  ["2027-08-17", "Hari Kemerdekaan RI"],
+  ["2027-12-25", "Hari Raya Natal"],
 ];

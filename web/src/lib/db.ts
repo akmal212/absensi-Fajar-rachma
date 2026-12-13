@@ -209,6 +209,7 @@ const CACHE_MS: Partial<Record<TabName, number>> = {
   Pengaturan: 60_000,
   Pegawai: 30_000,
   Perangkat: 15_000,
+  Libur: 60_000,
 };
 
 export const db = {

@@ -16,7 +16,15 @@ export type Settings = {
   jam_pulang: string;
   hari_kerja: number[];
   zona_waktu: string;
+  /** tanggal (YYYY-MM-DD) → keterangan libur nasional */
+  libur: Record<string, string>;
+  /** tanggal libur yang berasal dari sinkron internet (bukan input manual) */
+  libur_otomatis: string[];
 };
+
+/** Hari kerja = termasuk hari kerja mingguan DAN bukan tanggal libur nasional. */
+export const isHariKerja = (s: Pick<Settings, "hari_kerja" | "libur">, date: string, isoDay: number) =>
+  s.hari_kerja.includes(isoDay) && !(date in s.libur);
 
 const num = (v: string, d: number) => (Number.isFinite(parseFloat(v)) ? parseFloat(String(v).replace(",", ".")) : d);
 
@@ -24,6 +32,17 @@ export async function getSettings(): Promise<Settings> {
   const rows = await db.all("Pengaturan");
   const raw: Record<string, string> = Object.fromEntries(DEFAULT_SETTINGS.map((s) => [s.key, s.value]));
   for (const r of rows) if (r.key) raw[r.key] = r.value ?? "";
+  const libur: Record<string, string> = {};
+  const liburOtomatis: string[] = [];
+  try {
+    for (const r of await db.all("Libur")) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(r.tanggal ?? "") || r.sumber === "dihapus") continue; // "dihapus" = penanda agar sinkron tidak menambah lagi
+      libur[r.tanggal] = r.keterangan ?? "";
+      if (r.sumber === "api") liburOtomatis.push(r.tanggal);
+    }
+  } catch {
+    // Tab "Libur" belum dibuat (jalankan npm run setup:sheet): anggap tidak ada libur nasional.
+  }
   const color = /^#[0-9a-f]{6}$/i.test(raw.warna_utama) ? raw.warna_utama : "#01AF67";
   return {
     nama_sekolah: raw.nama_sekolah || "Fajar Rachma",
@@ -42,6 +61,8 @@ export async function getSettings(): Promise<Settings> {
       .map((x) => parseInt(x))
       .filter((x) => x >= 1 && x <= 7),
     zona_waktu: raw.zona_waktu || "Asia/Jakarta",
+    libur,
+    libur_otomatis: liburOtomatis,
   };
 }
 

@@ -7,7 +7,7 @@ import { listAbsensi } from "@/lib/repo/absensi";
 import { izinOn, listIzin } from "@/lib/repo/izin";
 import { listPegawai } from "@/lib/repo/pegawai";
 import { isOnline, listPerangkat } from "@/lib/repo/perangkat";
-import { getSettings } from "@/lib/repo/settings";
+import { getSettings, isHariKerja } from "@/lib/repo/settings";
 import { formatTanggal, nowParts, toMinutes } from "@/lib/time";
 import { fileUrl, labelJenis } from "@/lib/ui";
 
@@ -30,12 +30,12 @@ export default async function Dashboard() {
   const review = absen.filter((a) => a.status_masuk === "Perlu Review" || a.status_pulang === "Perlu Review").length;
   const menunggu = izin.filter((i) => i.status === "Menunggu").length;
   const online = devices.filter((d) => d.status === "Aktif" && isOnline(d)).length;
-  const kerja = s.hari_kerja.includes(n.isoDay);
+  const kerja = isHariKerja(s, n.date, n.isoDay);
   const lewatJamMasuk = n.minutes > toMinutes(s.jam_masuk) + s.toleransi_telat_menit;
 
   return (
     <>
-      <PageHead title="Dashboard" desc={`${formatTanggal(n.date, true)}${kerja ? "" : " · Hari libur"}`} />
+      <PageHead title="Dashboard" desc={`${formatTanggal(n.date, true)}${kerja ? "" : ` · Hari libur${s.libur[n.date] ? ` (${s.libur[n.date]})` : ""}`}`} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Hadir" value={absen.length} tone="text-brand-700" sub={`dari ${aktif.length} guru aktif`} />

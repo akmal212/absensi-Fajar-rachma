@@ -2,8 +2,10 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/components/ui/form";
+import { db } from "@/lib/db";
 import { fileFromForm, saveFile } from "@/lib/files";
 import { audit } from "@/lib/repo/audit";
+import { sinkronLibur } from "@/lib/libur-sync";
 import { getSettings, saveSettings } from "@/lib/repo/settings";
 import { actionStaff } from "@/lib/session";
 
@@ -61,4 +63,40 @@ export async function resetLogo(): Promise<FormState> {
   await audit(me, "Kembalikan logo bawaan", "Pengaturan");
   revalidatePath("/", "layout");
   return { ok: "Logo bawaan dipulihkan." };
+}
+
+export async function tambahLibur(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  const tanggal = String(form.get("tanggal") ?? "");
+  const keterangan = String(form.get("keterangan") ?? "").trim().slice(0, 80);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return { error: "Pilih tanggal libur." };
+  if (!keterangan) return { error: "Isi keterangan libur (misal: Hari Raya Idulfitri)." };
+  const row = (await db.all("Libur", { fresh: true })).find((r) => r.tanggal === tanggal);
+  if (row && row.sumber !== "dihapus") return { error: "Tanggal itu sudah ada di daftar libur." };
+  // Tanggal yang pernah dihapus dihidupkan lagi (jadi manual) supaya tidak ada baris ganda.
+  if (row) await db.update("Libur", row._row, { keterangan, sumber: "manual" });
+  else await db.append("Libur", { tanggal, keterangan, sumber: "manual" });
+  await audit(me, "Tambah libur", tanggal, null, keterangan);
+  revalidatePath("/", "layout");
+  return { ok: "Libur ditambahkan." };
+}
+
+export async function hapusLibur(tanggal: string) {
+  const me = await admin();
+  const row = (await db.all("Libur", { fresh: true })).find((r) => r.tanggal === tanggal);
+  if (!row) return { error: "Tanggal tidak ditemukan" };
+  // Libur dari internet ditandai "dihapus" (bukan dibuang) agar sinkron berikutnya tidak menambahkannya lagi.
+  if (row.sumber === "api") await db.update("Libur", row._row, { sumber: "dihapus" });
+  else await db.deleteRows("Libur", [row._row]);
+  await audit(me, "Hapus libur", tanggal, row.keterangan, null);
+  revalidatePath("/", "layout");
+  return { ok: "Dihapus" };
+}
+
+export async function sinkronLiburAction(): Promise<FormState> {
+  const me = await admin();
+  const r = await sinkronLibur(me);
+  if (!r.ok) return { error: r.error };
+  revalidatePath("/", "layout");
+  return { ok: r.pesan };
 }

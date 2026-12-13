@@ -9,7 +9,7 @@ import { config } from "dotenv";
 import bcrypt from "bcryptjs";
 import { JWT } from "google-auth-library";
 import { sheets as sheetsApi } from "@googleapis/sheets";
-import { DEFAULT_SETTINGS, DROPDOWNS, TABS, TEXT_COLUMNS, type TabName } from "../src/lib/schema";
+import { DEFAULT_SETTINGS, DROPDOWNS, LIBUR_AWAL, TABS, TEXT_COLUMNS, type TabName } from "../src/lib/schema";
 
 function colLetter(i: number) {
   let s = "";
@@ -79,6 +79,16 @@ async function main() {
   if (toAdd.length) {
     await api.spreadsheets.values.append({ spreadsheetId: id!, range: "Pengaturan", valueInputOption: "RAW", requestBody: { values: toAdd.map((s) => [s.key, s.value, s.keterangan]) } });
     console.log(`  Pengaturan: ${toAdd.length} baris awal ditambahkan`);
+  }
+
+  // 4b) Libur nasional awal (hanya tanggal yang belum ada)
+  {
+    const ada = new Set((await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Libur!A2:A", valueRenderOption: "UNFORMATTED_VALUE" })).data.values?.flat().map(String) ?? []);
+    const baru = LIBUR_AWAL.filter(([t]) => !ada.has(t));
+    if (baru.length) {
+      await api.spreadsheets.values.append({ spreadsheetId: id!, range: "Libur", valueInputOption: "RAW", requestBody: { values: baru.map(([t, k]) => [t, k]) } });
+      console.log(`  Libur: ${baru.length} tanggal libur nasional ditambahkan`);
+    }
   }
 
   // 5) Akun admin pertama (opsional)

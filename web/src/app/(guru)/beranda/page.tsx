@@ -8,7 +8,7 @@ import { getAbsensiHari } from "@/lib/repo/absensi";
 import { listGaji, money } from "@/lib/repo/gaji";
 import { listIzin } from "@/lib/repo/izin";
 import { unreadCount } from "@/lib/repo/notifikasi";
-import { getBranding, getSettings } from "@/lib/repo/settings";
+import { getBranding, getSettings, isHariKerja } from "@/lib/repo/settings";
 import { requireUser } from "@/lib/session";
 import { formatTanggal, nowParts, rupiah } from "@/lib/time";
 import { fileUrl } from "@/lib/ui";
@@ -29,7 +29,7 @@ export default async function Beranda() {
 
   const menunggu = izin.filter((i) => i.status === "Menunggu").length;
   const gajiTerakhir = gaji[0];
-  const hariKerja = s.hari_kerja.includes(n.isoDay);
+  const hariKerja = isHariKerja(s, n.date, n.isoDay);
 
   const state = !today ? "masuk" : !today.jam_pulang ? "pulang" : "selesai";
   const telat = today?.status_masuk === "Telat";
@@ -81,7 +81,7 @@ export default async function Beranda() {
                 SHIFT HARI INI
               </p>
               <p className="font-medium mt-0.5">
-                {hariKerja ? "Reguler" : "Hari libur"} ({s.jam_masuk} – {s.jam_pulang})
+                {hariKerja ? "Reguler" : s.libur[n.date] ? `Libur: ${s.libur[n.date]}` : "Hari libur"} ({s.jam_masuk} – {s.jam_pulang})
               </p>
             </div>
             <p className="text-right font-medium text-ink/80">{formatTanggal(n.date, true)}</p>
