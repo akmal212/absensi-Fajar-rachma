@@ -27,10 +27,10 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
   const days = r.days.filter((d) => d.date <= n.date && (d.status !== "Libur" || d.absen || s.libur[d.date])).reverse();
 
   const stats = [
-    { label: "Hadir", value: r.hadir, c: "text-emerald-700" },
-    { label: "Telat", value: r.telat, c: "text-amber-600" },
-    { label: "Izin/Sakit", value: r.acara + r.sakit, c: "text-sky-700" },
-    { label: "Alpa", value: r.alpa, c: "text-red-600" },
+    { label: "Hadir", value: r.hadir, c: "text-emerald-700 dark:text-emerald-300" },
+    { label: "Telat", value: r.telat, c: "text-amber-600 dark:text-amber-300" },
+    { label: "Izin/Sakit", value: r.acara + r.sakit, c: "text-sky-700 dark:text-sky-300" },
+    { label: "Alpa", value: r.alpa, c: "text-red-600 dark:text-red-300" },
   ];
 
   return (
@@ -64,7 +64,7 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
                 ) : d.izin ? (
                   <p className="mt-0.5 truncate text-xs text-muted">{d.izin.alasan}</p>
                 ) : s.libur[d.date] ? (
-                  <p className="mt-0.5 truncate text-xs text-red-600">{s.libur[d.date]}</p>
+                  <p className="mt-0.5 truncate text-xs text-red-600 dark:text-red-300">{s.libur[d.date]}</p>
                 ) : null}
               </div>
               {d.absen && (

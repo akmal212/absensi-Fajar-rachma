@@ -100,7 +100,7 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs text-amber-700">Belum isi rekening</span>
+                      <span className="text-xs text-amber-700 dark:text-amber-300">Belum isi rekening</span>
                     )}
                   </td>
                   <td className={`${td} text-right tabular-nums`}>{rp(r.gaji_pokok)}</td>
@@ -224,7 +224,7 @@ function PayModal({ ids, rows, onClose }: { ids: string[] | null; rows: GajiRow[
         <p className="text-sm">
           Total: <b>{rp(list.reduce((a, r) => a + r.total, 0))}</b>
         </p>
-        {noRek.length > 0 && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">{noRek.length} pegawai belum mengisi rekening.</p>}
+        {noRek.length > 0 && <p className="rounded-xl bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">{noRek.length} pegawai belum mengisi rekening.</p>}
         <Field label="Bukti transfer (opsional)" hint="Foto akan dikompres otomatis.">
           <input
             type="file"
@@ -257,7 +257,7 @@ function UndoBtn({ id, nama }: { id: string; nama: string }) {
     <button
       disabled={pending}
       onClick={() => confirm(`Batalkan tanda transfer untuk ${nama}?`) && start(async () => void (await batalTransfer(id)))}
-      className="grid size-9 place-items-center rounded-lg text-muted hover:bg-slate-100"
+      className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2"
       title="Batalkan tanda transfer"
       aria-label={`Batalkan tanda transfer ${nama}`}
     >

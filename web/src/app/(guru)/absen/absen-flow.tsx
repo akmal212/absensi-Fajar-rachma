@@ -131,7 +131,7 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
 
         <div className="mt-3" aria-live="polite">
           {geoErr ? (
-            <p className="pop-in rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">{geoErr}</p>
+            <p className="pop-in rounded-xl border border-red-100 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{geoErr}</p>
           ) : !geo ? (
             <div className="flex items-center gap-2.5 rounded-xl bg-brand-50/70 px-3 py-2.5 text-sm text-brand-700">
               <span className="relative flex size-3 shrink-0" aria-hidden>
@@ -173,7 +173,7 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
       </section>
 
       {result && !result.ok && (
-        <p role="alert" className="pop-in rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="pop-in rounded-xl border border-red-100 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">
           {result.message}
         </p>
       )}
@@ -196,7 +196,7 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
 }
 
 function Status({ tone, title, desc }: { tone: "ok" | "warn" | "bad"; title: string; desc: string }) {
-  const c = tone === "ok" ? "bg-emerald-50 text-emerald-800 border-emerald-100" : tone === "warn" ? "bg-amber-50 text-amber-800 border-amber-100" : "bg-red-50 text-red-800 border-red-100";
+  const c = tone === "ok" ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-100" : tone === "warn" ? "bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-100" : "bg-red-50 dark:bg-red-500/15 text-red-800 dark:text-red-300 border-red-100";
   const Icon = tone === "ok" ? CheckCircle2 : XCircle;
   return (
     <div className={`pop-in flex gap-2.5 rounded-xl border px-3 py-2.5 ${c}`}>
@@ -324,7 +324,7 @@ export function PhotoPicker({ photo, onChange }: { photo: { blob: Blob; url: str
           />
         </label>
       )}
-      {err && <p className="text-sm text-red-600">{err}</p>}
+      {err && <p className="text-sm text-red-600 dark:text-red-300">{err}</p>}
     </div>
   );
 }

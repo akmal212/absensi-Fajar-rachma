@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { DisplayIcons } from "@/components/ui/display-toggles";
 
 export function BackHeader({ title, href = "/beranda", children }: { title: string; href?: string; children?: React.ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export function BackHeader({ title, href = "/beranda", children }: { title: stri
       </Link>
       <h1 className="flex-1 text-lg font-semibold tracking-tight">{title}</h1>
       {children}
+      <DisplayIcons />
     </header>
   );
 }

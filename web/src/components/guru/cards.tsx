@@ -7,7 +7,7 @@ export function QuickAction({ href, label, icon: Icon, tint, badge }: { href: st
     <Link href={href} prefetch={false} className="group pressable flex flex-col items-center gap-2 text-center">
       <span
         className="relative grid place-items-center size-[60px] rounded-full transition-transform duration-200 group-hover:scale-105"
-        style={{ background: `color-mix(in oklab, ${tint} 16%, white)`, color: tint }}
+        style={{ background: `color-mix(in oklab, ${tint} 16%, var(--surface))`, color: tint }}
       >
         <Icon className="size-7 transition-transform duration-200 group-hover:scale-110" strokeWidth={2.1} />
         {badge ? (

@@ -29,7 +29,7 @@ export default async function GajiPage() {
                 {me.bank} {maskRekening(me.no_rekening)}
               </p>
             ) : (
-              <p className="font-semibold text-amber-700">Belum diisi, ketuk untuk mengisi</p>
+              <p className="font-semibold text-amber-700 dark:text-amber-300">Belum diisi, ketuk untuk mengisi</p>
             )}
           </div>
           <span className="text-muted">›</span>

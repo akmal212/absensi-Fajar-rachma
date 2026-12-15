@@ -18,7 +18,7 @@ export default async function IzinPage({ searchParams }: { searchParams: Promise
     <main>
       <BackHeader title="Izin" />
       <div className="space-y-4 px-4 pt-4">
-        {sp.terkirim && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700">Pengajuan terkirim. Kamu akan mendapat notifikasi setelah diproses admin.</p>}
+        {sp.terkirim && <p className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">Pengajuan terkirim. Kamu akan mendapat notifikasi setelah diproses admin.</p>}
         <section className="card flex items-center gap-4 p-4">
           <div className="flex-1">
             <p className="text-sm text-muted">Pengajuan izin</p>
@@ -44,7 +44,7 @@ export default async function IzinPage({ searchParams }: { searchParams: Promise
                 {i.tgl_selesai && i.tgl_selesai !== i.tgl_mulai && ` – ${formatTanggal(i.tgl_selesai)}`}
               </p>
               <p className="mt-2 text-sm">{i.alasan}</p>
-              {i.catatan_admin && <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-ink/80">Catatan admin: {i.catatan_admin}</p>}
+              {i.catatan_admin && <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 text-sm text-ink/80">Catatan admin: {i.catatan_admin}</p>}
               {i.lampiran && (
                 <a href={fileUrl(i.lampiran)} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand-700">
                   <Paperclip className="size-4" /> Lampiran

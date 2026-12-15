@@ -9,22 +9,22 @@ export function photoId(v: string) {
 export const fileUrl = (v: string) => (v ? `/api/files/${encodeURIComponent(photoId(v))}` : "");
 
 export const STATUS_TONE: Record<string, string> = {
-  Tepat: "bg-emerald-50 text-emerald-700",
-  Normal: "bg-emerald-50 text-emerald-700",
-  Disetujui: "bg-emerald-50 text-emerald-700",
-  "Sudah Ditransfer": "bg-emerald-50 text-emerald-700",
-  Telat: "bg-amber-50 text-amber-700",
-  "Pulang Cepat": "bg-amber-50 text-amber-700",
-  Menunggu: "bg-sky-50 text-sky-700",
-  "Belum Dibayar": "bg-slate-100 text-slate-700",
-  "Perlu Review": "bg-violet-50 text-violet-700",
-  Ditolak: "bg-red-50 text-red-700",
-  Alpa: "bg-red-50 text-red-700",
-  Izin: "bg-sky-50 text-sky-700",
-  Sakit: "bg-sky-50 text-sky-700",
-  Acara: "bg-violet-50 text-violet-700",
-  Cuti: "bg-sky-50 text-sky-700",
-  Libur: "bg-red-50 text-red-700",
+  Tepat: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  Normal: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  Disetujui: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  "Sudah Ditransfer": "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  Telat: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  "Pulang Cepat": "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  Menunggu: "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  "Belum Dibayar": "bg-slate-100 dark:bg-slate-500/20 text-slate-700 dark:text-slate-300",
+  "Perlu Review": "bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300",
+  Ditolak: "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300",
+  Alpa: "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300",
+  Izin: "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  Sakit: "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  Acara: "bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300",
+  Cuti: "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  Libur: "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300",
 };
 
 /** Nama jenis pengajuan untuk ditampilkan ("Acara" → "Izin Acara"; data lama "Izin"/"Cuti" tetap). */

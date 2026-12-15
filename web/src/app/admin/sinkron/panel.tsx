@@ -32,7 +32,7 @@ export function SinkronPanel({ yayasan }: { yayasan: boolean }) {
         )}
       </div>
       {msg && (
-        <p role="status" className={`mt-3 text-sm ${"error" in msg ? "text-red-700" : "text-brand-700"}`}>
+        <p role="status" className={`mt-3 text-sm ${"error" in msg ? "text-red-700 dark:text-red-300" : "text-brand-700"}`}>
           {"error" in msg ? msg.error : msg.ok}
         </p>
       )}

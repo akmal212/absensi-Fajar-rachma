@@ -39,12 +39,12 @@ export default async function SinkronPage() {
       <SinkronPanel yayasan={me.role === "yayasan"} />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Sinkron terakhir" value={<span className="text-base">{fmt(st.lastAt)}</span>} sub={l ? `${l.reason}, ${(l.ms / 1000).toFixed(1)} detik` : undefined} />
-        <Stat label="Menunggu dikirim" value={st.pending} tone={st.pending ? "text-amber-700" : "text-ink"} sub="Baris Neon yang belum ke Sheets" />
+        <Stat label="Menunggu dikirim" value={st.pending} tone={st.pending ? "text-amber-700 dark:text-amber-300" : "text-ink"} sub="Baris Neon yang belum ke Sheets" />
         <Stat label="Konflik terakhir" value={l?.conflicts ?? 0} sub="Versi Sheets dipakai" />
         <Stat label="Isi Neon" value={st.rows.toLocaleString("id-ID")} sub={`${(st.bytes / 1024 / 1024).toFixed(1)} MB dari 1 GB. Dikosongkan ${st.lastWipeDate ?? "belum pernah"}`} />
       </div>
       {l?.errors.length ? (
-        <div className="card border-red-200 p-4 text-sm text-red-700">
+        <div className="card border-red-200 p-4 text-sm text-red-700 dark:text-red-300">
           <b>Galat sinkron terakhir:</b>
           <ul className="mt-1 list-disc pl-5">
             {l.errors.map((e) => (

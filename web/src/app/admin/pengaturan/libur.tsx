@@ -25,12 +25,12 @@ export function LiburPanel({ libur, today }: { libur: L[]; today: string }) {
       <span>
         <span className="font-medium tabular-nums">{formatTanggal(l.tanggal, true)}</span>
         <span className="text-muted"> · {l.keterangan}</span>
-        {l.otomatis && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-muted">otomatis</span>}
+        {l.otomatis && <span className="ml-2 rounded-full bg-slate-100 dark:bg-slate-500/20 px-2 py-0.5 text-[11px] text-muted">otomatis</span>}
       </span>
       <button
         disabled={del}
         onClick={() => confirm(`Hapus libur ${l.keterangan} (${l.tanggal})?`) && start(async () => void (await hapusLibur(l.tanggal)))}
-        className="grid size-8 shrink-0 place-items-center rounded-lg text-red-600 hover:bg-red-50 disabled:opacity-50"
+        className="grid size-8 shrink-0 place-items-center rounded-lg text-red-600 dark:text-red-300 hover:bg-red-50 disabled:opacity-50"
         aria-label={`Hapus libur ${l.keterangan}`}
       >
         <Trash2 className="size-4" />

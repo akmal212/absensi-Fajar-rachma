@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, CalendarCheck2, CalendarClock, FileText, History, LayoutDashboard, ReceiptText, Send, TrendingDown, TrendingUp, UserRoundCog, Wallet } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { DisplayIcons } from "@/components/ui/display-toggles";
 import { ActivityCard, QuickAction } from "@/components/guru/cards";
 import { LiveClock } from "@/components/guru/live-clock";
 import { getAbsensiHari } from "@/lib/repo/absensi";
@@ -42,11 +43,14 @@ export default async function Beranda() {
           <img src={b.logo} alt="" width={28} height={28} className="size-7 rounded-lg bg-white p-0.5 object-contain" />
           <span className="text-sm font-semibold tracking-tight">{b.name}</span>
         </div>
-        {me.role !== "guru" && (
-          <Link href="/admin" prefetch={false} className="pressable mt-0.5 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold">
-            <LayoutDashboard className="size-4" /> Panel Admin
-          </Link>
-        )}
+        <div className="flex items-center gap-1.5">
+          {me.role !== "guru" && (
+            <Link href="/admin" prefetch={false} className="pressable inline-flex h-10 items-center gap-1.5 rounded-full bg-white/20 px-3 text-xs font-semibold">
+              <LayoutDashboard className="size-4" /> Panel Admin
+            </Link>
+          )}
+          <DisplayIcons />
+        </div>
       </div>
 
       {/* Kartu sapaan + shift hari ini */}
@@ -95,7 +99,7 @@ export default async function Beranda() {
                   <>
                     Masuk {today.jam_masuk.slice(0, 5)}
                     {today.jam_pulang && <> · Pulang {today.jam_pulang.slice(0, 5)}</>}
-                    {telat ? <TrendingDown className="size-4 text-amber-600" aria-label="Telat" /> : <TrendingUp className="size-4 text-brand" aria-label="Tepat waktu" />}
+                    {telat ? <TrendingDown className="size-4 text-amber-600 dark:text-amber-300" aria-label="Telat" /> : <TrendingUp className="size-4 text-brand" aria-label="Tepat waktu" />}
                   </>
                 ) : (
                   "Belum absen hari ini"
@@ -103,13 +107,13 @@ export default async function Beranda() {
               </p>
             </div>
             {state === "selesai" ? (
-              <span className="pop-in rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-brand-700 border border-brand-200 shadow-xs">Selesai ✓</span>
+              <span className="pop-in rounded-full bg-surface px-4 py-2.5 text-sm font-semibold text-brand-700 border border-brand-200 shadow-xs">Selesai ✓</span>
             ) : state === "masuk" ? (
               <Link href="/absen" prefetch={false} className="pressable rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-600">
                 Check in
               </Link>
             ) : (
-              <Link href="/absen" prefetch={false} className="pressable rounded-full border-2 border-red-400 bg-white px-5 py-2 text-sm font-semibold text-red-500 shadow-xs hover:bg-red-50">
+              <Link href="/absen" prefetch={false} className="pressable rounded-full border-2 border-red-400 bg-surface px-5 py-2 text-sm font-semibold text-red-500 shadow-xs hover:bg-red-50">
                 Check out
               </Link>
             )}

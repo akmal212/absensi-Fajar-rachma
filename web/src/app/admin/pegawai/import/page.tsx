@@ -27,7 +27,7 @@ export default async function ImportPage() {
         </ol>
         <div className="overflow-x-auto rounded-xl border border-line">
           <table className="w-full min-w-[560px] text-xs">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-surface-2 text-left">
               <tr>
                 <th className="px-3 py-2">Kolom</th>
                 <th className="px-3 py-2">Wajib?</th>

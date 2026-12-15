@@ -13,14 +13,14 @@ export function AreaLock({ judul = "Bagian ini terkunci" }: { judul?: string }) 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="card h-24 p-4">
-              <div className="h-3 w-24 rounded bg-slate-200" />
-              <div className="mt-4 h-6 w-32 rounded bg-slate-300" />
+              <div className="h-3 w-24 rounded bg-slate-200 dark:bg-slate-700" />
+              <div className="mt-4 h-6 w-32 rounded bg-slate-300 dark:bg-slate-600" />
             </div>
           ))}
         </div>
         <div className="card space-y-3 p-4">
           {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-8 rounded bg-slate-200" />
+            <div key={i} className="h-8 rounded bg-slate-200 dark:bg-slate-700" />
           ))}
         </div>
       </div>
@@ -46,7 +46,7 @@ export function KunciKembali() {
     <button
       disabled={pending}
       onClick={() => start(async () => void (await kunciGaji()))}
-      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-50 disabled:opacity-50"
     >
       <LockKeyhole className="size-4" /> Kunci gaji &amp; pengaturan
     </button>

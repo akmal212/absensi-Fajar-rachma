@@ -4,19 +4,19 @@ const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 const CELL: Record<string, string> = {
-  Hadir: "bg-emerald-100 text-emerald-800",
-  Telat: "bg-amber-100 text-amber-800",
-  Sakit: "bg-sky-100 text-sky-800",
-  Acara: "bg-violet-100 text-violet-800",
-  Alpa: "bg-red-100 text-red-700",
+  Hadir: "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300",
+  Telat: "bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  Sakit: "bg-sky-100 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300",
+  Acara: "bg-violet-100 dark:bg-violet-500/15 text-violet-800 dark:text-violet-300",
+  Alpa: "bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-300",
 };
 
 const LEGEND = [
-  { c: "bg-emerald-100", t: "Hadir" },
-  { c: "bg-amber-100", t: "Telat" },
-  { c: "bg-sky-100", t: "Sakit" },
-  { c: "bg-violet-100", t: "Izin Acara" },
-  { c: "bg-red-100", t: "Alpa" },
+  { c: "bg-emerald-100 dark:bg-emerald-500/15", t: "Hadir" },
+  { c: "bg-amber-100 dark:bg-amber-500/15", t: "Telat" },
+  { c: "bg-sky-100 dark:bg-sky-500/15", t: "Sakit" },
+  { c: "bg-violet-100 dark:bg-violet-500/15", t: "Izin Acara" },
+  { c: "bg-red-100 dark:bg-red-500/15", t: "Alpa" },
 ];
 
 /** Kalender bulanan (Senin–Minggu). Server component: tanpa JS, tanpa pembacaan Sheets tambahan. */
@@ -56,12 +56,12 @@ export function KalenderBulan({
           const mingguan = d.status === "Libur" && !nat;
           const future = d.date > today;
           const tone = nat
-            ? "text-red-600 font-bold bg-red-50"
+            ? "text-red-600 dark:text-red-300 font-bold bg-red-50 dark:bg-red-500/15"
             : mingguan
               ? "text-red-400 bg-red-50/50"
               : future || d.status === "Belum"
                 ? "text-slate-400"
-                : (CELL[d.status] ?? "text-slate-600");
+                : (CELL[d.status] ?? "text-slate-600 dark:text-slate-300");
           return (
             <a
               key={d.date}
@@ -83,18 +83,18 @@ export function KalenderBulan({
           </span>
         ))}
         <span className="inline-flex items-center gap-1">
-          <i className="size-2.5 rounded bg-red-50 ring-1 ring-red-300" />
+          <i className="size-2.5 rounded bg-red-50 dark:bg-red-500/15 ring-1 ring-red-300" />
           Libur
         </span>
       </div>
       {nasional.length > 0 && (
         <div className="mt-3 border-t border-line pt-2">
-          <p className="mb-1 text-[11px] font-semibold text-red-600">Libur bulan ini</p>
+          <p className="mb-1 text-[11px] font-semibold text-red-600 dark:text-red-300">Libur bulan ini</p>
           <ul className="space-y-0.5 text-xs">
             {nasional.map((d) => (
               <li key={d.date} className="flex gap-2">
-                <span className="w-12 shrink-0 tabular-nums text-red-600">{Number(d.date.slice(8, 10))} {BULAN[m - 1]}</span>
-                <span className="text-slate-700">{libur[d.date]}</span>
+                <span className="w-12 shrink-0 tabular-nums text-red-600 dark:text-red-300">{Number(d.date.slice(8, 10))} {BULAN[m - 1]}</span>
+                <span className="text-slate-700 dark:text-slate-300">{libur[d.date]}</span>
               </li>
             ))}
           </ul>

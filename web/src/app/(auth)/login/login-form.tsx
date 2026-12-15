@@ -16,7 +16,7 @@ export function LoginForm() {
           required
           autoComplete="username"
           inputMode="text"
-          className="mt-1.5 w-full h-12 rounded-xl border border-line bg-white px-4 outline-none transition-all duration-150 focus:border-brand focus:ring-4 focus:ring-brand-100"
+          className="mt-1.5 w-full h-12 rounded-xl border border-line bg-surface px-4 outline-none transition-all duration-150 focus:border-brand focus:ring-4 focus:ring-brand-100"
         />
       </label>
       <label className="block">
@@ -27,7 +27,7 @@ export function LoginForm() {
             type={show ? "text" : "password"}
             required
             autoComplete="current-password"
-            className="w-full h-12 rounded-xl border border-line bg-white pl-4 pr-12 outline-none transition-all duration-150 focus:border-brand focus:ring-4 focus:ring-brand-100"
+            className="w-full h-12 rounded-xl border border-line bg-surface pl-4 pr-12 outline-none transition-all duration-150 focus:border-brand focus:ring-4 focus:ring-brand-100"
           />
           <button
             type="button"
@@ -40,7 +40,7 @@ export function LoginForm() {
         </div>
       </label>
       {error && (
-        <p role="alert" className="pop-in rounded-xl border border-red-100 bg-red-50 text-red-700 text-sm px-3 py-2">
+        <p role="alert" className="pop-in rounded-xl border border-red-100 bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 text-sm px-3 py-2">
           {error}
         </p>
       )}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { DisplayIcons } from "@/components/ui/display-toggles";
 import { getBranding } from "@/lib/repo/settings";
 import { currentUser } from "@/lib/session";
 import { db } from "@/lib/db";
@@ -17,6 +18,7 @@ export default async function LoginPage() {
       {b.loginBg ? <LoginPhoto src={b.loginBg} /> : <PageBackdrop />}
       <section className={`hero-bg ${b.loginBg ? "has-photo " : ""}relative text-white px-6 pt-14 pb-24 rounded-b-[2.5rem]`}>
         <HeroOrnaments />
+        <DisplayIcons className="absolute right-4 top-[max(env(safe-area-inset-top),1rem)] z-10" />
         <div className="rise relative mx-auto max-w-sm flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={b.logo} alt="" width={56} height={56} className="size-14 rounded-2xl bg-white p-1.5 object-contain shadow-sm" />
@@ -42,7 +44,7 @@ export default async function LoginPage() {
       </section>
 
       <div className="px-4 pb-4">
-        <a href="/pasang" className="pressable mx-auto flex h-11 max-w-sm items-center justify-center rounded-xl border border-line bg-white text-sm font-semibold text-slate-700">
+        <a href="/pasang" className="pressable mx-auto flex h-11 max-w-sm items-center justify-center rounded-xl border border-line bg-surface text-sm font-semibold text-slate-700 dark:text-slate-300">
           Pasang aplikasi di HP
         </a>
       </div>

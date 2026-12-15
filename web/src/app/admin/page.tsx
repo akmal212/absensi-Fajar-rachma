@@ -39,11 +39,11 @@ export default async function Dashboard() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Hadir" value={absen.length} tone="text-brand-700" sub={`dari ${aktif.length} guru aktif`} />
-        <Stat label="Telat" value={telat} tone="text-amber-600" />
-        <Stat label="Belum absen" value={belum.length} tone={lewatJamMasuk && kerja ? "text-red-600" : "text-ink"} />
-        <Stat label="Izin/Sakit" value={izinHariIni.length} tone="text-sky-700" />
+        <Stat label="Telat" value={telat} tone="text-amber-600 dark:text-amber-300" />
+        <Stat label="Belum absen" value={belum.length} tone={lewatJamMasuk && kerja ? "text-red-600 dark:text-red-300" : "text-ink"} />
+        <Stat label="Izin/Sakit" value={izinHariIni.length} tone="text-sky-700 dark:text-sky-300" />
         <Link href="/admin/izin" className="contents">
-          <Stat label="Pengajuan menunggu" value={menunggu} tone={menunggu ? "text-violet-700" : "text-ink"} sub="Klik untuk proses" />
+          <Stat label="Pengajuan menunggu" value={menunggu} tone={menunggu ? "text-violet-700 dark:text-violet-300" : "text-ink"} sub="Klik untuk proses" />
         </Link>
         <Link href="/admin/perangkat" className="contents">
           <Stat label="Perangkat online" value={`${online}/${devices.filter((d) => d.status === "Aktif").length}`} sub="Fingerprint ESP32" />
@@ -51,7 +51,7 @@ export default async function Dashboard() {
       </div>
 
       {review > 0 && (
-        <Link href={`/admin/absensi?d=${n.date}`} className="mt-4 block rounded-xl bg-violet-50 px-4 py-3 text-sm font-medium text-violet-800">
+        <Link href={`/admin/absensi?d=${n.date}`} className="mt-4 block rounded-xl bg-violet-50 dark:bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-800 dark:text-violet-300">
           {review} absensi hari ini perlu direview (di luar radius). Lihat →
         </Link>
       )}

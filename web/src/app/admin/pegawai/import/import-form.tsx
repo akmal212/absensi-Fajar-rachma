@@ -31,10 +31,10 @@ export function ImportForm() {
             <FileUp className="size-4" /> {pending && !confirm ? "Memeriksa…" : "Periksa file"}
           </button>
         </div>
-        {state?.error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
+        {state?.error && <p role="alert" className="rounded-xl bg-red-50 dark:bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{state.error}</p>}
 
         {state?.done !== undefined && (
-          <p role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          <p role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-300">
             <CheckCircle2 className="size-5" /> {state.done} pegawai berhasil ditambahkan. Password awal mereka sama dengan ID.
           </p>
         )}
@@ -42,7 +42,7 @@ export function ImportForm() {
         {rows.length > 0 && state?.done === undefined && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-50 px-4 py-3">
             <p className="text-sm">
-              <b>{n.baru}</b> akan ditambahkan · <b>{n.lewati}</b> dilewati · <b className={n.error ? "text-red-600" : ""}>{n.error}</b> bermasalah
+              <b>{n.baru}</b> akan ditambahkan · <b>{n.lewati}</b> dilewati · <b className={n.error ? "text-red-600 dark:text-red-300" : ""}>{n.error}</b> bermasalah
             </p>
             <button
               disabled={pending || n.baru === 0}

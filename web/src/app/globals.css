@@ -8,13 +8,35 @@
   --brand: #01af67;
   --brand-600: color-mix(in oklab, var(--brand) 85%, black);
   --brand-700: color-mix(in oklab, var(--brand) 70%, black);
+  --brand-deep: color-mix(in oklab, var(--brand) 70%, black);
   --brand-50: color-mix(in oklab, var(--brand) 8%, white);
   --brand-100: color-mix(in oklab, var(--brand) 16%, white);
   --brand-200: color-mix(in oklab, var(--brand) 30%, white);
   --bg: #f3f7f5;
+  --surface: #ffffff;
+  --surface-2: #f1f5f3;
   --ink: #14201b;
   --muted: #5f6f68;
   --line: #e2e9e5;
+  color-scheme: light;
+}
+
+/* Tema gelap: atribut data-theme ditulis server dari cookie "theme". */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+html[data-theme="dark"] {
+  --bg: #0d1512;
+  --surface: #16211c;
+  --surface-2: #1d2b25;
+  --ink: #e6efe9;
+  --muted: #93a49b;
+  --line: #2a3a33;
+  --brand-600: color-mix(in oklab, var(--brand) 85%, black);
+  --brand-700: color-mix(in oklab, var(--brand) 62%, white);
+  --brand-50: color-mix(in oklab, var(--brand) 14%, #0d1512);
+  --brand-100: color-mix(in oklab, var(--brand) 24%, #0d1512);
+  --brand-200: color-mix(in oklab, var(--brand) 38%, #0d1512);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -25,6 +47,8 @@
   --color-brand-100: var(--brand-100);
   --color-brand-200: var(--brand-200);
   --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -43,7 +67,7 @@ body {
 
 /* Kartu standar */
 .card {
-  background: white;
+  background: var(--surface);
   border-radius: 1.25rem;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(20 60 40 / 0.18);
   transition: box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
@@ -53,13 +77,13 @@ body {
 .hero-bg {
   background:
     radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--brand) 55%, #9be7c4) 0%, transparent 60%),
-    linear-gradient(160deg, var(--brand) 0%, var(--brand-700) 100%);
+    linear-gradient(160deg, var(--brand) 0%, var(--brand-deep) 100%);
 }
 
 /* Header login di atas foto latar: warna brand semi-transparan agar foto tetap terlihat */
 .hero-bg.has-photo {
   background:
-    linear-gradient(160deg, color-mix(in oklab, var(--brand) 78%, transparent) 0%, color-mix(in oklab, var(--brand-700) 88%, transparent) 100%);
+    linear-gradient(160deg, color-mix(in oklab, var(--brand) 78%, transparent) 0%, color-mix(in oklab, var(--brand-deep) 88%, transparent) 100%);
 }
 
 /* Ornamen dekoratif (halaman login) */
@@ -154,7 +178,7 @@ dialog[open].dialog-anim::backdrop {
   to { background-position: -200% 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #e7eee9 25%, #f3f7f5 50%, #e7eee9 75%);
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--bg) 50%, var(--surface-2) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -205,6 +229,18 @@ html:not([data-lite="1"]) .lite-only {
   .pressable, .card {
     transition: none !important;
   }
+}
+
+/* Peta diredupkan saat gelap. Penanda dan lingkaran radius tidak terkena filter. */
+html[data-theme="dark"] .leaflet-tile-pane {
+  filter: brightness(0.8) contrast(1.05);
+}
+
+/* Ganti tema: warna berpindah tanpa kilatan, tanpa animasi serentak di semua elemen */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
 
 /* Leaflet: dimuat dari CSS bawaan paket saat peta dipakai */

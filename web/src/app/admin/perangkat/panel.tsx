@@ -60,7 +60,7 @@ export function DeviceCard({ d, pegawai }: { d: DeviceView; pegawai: { id: strin
   return (
     <article className="card p-5">
       <div className="flex items-start gap-3">
-        <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${aktif && d.online ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+        <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${aktif && d.online ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-slate-100 dark:bg-slate-500/20 text-slate-500"}`}>
           <Cpu className="size-6" />
         </span>
         <div className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ export function DeviceCard({ d, pegawai }: { d: DeviceView; pegawai: { id: strin
             <Fingerprint className="size-4" /> Daftarkan sidik jari
           </p>
           <div className="flex gap-2">
-            <select value={pid} onChange={(e) => setPid(e.target.value)} className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-sm">
+            <select value={pid} onChange={(e) => setPid(e.target.value)} className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm">
               <option value="">Pilih pegawai…</option>
               {pegawai.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -98,7 +98,7 @@ export function DeviceCard({ d, pegawai }: { d: DeviceView; pegawai: { id: strin
           {d.perintah.length > 0 && (
             <ul className="mt-2 space-y-1 text-xs">
               {d.perintah.map((c) => (
-                <li key={c.id} className="flex items-center justify-between rounded-lg bg-white px-2 py-1.5">
+                <li key={c.id} className="flex items-center justify-between rounded-lg bg-surface px-2 py-1.5">
                   <span>
                     Menunggu: {c.cmd} {c.nama} (slot {c.finger_id})
                   </span>
@@ -119,12 +119,12 @@ export function DeviceCard({ d, pegawai }: { d: DeviceView; pegawai: { id: strin
         <button
           disabled={pending}
           onClick={() => confirm(`Cabut akses "${d.nama}"? Perangkat harus pairing ulang.`) && run(() => cabutPerangkat(d.device_id))}
-          className={`${btn} border border-red-200 bg-white text-red-600`}
+          className={`${btn} border border-red-200 bg-surface text-red-600 dark:text-red-300`}
         >
           <ShieldOff className="size-4" /> Cabut akses
         </button>
       </div>
-      {msg && <p className={`mt-3 rounded-xl px-3 py-2 text-sm ${msg.error ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"}`}>{msg.error ?? msg.ok}</p>}
+      {msg && <p className={`mt-3 rounded-xl px-3 py-2 text-sm ${msg.error ? "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300" : "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}`}>{msg.error ?? msg.ok}</p>}
     </article>
   );
 }

@@ -34,5 +34,5 @@ export function Table({ children, empty }: { children: React.ReactNode; empty?: 
 
 export const btn = "pressable inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold disabled:opacity-50";
 export const btnPrimary = `${btn} bg-brand text-white shadow-xs hover:bg-brand-600`;
-export const btnGhost = `${btn} border border-line bg-white hover:bg-slate-50`;
-export const inputSm = "h-10 rounded-xl border border-line bg-white px-3 text-sm outline-none transition-all duration-150 focus:border-brand focus:ring-4 focus:ring-brand-100";
+export const btnGhost = `${btn} border border-line bg-surface hover:bg-surface-2`;
+export const inputSm = "h-10 rounded-xl border border-line bg-surface px-3 text-sm outline-none transition-all duration-150 focus:border-brand focus:ring-4 focus:ring-brand-100";

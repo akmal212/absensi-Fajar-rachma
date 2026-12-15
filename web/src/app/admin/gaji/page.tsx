@@ -76,7 +76,7 @@ export default async function AdminGaji({ searchParams }: { searchParams: Promis
         <Stat label={`Total gaji ${formatPeriode(period)}`} value={<span className="text-2xl">{rupiah(total)}</span>} />
         <Stat label="Pegawai" value={data.length} />
         <Stat label="Sudah ditransfer" value={sudah.length} tone="text-brand-700" sub={rupiah(sudah.reduce((a, r) => a + r.total, 0))} />
-        <Stat label="Belum dibayar" value={data.length - sudah.length} tone={data.length - sudah.length ? "text-amber-600" : "text-ink"} />
+        <Stat label="Belum dibayar" value={data.length - sudah.length} tone={data.length - sudah.length ? "text-amber-600 dark:text-amber-300" : "text-ink"} />
       </div>
 
       {(rows.length === 0 || missing > 0) && (

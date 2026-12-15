@@ -85,7 +85,7 @@ export function AbsensiEditor({ rec, pegawai, date }: { rec?: Rec; pegawai: { id
                 onClick={(e) => {
                   if (!confirm(`Hapus absensi ${rec.nama} tanggal ${rec.tanggal}?`)) e.preventDefault();
                 }}
-                className={`${btnGhost} h-12 text-red-600`}
+                className={`${btnGhost} h-12 text-red-600 dark:text-red-300`}
               >
                 Hapus
               </button>

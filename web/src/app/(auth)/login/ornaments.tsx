@@ -22,7 +22,7 @@ export function LoginPhoto({ src }: { src: string }) {
     <div aria-hidden className="lite-hide pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" className="absolute inset-0 size-full object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-b from-brand-700/60 via-black/25 to-black/45" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--brand-deep)]/60 via-black/25 to-black/45" />
     </div>
   );
 }

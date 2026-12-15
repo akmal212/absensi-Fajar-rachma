@@ -31,7 +31,7 @@ export function PengaturanForm({ s }: { s: S }) {
           </Field>
           <Field label="Warna utama" hint="Dipakai di seluruh aplikasi (guru & admin).">
             <div className="flex items-center gap-3">
-              <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-12 w-16 cursor-pointer rounded-xl border border-line bg-white p-1" aria-label="Pilih warna" />
+              <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-12 w-16 cursor-pointer rounded-xl border border-line bg-surface p-1" aria-label="Pilih warna" />
               <input name="warna_utama" value={color} onChange={(e) => setColor(e.target.value)} className={`${inputCls} font-mono`} />
             </div>
           </Field>

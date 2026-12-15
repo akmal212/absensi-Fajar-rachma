@@ -24,7 +24,7 @@ export function IzinForm({ today }: { today: string }) {
         <legend className="text-sm font-medium">Jenis</legend>
         <div className="mt-1.5 grid grid-cols-2 gap-2">
           {["Sakit", "Acara"].map((j) => (
-            <label key={j} className={`flex h-12 cursor-pointer items-center justify-center rounded-xl border font-medium ${jenis === j ? "border-brand bg-brand-50 text-brand-700" : "border-line bg-white"}`}>
+            <label key={j} className={`flex h-12 cursor-pointer items-center justify-center rounded-xl border font-medium ${jenis === j ? "border-brand bg-brand-50 text-brand-700" : "border-line bg-surface"}`}>
               <input type="radio" name="jenis" value={j} checked={jenis === j} onChange={() => setJenis(j)} className="sr-only" />
               {j === "Acara" ? "Izin Acara" : "Izin Sakit"}
             </label>

@@ -75,10 +75,10 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
               <td className={`${td} tabular-nums`}>{p.id_login}</td>
               <td className={td}>{p.role === "yayasan" ? <Badge tone="Tepat">Yayasan</Badge> : p.role === "admin" ? <Badge tone="Perlu Review">Admin</Badge> : "Guru"}</td>
               <td className={`${td} text-xs`}>
-                {p.password_hash ? "Password" : <span className="text-amber-700">Password = ID</span>}
+                {p.password_hash ? "Password" : <span className="text-amber-700 dark:text-amber-300">Password = ID</span>}
                 {p.email_google && <span className="block text-muted">{p.email_google}</span>}
               </td>
-              <td className={`${td} text-xs`}>{p.no_rekening ? `${p.bank} ${lihatRekening ? p.no_rekening : maskRekening(p.no_rekening)}` : <span className="text-amber-700">Belum diisi</span>}</td>
+              <td className={`${td} text-xs`}>{p.no_rekening ? `${p.bank} ${lihatRekening ? p.no_rekening : maskRekening(p.no_rekening)}` : <span className="text-amber-700 dark:text-amber-300">Belum diisi</span>}</td>
               <td className={`${td} tabular-nums`}>{p.finger_id || "—"}</td>
               <td className={td}>{p.aktif ? <Badge tone="Tepat">Aktif</Badge> : <Badge tone="Ditolak">Nonaktif</Badge>}</td>
               <td className={td}>

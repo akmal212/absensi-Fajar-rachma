@@ -51,7 +51,7 @@ export function ArsipPanel({ today, monthStart }: { today: string; monthStart: s
       </div>
 
       {counts && (
-        <div role="alertdialog" aria-label="Konfirmasi arsip" className="pop-in mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm">
+        <div role="alertdialog" aria-label="Konfirmasi arsip" className="pop-in mt-4 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-500/15 p-3 text-sm">
           <p className="font-medium text-amber-900">
             Kirim semua tab sebagai CSV ke email admin, lalu kosongkan log periode {dari} s/d {sampai}?
           </p>
@@ -71,8 +71,8 @@ export function ArsipPanel({ today, monthStart }: { today: string; monthStart: s
         </div>
       )}
 
-      {msg?.error && <p role="alert" className="pop-in mt-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">{msg.error}</p>}
-      {msg?.ok && <p role="status" className="pop-in mt-3 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{msg.ok}</p>}
+      {msg?.error && <p role="alert" className="pop-in mt-3 rounded-xl border border-red-100 bg-red-50 dark:bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{msg.error}</p>}
+      {msg?.ok && <p role="status" className="pop-in mt-3 rounded-xl border border-emerald-100 bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">{msg.ok}</p>}
     </div>
   );
 }

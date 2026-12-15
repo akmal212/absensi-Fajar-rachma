@@ -5,6 +5,7 @@ import { Menu, Smartphone } from "lucide-react";
 import { KunciKembali } from "@/components/admin/area-lock";
 import { AdminNav } from "@/components/admin/nav";
 import { Avatar } from "@/components/ui/avatar";
+import { DisplayIcons } from "@/components/ui/display-toggles";
 import { listIzin } from "@/lib/repo/izin";
 import { getBranding } from "@/lib/repo/settings";
 import { hasGajiAccess, mustChangePassword, requireStaff } from "@/lib/session";
@@ -32,6 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <Link href="/beranda" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
         <Smartphone className="size-4" /> Tampilan guru (absen saya)
       </Link>
+      <DisplayIcons tone="plain" className="px-3" />
       <Link href="/profil" className="flex items-center gap-2.5 px-3 py-1">
         <Avatar name={me.nama} src={fileUrl(me.foto_profil)} size={32} />
         <span className="truncate text-sm font-medium">{me.nama}</span>
@@ -42,7 +44,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh lg:flex">
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-5 border-r border-line bg-white p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-5 border-r border-line bg-surface p-4 lg:flex">
         {brand}
         <nav className="flex-1 overflow-y-auto" aria-label="Menu admin">
           <AdminNav badges={badges} role={me.role} gajiTerbuka={gajiTerbuka} />
@@ -51,7 +53,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </aside>
 
       {/* Header HP / tablet */}
-      <details className="group sticky top-0 z-30 border-b border-line bg-white lg:hidden">
+      <details className="group sticky top-0 z-30 border-b border-line bg-surface lg:hidden">
         <summary className="flex list-none items-center justify-between p-3 [&::-webkit-details-marker]:hidden">
           {brand}
           <span className="grid size-10 place-items-center rounded-xl border border-line" aria-label="Menu">

@@ -1,6 +1,6 @@
 "use client";
-import { startTransition, useActionState, useEffect, useState } from "react";
-import { Camera, Feather } from "lucide-react";
+import { startTransition, useActionState, useState } from "react";
+import { Camera } from "lucide-react";
 import { Field, FormMsg, inputCls, SubmitBtn } from "@/components/ui/form";
 import { Avatar } from "@/components/ui/avatar";
 import { BANKS } from "@/lib/banks";
@@ -79,7 +79,7 @@ export function FotoProfil({ name, src }: { name: string; src: string }) {
     <div className="flex flex-col items-center">
       <label className="relative cursor-pointer" aria-label="Ganti foto profil">
         <Avatar name={name} src={src} size={84} />
-        <span className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full bg-brand text-white ring-2 ring-white">
+        <span className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full bg-brand text-white ring-2 ring-surface">
           <Camera className="size-4" />
         </span>
         <input
@@ -107,38 +107,6 @@ export function FotoProfil({ name, src }: { name: string; src: string }) {
       <div className="mt-2 w-full">
         <FormMsg state={state} />
       </div>
-    </div>
-  );
-}
-
-/** Toggle Mode Ringan: disimpan di cookie agar server langsung merender versi ringan. */
-export function LiteToggle() {
-  const [on, setOn] = useState<boolean | null>(null);
-  useEffect(() => setOn(document.documentElement.dataset.lite === "1"), []);
-  function set(v: boolean) {
-    setOn(v);
-    document.cookie = `lite=${v ? 1 : 0}; path=/; max-age=31536000; samesite=lax`;
-    if (v) document.documentElement.setAttribute("data-lite", "1");
-    else document.documentElement.removeAttribute("data-lite");
-  }
-  return (
-    <div className="flex items-center gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
-        <Feather className="size-5" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-medium">Mode Ringan</p>
-        <p className="text-xs/4 text-muted">Matikan animasi, bayangan & dekorasi. Cocok untuk HP spek rendah / sinyal lemah.</p>
-      </div>
-      <button
-        role="switch"
-        aria-checked={!!on}
-        aria-label="Mode Ringan"
-        onClick={() => set(!on)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-slate-300"}`}
-      >
-        <span className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
-      </button>
     </div>
   );
 }

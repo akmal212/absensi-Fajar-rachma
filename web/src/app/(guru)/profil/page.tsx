@@ -4,7 +4,8 @@ import { BackHeader } from "@/components/guru/back-header";
 import { requireUser } from "@/lib/session";
 import { fileUrl } from "@/lib/ui";
 import { logout } from "./actions";
-import { FotoProfil, KontakForm, LiteToggle, PasswordForm, RekeningForm } from "./forms";
+import { LiteToggle, ThemeToggle } from "@/components/ui/display-toggles";
+import { FotoProfil, KontakForm, PasswordForm, RekeningForm } from "./forms";
 
 export const metadata: Metadata = { title: "Profil" };
 
@@ -38,11 +39,12 @@ export default async function Profil() {
             {me.jabatan || (me.role === "yayasan" ? "Yayasan" : me.role === "admin" ? "Admin" : "Guru")} · ID {me.id_login}
           </p>
           {!me.password_hash && (
-            <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">Kamu masih memakai password awal (ID). Segera ganti password.</p>
+            <p className="mt-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">Kamu masih memakai password awal (ID). Segera ganti password.</p>
           )}
         </section>
 
-        <section className="card p-4">
+        <section className="card space-y-4 p-4">
+          <ThemeToggle />
           <LiteToggle />
         </section>
 
@@ -56,12 +58,12 @@ export default async function Profil() {
           <PasswordForm />
         </Section>
 
-        <a href="/pasang" className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-white font-semibold text-slate-700">
+        <a href="/pasang" className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface font-semibold text-slate-700 dark:text-slate-300">
           <Download className="size-5" /> Pasang aplikasi di HP
         </a>
 
         <form action={logout}>
-          <button className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-white font-semibold text-red-600">
+          <button className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-surface font-semibold text-red-600 dark:text-red-300">
             <LogOut className="size-5" /> Keluar
           </button>
         </form>

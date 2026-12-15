@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DisplayIcons } from "@/components/ui/display-toggles";
 import { getBranding } from "@/lib/repo/settings";
 
 export const metadata: Metadata = { title: "Pasang Aplikasi" };
@@ -8,6 +9,7 @@ export default async function Pasang() {
   const b = await getBranding();
   return (
     <main className="mx-auto max-w-sm space-y-4 px-4 py-8">
+      <DisplayIcons tone="plain" className="justify-end" />
       <h1 className="text-xl font-bold">Pasang aplikasi {b.name}</h1>
       <p className="text-sm text-muted">Aplikasi ringan (±2 MB). Pembaruan otomatis, tidak perlu mengunduh ulang.</p>
 
