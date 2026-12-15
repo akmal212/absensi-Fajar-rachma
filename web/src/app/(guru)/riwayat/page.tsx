@@ -50,7 +50,7 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
 
         <KalenderBulan period={period} days={r.days} libur={s.libur} today={n.date} />
 
-        <ul className="space-y-2">
+        <ul className="stagger space-y-2">
           {days.length === 0 && <li className="card p-6 text-center text-sm text-muted">Belum ada data di bulan ini.</li>}
           {days.map((d) => (
             <li key={d.date} id={`d-${d.date}`} className="card flex scroll-mt-16 items-center gap-3 p-3">

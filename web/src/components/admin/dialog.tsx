@@ -8,8 +8,26 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
+    if (open && !d.open) {
+      d.classList.remove("closing");
+      d.showModal();
+    }
+    if (!open && d.open) {
+      const calm = document.documentElement.dataset.lite === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (calm) {
+        d.close();
+        return;
+      }
+      d.classList.add("closing");
+      const done = () => {
+        d.removeEventListener("animationend", done);
+        clearTimeout(t);
+        d.classList.remove("closing");
+        if (d.open) d.close();
+      };
+      const t = setTimeout(done, 260);
+      d.addEventListener("animationend", done);
+    }
   }, [open]);
   return (
     <dialog

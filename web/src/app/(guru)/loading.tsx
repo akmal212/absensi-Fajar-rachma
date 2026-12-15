@@ -14,7 +14,7 @@ export default function GuruLoading() {
         <div className="skeleton h-28 w-full rounded-2xl" />
       </div>
 
-      <div className="mt-6 px-4 grid grid-cols-4 gap-3">
+      <div className="stagger mt-6 px-4 grid grid-cols-4 gap-3">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="flex flex-col items-center gap-2">
             <div className="skeleton size-[60px] rounded-full" />
@@ -25,7 +25,7 @@ export default function GuruLoading() {
 
       <div className="mt-7 px-4 space-y-3">
         <div className="skeleton h-5 w-32 rounded-full" />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="stagger grid grid-cols-2 gap-3">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="skeleton h-[118px] rounded-[1.25rem]" />
           ))}

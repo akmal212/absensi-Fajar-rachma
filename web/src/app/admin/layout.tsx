@@ -53,7 +53,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </aside>
 
       {/* Header HP / tablet */}
-      <details className="group sticky top-0 z-30 border-b border-line bg-surface lg:hidden">
+      <details className="group sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-md lg:hidden">
         <summary className="flex list-none items-center justify-between p-3 [&::-webkit-details-marker]:hidden">
           {brand}
           <span className="grid size-10 place-items-center rounded-xl border border-line" aria-label="Menu">

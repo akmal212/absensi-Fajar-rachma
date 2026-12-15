@@ -122,7 +122,7 @@ export default async function Beranda() {
       </section>
 
       {/* Aksi cepat */}
-      <section className="rise rise-1 mt-6 px-4 grid grid-cols-4 gap-1" aria-label="Aksi cepat">
+      <section className="stagger mt-6 px-4 grid grid-cols-4 gap-1" aria-label="Aksi cepat">
         <QuickAction href="/izin/ajukan" label="Ajukan Izin" icon={Send} tint="#E0891B" />
         <QuickAction href="/gaji" label="Slip Gaji" icon={ReceiptText} tint="#7B5CE6" />
         <QuickAction href="/izin" label="Status Izin" icon={CalendarClock} tint="#1595B8" badge={menunggu} />
@@ -132,7 +132,7 @@ export default async function Beranda() {
       {/* Aktivitas */}
       <section className="rise rise-2 mt-7 px-4">
         <h2 className="text-[17px] font-semibold text-brand-700 mb-3">Aktivitas Saya</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="stagger grid grid-cols-2 gap-3">
           <ActivityCard href="/riwayat" kicker="Rekap" title="Kehadiranku" color="#F5A524" icon={CalendarCheck2} />
           <ActivityCard href="/izin" kicker="Pengajuan" title="Izin" color="#16A9C4" icon={FileText} meta={menunggu ? `${menunggu} menunggu` : undefined} />
           <ActivityCard

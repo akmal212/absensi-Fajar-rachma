@@ -37,7 +37,7 @@ export default async function Dashboard() {
     <>
       <PageHead title="Dashboard" desc={`${formatTanggal(n.date, true)}${kerja ? "" : ` · Hari libur${s.libur[n.date] ? ` (${s.libur[n.date]})` : ""}`}`} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="stagger grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Stat label="Hadir" value={absen.length} tone="text-brand-700" sub={`dari ${aktif.length} guru aktif`} />
         <Stat label="Telat" value={telat} tone="text-amber-600 dark:text-amber-300" />
         <Stat label="Belum absen" value={belum.length} tone={lewatJamMasuk && kerja ? "text-red-600 dark:text-red-300" : "text-ink"} />

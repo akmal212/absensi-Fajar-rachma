@@ -30,7 +30,7 @@ export function BottomNav() {
               >
                 <span
                   aria-hidden
-                  className={`absolute top-0 h-0.5 rounded-full bg-surface transition-all duration-300 ${active ? "w-6 opacity-100" : "w-0 opacity-0"}`}
+                  className={`absolute top-0 h-0.5 rounded-full bg-white transition-all duration-300 ${active ? "w-6 opacity-100" : "w-0 opacity-0"}`}
                 />
                 <span
                   className={`grid place-items-center size-9 rounded-full transition-all duration-200 ${active ? "bg-white/25 scale-105 shadow-inner" : "group-hover:bg-white/10"}`}
