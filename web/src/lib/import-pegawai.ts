@@ -64,20 +64,20 @@ export function validateImport(rows: string[][], existingNips: Set<string>, exis
     const r = (status: ImportRow["status"], pesan = ""): ImportRow => ({ line: i + 2, status, pesan, data: d });
 
     if (!d.nip && !d.nama) return r("lewati", "Baris kosong");
-    if (!d.nip) return r("error", "NIP kosong");
+    if (!d.nip) return r("error", "ID kosong");
     if (!d.nama) return r("error", "Nama kosong");
     // Excel sering merusak angka panjang menjadi 1.98701E+17 atau menghapus nol di depan.
-    if (/^\d+([.,]\d+)?e\+?\d+$/i.test(d.nip)) return r("error", `NIP rusak oleh Excel (${d.nip}). Ubah format kolom NIP menjadi Teks sebelum mengetik.`);
+    if (/^\d+([.,]\d+)?e\+?\d+$/i.test(d.nip)) return r("error", `ID rusak oleh Excel (${d.nip}). Ubah format kolom ID menjadi Teks sebelum mengetik.`);
     if (/^\d+([.,]\d+)?e\+?\d+$/i.test(d.no_rekening)) return r("error", "No. rekening rusak oleh Excel. Ubah format kolom menjadi Teks.");
-    if (d.nip.length < 3 || d.nip.length > 30) return r("error", "NIP harus 3–30 karakter");
+    if (d.nip.length < 3 || d.nip.length > 30) return r("error", "ID harus 3–30 karakter");
     if (d.nama.length < 2 || d.nama.length > 80) return r("error", "Nama harus 2–80 karakter");
     if (!["guru", "admin", "yayasan"].includes(d.role)) return r("error", 'Role harus "guru", "admin" atau "yayasan"');
     if (d.email_notifikasi && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email_notifikasi)) return r("error", "Email tidak valid");
     if (d.no_rekening && !/^\d{5,20}$/.test(d.no_rekening)) return r("error", "No. rekening harus 5–20 digit angka");
     if (d.finger_id && !/^\d{1,3}$/.test(d.finger_id)) return r("error", "Finger ID harus angka 0–161");
     if (d.finger_id && fingers.has(d.finger_id)) return r("error", `Finger ID ${d.finger_id} sudah dipakai`);
-    if (existingNips.has(d.nip)) return r("lewati", "NIP sudah terdaftar (tidak diubah)");
-    if (seen.has(d.nip)) return r("error", "NIP dobel di dalam file");
+    if (existingNips.has(d.nip)) return r("lewati", "ID sudah terdaftar (tidak diubah)");
+    if (seen.has(d.nip)) return r("error", "ID dobel di dalam file");
     seen.add(d.nip);
     if (d.finger_id) fingers.add(d.finger_id);
     return r("baru");

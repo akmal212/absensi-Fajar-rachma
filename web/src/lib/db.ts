@@ -2,6 +2,7 @@ import "server-only";
 import { sheets as sheetsApi, type sheets_v4 } from "@googleapis/sheets";
 import { promises as fs } from "fs";
 import path from "path";
+import { BufferedBackend, bufferEnabled } from "./buffer";
 import { env, serviceAccount, hasSheets } from "./google";
 import { TABS, type TabName } from "./schema";
 import { seedLocalDb } from "./seed";
@@ -11,7 +12,7 @@ export type Cell = string | number | boolean;
 export type Row = Record<string, string> & { _row: number };
 export type RowInput = Record<string, Cell | undefined | null>;
 
-interface Backend {
+export interface Backend {
   read(tab: TabName): Promise<Row[]>;
   append(tab: TabName, rows: RowInput[]): Promise<void>;
   update(tab: TabName, rowNumber: number, patch: RowInput): Promise<void>;
@@ -65,7 +66,7 @@ const toStr = (v: unknown) => (v === undefined || v === null ? "" : String(v));
 
 /* ---------------- Google Sheets ---------------- */
 
-class SheetsBackend implements Backend {
+export class SheetsBackend implements Backend {
   private api: sheets_v4.Sheets = retrying(sheetsApi({ version: "v4", auth: serviceAccount() }));
   private headers = new Map<TabName, { cols: string[]; at: number }>();
 
@@ -126,6 +127,21 @@ class SheetsBackend implements Backend {
       spreadsheetId: env.spreadsheetId,
       requestBody: { valueInputOption: "RAW", data },
     });
+  }
+
+  /** Ubah banyak sel sekaligus (satu atau beberapa batchUpdate), dipakai sinkron buffer agar hemat kuota. */
+  async updateMany(tab: TabName, items: { row: number; patch: RowInput }[]) {
+    const cols = await this.header(tab);
+    const data = items.flatMap(({ row, patch }) =>
+      Object.entries(patch)
+        .filter(([k]) => cols.includes(k))
+        .map(([k, v]) => ({ range: `${tab}!${colLetter(cols.indexOf(k))}${row}`, values: [[v ?? ""]] })),
+    );
+    for (let i = 0; i < data.length; i += 500)
+      await this.api.spreadsheets.values.batchUpdate({
+        spreadsheetId: env.spreadsheetId,
+        requestBody: { valueInputOption: "RAW", data: data.slice(i, i + 500) },
+      });
   }
 
   private sheetIds = new Map<string, number>();
@@ -225,17 +241,22 @@ class LocalBackend implements Backend {
 
 const g = globalThis as unknown as {
   __db?: Backend;
+  __sheets?: SheetsBackend;
   __dbCache?: Map<string, { at: number; rows: Row[] }>;
   __dbInflight?: Map<string, Promise<Row[]>>;
   __dbReads?: number;
 };
 /** Database lokal hanya untuk development. Di produksi tanpa Google Sheets, tolak dengan jelas (bukan diam-diam memakai akun contoh). */
 function createBackend(): Backend {
-  if (hasSheets()) return new SheetsBackend();
+  if (hasSheets()) return buffered() ? new BufferedBackend(sheetsBackend()) : sheetsBackend();
   if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_DB !== "1")
     throw new Error("Google Sheets belum dikonfigurasi (isi SPREADSHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY).");
   return new LocalBackend();
 }
+/** Backend Google Sheets langsung (dipakai buffer untuk sinkron). */
+export const sheetsBackend = () => (g.__sheets ??= new SheetsBackend());
+/** Buffer Neon aktif bila DATABASE_URL diisi dan Google Sheets terkonfigurasi. */
+export const buffered = () => hasSheets() && bufferEnabled();
 const backend = () => (g.__db ??= createBackend());
 const cache = (g.__dbCache ??= new Map());
 /** Baca tab yang sama yang sedang berjalan dipakai bersama (satu panggilan API untuk banyak permintaan serempak di satu instance). */
@@ -256,7 +277,9 @@ const CACHE_MS: Partial<Record<TabName, number>> = {
 
 export const db = {
   async all(tab: TabName, opts: { fresh?: boolean } = {}): Promise<Row[]> {
-    const ttl = CACHE_MS[tab];
+    // Dengan buffer Neon, baca murah: cache memori dipendekkan agar antar-instance tidak lama basi.
+    const base = CACHE_MS[tab];
+    const ttl = base && buffered() ? Math.min(base, 3_000) : base;
     const hit = cache.get(tab);
     if (ttl && !opts.fresh && hit && Date.now() - hit.at < ttl) return hit.rows;
     const read = async () => {

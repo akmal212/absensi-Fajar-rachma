@@ -10,7 +10,7 @@ export function LoginForm() {
   return (
     <form action={action} className="mt-5 space-y-4">
       <label className="block">
-        <span className="text-sm font-medium">NIP</span>
+        <span className="text-sm font-medium">ID</span>
         <input
           name="nip"
           required

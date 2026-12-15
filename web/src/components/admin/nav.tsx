@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck2, ClipboardList, Cpu, FileSpreadsheet, LayoutDashboard, Lock, ScrollText, Settings, Users, Wallet } from "lucide-react";
+import { CalendarCheck2, ClipboardList, Cpu, DatabaseZap, FileSpreadsheet, LayoutDashboard, Lock, ScrollText, Settings, Users, Wallet } from "lucide-react";
 
 type Item = { href: string; label: string; icon: typeof Wallet; yayasanOnly?: boolean; gaji?: boolean };
 
@@ -14,6 +14,7 @@ export const ADMIN_MENU: Item[] = [
   { href: "/admin/rekap", label: "Rekap & Export", icon: FileSpreadsheet },
   { href: "/admin/perangkat", label: "Hubungkan Perangkat", icon: Cpu },
   { href: "/admin/pengaturan", label: "Pengaturan", icon: Settings, gaji: true },
+  { href: "/admin/sinkron", label: "Sinkron Database", icon: DatabaseZap },
   { href: "/admin/audit", label: "Audit Log", icon: ScrollText, yayasanOnly: true },
 ];
 

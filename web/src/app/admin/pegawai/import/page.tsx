@@ -35,7 +35,7 @@ export default async function ImportPage() {
               </tr>
             </thead>
             <tbody className="[&_tr]:border-t [&_tr]:border-line">
-              <tr><td className="px-3 py-1.5 font-mono">nip</td><td className="px-3 py-1.5">Ya</td><td className="px-3 py-1.5">Dipakai untuk login. Password awal = NIP.</td></tr>
+              <tr><td className="px-3 py-1.5 font-mono">nip</td><td className="px-3 py-1.5">Ya</td><td className="px-3 py-1.5">Dipakai untuk login. Password awal = ID.</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">nama</td><td className="px-3 py-1.5">Ya</td><td className="px-3 py-1.5">Nama lengkap</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">jabatan</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5">Contoh: Guru Matematika</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">email_notifikasi</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5">Untuk email notifikasi gaji/izin. Kosong = notifikasi hanya di aplikasi.</td></tr>
@@ -46,8 +46,8 @@ export default async function ImportPage() {
           </table>
         </div>
         <ul className="list-disc space-y-1 pl-5 text-muted">
-          <li>Maksimal {MAX_ROWS} baris per file. NIP yang sudah terdaftar dilewati (data lama tidak diubah).</li>
-          <li><b>Hati-hati Excel:</b> NIP panjang bisa berubah jadi <code>1,98701E+17</code>. Ubah format kolom NIP dan no. rekening menjadi <b>Teks</b> sebelum mengetik. Sistem menolak baris yang rusak seperti ini.</li>
+          <li>Maksimal {MAX_ROWS} baris per file. ID yang sudah terdaftar dilewati (data lama tidak diubah).</li>
+          <li><b>Hati-hati Excel:</b> ID panjang bisa berubah jadi <code>1,98701E+17</code>. Ubah format kolom ID dan no. rekening menjadi <b>Teks</b> sebelum mengetik. Sistem menolak baris yang rusak seperti ini.</li>
         </ul>
       </section>
 

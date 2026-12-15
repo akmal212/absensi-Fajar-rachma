@@ -32,7 +32,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
         <PegawaiEditor bisaAturRole={yayasan} tampilRekening={lihatRekening} />
       </PageHead>
       <form className="mb-4 flex flex-wrap items-center gap-2">
-        <input name="q" defaultValue={sp.q} placeholder="Cari nama / NIP…" className={`${inputSm} w-64`} />
+        <input name="q" defaultValue={sp.q} placeholder="Cari nama / ID…" className={`${inputSm} w-64`} />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="nonaktif" value="1" defaultChecked={!!sp.nonaktif} className="size-4 accent-[var(--brand)]" /> Tampilkan nonaktif
         </label>
@@ -42,7 +42,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
         <thead>
           <tr>
             <th className={th}>Nama</th>
-            <th className={th}>NIP</th>
+            <th className={th}>ID</th>
             <th className={th}>Role</th>
             <th className={th}>Login</th>
             <th className={th}>Rekening</th>
@@ -66,7 +66,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
               <td className={`${td} tabular-nums`}>{p.nip}</td>
               <td className={td}>{p.role === "yayasan" ? <Badge tone="Tepat">Yayasan</Badge> : p.role === "admin" ? <Badge tone="Perlu Review">Admin</Badge> : "Guru"}</td>
               <td className={`${td} text-xs`}>
-                {p.password_hash ? "Password" : <span className="text-amber-700">Password = NIP</span>}
+                {p.password_hash ? "Password" : <span className="text-amber-700">Password = ID</span>}
                 {p.email_google && <span className="block text-muted">{p.email_google}</span>}
               </td>
               <td className={`${td} text-xs`}>{p.no_rekening ? `${p.bank} ${lihatRekening ? p.no_rekening : maskRekening(p.no_rekening)}` : <span className="text-amber-700">Belum diisi</span>}</td>

@@ -24,7 +24,7 @@ export const GET = handle(async (req: Request) => {
     ws.addRow([title]).font = { bold: true, size: 14 };
     ws.addRow([]);
     const days = rekap[0]?.days ?? [];
-    const head = ["No", "Nama", "NIP", "Hadir", "Telat", "Menit Telat", "Sakit", "Izin Acara", "Alpa", "Pulang Cepat", ...days.map((d) => d.date.slice(8))];
+    const head = ["No", "Nama", "ID", "Hadir", "Telat", "Menit Telat", "Sakit", "Izin Acara", "Alpa", "Pulang Cepat", ...days.map((d) => d.date.slice(8))];
     const h = ws.addRow(head);
     h.font = { bold: true, color: { argb: "FFFFFFFF" } };
     h.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + s.warna_utama.slice(1).toUpperCase() } };

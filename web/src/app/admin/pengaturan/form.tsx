@@ -5,7 +5,7 @@ import { LocateFixed } from "lucide-react";
 import { btnGhost } from "@/components/admin/ui";
 import { Field, FormMsg, inputCls, SubmitBtn } from "@/components/ui/form";
 import { compressImage } from "@/lib/image";
-import { gantiLogo, resetLogo, simpanPengaturan } from "./actions";
+import { gantiLatarLogin, gantiLogo, resetLatarLogin, resetLogo, simpanPengaturan } from "./actions";
 
 const SchoolMap = dynamic(() => import("@/components/map/school-map"), { ssr: false, loading: () => <div className="h-[340px] animate-pulse rounded-2xl bg-brand-50" /> });
 
@@ -142,6 +142,54 @@ export function LogoForm({ logo }: { logo: string }) {
           <button type="button" className={btnGhost} onClick={async () => setMsg((await resetLogo())?.ok ?? null)}>
             Pakai logo bawaan
           </button>
+        </div>
+        <div className="mt-2">
+          <FormMsg state={state ?? (msg ? { ok: msg } : null)} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function LatarLoginForm({ bg }: { bg: string | null }) {
+  const [state, action, pending] = useActionState(gantiLatarLogin, null);
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <section className="card mb-6 flex flex-wrap items-center gap-5 p-5">
+      {bg ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={bg} alt="Latar login saat ini" className="h-20 w-32 rounded-2xl border border-line object-cover" />
+      ) : (
+        <div className="grid h-20 w-32 place-items-center rounded-2xl border border-dashed border-line text-xs text-muted">Belum ada</div>
+      )}
+      <div className="min-w-0 flex-1">
+        <h2 className="font-semibold">Gambar latar halaman login</h2>
+        <p className="text-sm text-muted">PNG/JPG, disarankan landscape atau potret yang tidak terlalu ramai. Otomatis dikecilkan.</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <label className={`${btnGhost} cursor-pointer`}>
+            {pending ? "Mengunggah…" : bg ? "Ganti gambar" : "Unggah gambar"}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only"
+              disabled={pending}
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (!f) return;
+                const small = await compressImage(f, 1600, 0.8);
+                const fd = new FormData();
+                fd.set("bg", small, "login-bg.jpg");
+                setMsg(null);
+                startTransition(() => action(fd));
+              }}
+            />
+          </label>
+          {bg && (
+            <button type="button" className={btnGhost} onClick={async () => setMsg((await resetLatarLogin())?.ok ?? null)}>
+              Hapus gambar
+            </button>
+          )}
         </div>
         <div className="mt-2">
           <FormMsg state={state ?? (msg ? { ok: msg } : null)} />

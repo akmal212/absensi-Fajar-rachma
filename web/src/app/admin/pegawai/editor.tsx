@@ -44,7 +44,7 @@ export function PegawaiEditor({ p, bisaAturRole = false, tampilRekening = true }
       <Modal open={open} onClose={() => setOpen(false)} title={p ? `Edit ${p.nama}` : "Tambah pegawai"} wide>
         <form action={action} className="grid gap-3 sm:grid-cols-2">
           {p && <input type="hidden" name="id" value={p.id} />}
-          <Field label="NIP" hint={p ? undefined : "Password awal = NIP"}>
+          <Field label="ID" hint={p ? undefined : "Password awal = ID"}>
             <input name="nip" defaultValue={p?.nip} required className={inputCls} />
           </Field>
           <Field label="Nama lengkap">
@@ -115,7 +115,7 @@ export function ResetPasswordBtn({ id, nama }: { id: string; nama: string }) {
     <button
       disabled={pending}
       onClick={() => {
-        if (!confirm(`Reset password ${nama} menjadi NIP-nya?`)) return;
+        if (!confirm(`Reset password ${nama} menjadi ID-nya?`)) return;
         start(async () => {
           const r = await resetPassword(id);
           alert(r.error ?? r.ok);

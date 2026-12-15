@@ -16,6 +16,17 @@ export function HeroOrnaments() {
   );
 }
 
+/** Gambar latar login unggahan admin/yayasan. Diberi lapisan warna brand agar teks tetap terbaca; dimatikan di mode hemat. */
+export function LoginPhoto({ src }: { src: string }) {
+  return (
+    <div aria-hidden className="lite-hide pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className="absolute inset-0 size-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-b from-brand-700/60 via-black/25 to-black/45" />
+    </div>
+  );
+}
+
 /** Latar area form: titik halus + blob brand supaya layar lebar tidak kosong. */
 export function PageBackdrop() {
   return (

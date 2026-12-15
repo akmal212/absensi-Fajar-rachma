@@ -6,7 +6,7 @@ import { mustChangePassword, requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Ganti Password" };
 
-/** Akun yang masih memakai password bawaan (= NIP) diarahkan ke sini sebelum bisa memakai aplikasi. */
+/** Akun yang masih memakai password bawaan (= ID) diarahkan ke sini sebelum bisa memakai aplikasi. */
 export default async function GantiPasswordAwal() {
   const me = await requireUser();
   if (!mustChangePassword(me)) redirect("/");
@@ -14,7 +14,7 @@ export default async function GantiPasswordAwal() {
     <main className="mx-auto max-w-sm px-4 py-10">
       <h1 className="text-xl font-bold">Ganti password dulu</h1>
       <p className="mt-1 text-sm text-muted">
-        Halo {me.nama}. Password kamu masih sama dengan NIP, sehingga mudah ditebak orang lain. Buat password baru (minimal 6 karakter, tidak boleh sama dengan NIP).
+        Halo {me.nama}. Password kamu masih sama dengan ID, sehingga mudah ditebak orang lain. Buat password baru (minimal 6 karakter, tidak boleh sama dengan ID).
       </p>
       <div className="card mt-5 p-5">
         <PasswordForm />

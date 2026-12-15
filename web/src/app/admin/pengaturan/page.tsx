@@ -4,7 +4,7 @@ import { PageHead } from "@/components/admin/ui";
 import { getBranding, getSettings } from "@/lib/repo/settings";
 import { hasGajiAccess, requireStaff } from "@/lib/session";
 import { nowParts } from "@/lib/time";
-import { LogoForm, PengaturanForm } from "./form";
+import { LatarLoginForm, LogoForm, PengaturanForm } from "./form";
 import { LiburPanel } from "./libur";
 
 export const metadata: Metadata = { title: "Pengaturan" };
@@ -25,6 +25,7 @@ export default async function Pengaturan() {
     <>
       <PageHead title="Pengaturan" desc="Identitas sekolah, jam kerja, dan area absen." />
       <LogoForm logo={b.logo} />
+      <LatarLoginForm bg={b.loginBg} />
       <PengaturanForm s={s} />
       <LiburPanel libur={Object.entries(s.libur).map(([tanggal, keterangan]) => ({ tanggal, keterangan, otomatis: s.libur_otomatis.includes(tanggal) })).sort((a, b) => a.tanggal.localeCompare(b.tanggal))} today={nowParts().date} />
     </>

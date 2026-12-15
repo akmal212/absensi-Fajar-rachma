@@ -64,10 +64,10 @@ export async function findByNip(nip: string) {
   return (await listPegawai()).find((p) => p.nip === n) ?? null;
 }
 
-/** Teks di sel password_hash selama password belum diganti (artinya: password = NIP). */
-export const PASS_NIP = "(pass masih NIP)";
+/** Teks di sel password_hash selama password belum diganti (artinya: password = ID). */
+export const PASS_NIP = "(pass masih NIP)"; // nilai disimpan di Sheets: jangan diubah
 
-/** Password kosong / bertanda PASS_NIP di sheet = password default sama dengan NIP. */
+/** Password kosong / bertanda PASS_NIP di sheet = password default sama dengan ID. */
 export async function verifyPassword(p: Pegawai, password: string) {
   if (!p.password_hash) return password === p.nip;
   return bcrypt.compare(password, p.password_hash);

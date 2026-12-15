@@ -1,6 +1,7 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { findByNip, verifyPassword } from "@/lib/repo/pegawai";
+import { maybeSync } from "@/lib/sync";
 
 class LoginGagal extends CredentialsSignin {
   code = "nip-atau-password-salah";
@@ -11,7 +12,7 @@ class LoginDibatasi extends CredentialsSignin {
 }
 
 /**
- * Pembatas login best-effort: 5 kali gagal per NIP dalam 10 menit. Disimpan di memori instance,
+ * Pembatas login best-effort: 5 kali gagal per ID dalam 10 menit. Disimpan di memori instance,
  * jadi hanya memperlambat tebak-tebakan (bukan jaminan penuh di lingkungan serverless).
  */
 const gagal = new Map<string, { n: number; sampai: number }>();
@@ -38,6 +39,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new LoginGagal();
         }
         gagal.delete(nip);
+        maybeSync("login"); // sinkron Neon↔Sheets di belakang layar, dibatasi satu kali per jeda
         return { id: p.id, name: p.nama, email: p.email_google || null };
       },
     }),

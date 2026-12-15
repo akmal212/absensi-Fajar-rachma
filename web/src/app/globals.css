@@ -56,6 +56,12 @@ body {
     linear-gradient(160deg, var(--brand) 0%, var(--brand-700) 100%);
 }
 
+/* Header login di atas foto latar: warna brand semi-transparan agar foto tetap terlihat */
+.hero-bg.has-photo {
+  background:
+    linear-gradient(160deg, color-mix(in oklab, var(--brand) 78%, transparent) 0%, color-mix(in oklab, var(--brand-700) 88%, transparent) 100%);
+}
+
 /* Ornamen dekoratif (halaman login) */
 .dot-grid {
   background-image: radial-gradient(currentColor 1.2px, transparent 1.2px);

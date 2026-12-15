@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS } from "../schema";
 export type Settings = {
   nama_sekolah: string;
   logo_file_id: string;
+  login_bg_file_id: string;
   warna_utama: string;
   lat: number;
   lng: number;
@@ -47,6 +48,7 @@ export async function getSettings(): Promise<Settings> {
   return {
     nama_sekolah: raw.nama_sekolah || "Fajar Rachma",
     logo_file_id: raw.logo_file_id,
+    login_bg_file_id: raw.login_bg_file_id ?? "",
     warna_utama: color,
     lat: num(raw.lat, 0),
     lng: num(raw.lng, 0),
@@ -87,8 +89,13 @@ export async function saveSettings(patch: Partial<Record<string, string>>) {
 export async function getBranding() {
   try {
     const s = await getSettings();
-    return { name: s.nama_sekolah, color: s.warna_utama, logo: s.logo_file_id ? `/api/branding/logo?v=${s.logo_file_id}` : "/logo.png" };
+    return {
+      name: s.nama_sekolah,
+      color: s.warna_utama,
+      logo: s.logo_file_id ? `/api/branding/logo?v=${s.logo_file_id}` : "/logo.png",
+      loginBg: s.login_bg_file_id ? `/api/branding/login-bg?v=${s.login_bg_file_id}` : null,
+    };
   } catch {
-    return { name: "Fajar Rachma", color: "#01AF67", logo: "/logo.png" };
+    return { name: "Fajar Rachma", color: "#01AF67", logo: "/logo.png", loginBg: null };
   }
 }

@@ -35,7 +35,7 @@ export function ImportForm() {
 
         {state?.done !== undefined && (
           <p role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-            <CheckCircle2 className="size-5" /> {state.done} pegawai berhasil ditambahkan. Password awal mereka sama dengan NIP.
+            <CheckCircle2 className="size-5" /> {state.done} pegawai berhasil ditambahkan. Password awal mereka sama dengan ID.
           </p>
         )}
 
@@ -62,7 +62,7 @@ export function ImportForm() {
             <thead>
               <tr className="text-left text-xs uppercase tracking-wide text-muted">
                 <th className="px-3 py-2.5">Baris</th>
-                <th className="px-3 py-2.5">NIP</th>
+                <th className="px-3 py-2.5">ID</th>
                 <th className="px-3 py-2.5">Nama</th>
                 <th className="px-3 py-2.5">Jabatan</th>
                 <th className="px-3 py-2.5">Rekening</th>

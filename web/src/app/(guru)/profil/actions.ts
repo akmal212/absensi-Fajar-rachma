@@ -52,7 +52,7 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   const baru = String(form.get("baru") ?? "");
   if (!(await verifyPassword(p, lama))) return { error: "Password lama salah." };
   if (baru.length < 6) return { error: "Password baru minimal 6 karakter." };
-  if (baru === p.nip) return { error: "Password baru jangan sama dengan NIP." };
+  if (baru === p.nip) return { error: "Password baru jangan sama dengan ID." };
   if (baru !== form.get("ulang")) return { error: "Ulangi password tidak sama." };
   await updatePegawai(p.id, { password_hash: await hashPassword(baru) });
   revalidatePath("/", "layout");

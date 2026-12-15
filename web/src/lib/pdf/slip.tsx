@@ -35,7 +35,7 @@ export async function renderSlip(g: Gaji, opts: { school: string; color: string;
         <View style={{ marginBottom: 12 }}>
           <Text style={st.bold}>{g.nama}</Text>
           <Text style={st.muted}>
-            NIP {opts.nip}
+            ID {opts.nip}
             {opts.jabatan ? ` · ${opts.jabatan}` : ""}
           </Text>
         </View>

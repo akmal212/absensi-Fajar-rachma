@@ -11,7 +11,7 @@ const admin = actionStaff;
 const optEmail = z.union([z.literal(""), z.email("Email tidak valid")]);
 const P = z.object({
   id: z.string().optional(),
-  nip: z.string().trim().min(3, "NIP minimal 3 karakter").max(30),
+  nip: z.string().trim().min(3, "ID minimal 3 karakter").max(30),
   nama: z.string().trim().min(2, "Nama wajib diisi").max(80),
   jabatan: z.string().trim().max(60).default(""),
   role: z.enum(["guru", "admin", "yayasan"]),
@@ -38,7 +38,7 @@ export async function simpanPegawai(_: FormState, form: FormData): Promise<FormS
   if (!akses) for (const k of ["bank", "no_rekening", "nama_pemilik_rekening"] as const) delete (v as Record<string, unknown>)[k];
   v.email_google = v.email_google.toLowerCase();
   const all = await listPegawai({ fresh: true });
-  if (all.some((p) => p.id !== id && p.nip === v.nip)) return { error: "NIP sudah dipakai pegawai lain." };
+  if (all.some((p) => p.id !== id && p.nip === v.nip)) return { error: "ID sudah dipakai pegawai lain." };
   if (v.email_google && all.some((p) => p.id !== id && p.email_google === v.email_google)) return { error: "Email Google sudah dipakai pegawai lain." };
   if (v.finger_id && all.some((p) => p.id !== id && p.finger_id === v.finger_id && p.aktif)) return { error: `Finger ID ${v.finger_id} sudah dipakai.` };
   if (id === me.id && (v.role !== me.role || v.aktif !== "Ya")) return { error: "Kamu tidak bisa menurunkan / menonaktifkan akunmu sendiri." };
@@ -70,7 +70,7 @@ export async function resetPassword(id: string) {
   if (!p) return { error: "Pegawai tidak ditemukan" };
   if (me.role !== "yayasan" && p.role !== "guru") return { error: "Akun admin/yayasan hanya bisa direset oleh yayasan." };
   await updatePegawai(id, { password_hash: PASS_NIP });
-  await audit(me, "Reset password", `${p.nama} (${id})`, null, "Password kembali ke NIP");
+  await audit(me, "Reset password", `${p.nama} (${id})`, null, "Password kembali ke ID");
   revalidatePath("/admin/pegawai");
-  return { ok: `Password ${p.nama} direset menjadi NIP-nya.` };
+  return { ok: `Password ${p.nama} direset menjadi ID-nya.` };
 }

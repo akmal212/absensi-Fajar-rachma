@@ -66,6 +66,29 @@ export async function resetLogo(): Promise<FormState> {
   return { ok: "Logo bawaan dipulihkan." };
 }
 
+export async function gantiLatarLogin(_: FormState, form: FormData): Promise<FormState> {
+  const me = await admin();
+  try {
+    const f = await fileFromForm(form, "bg", 1500);
+    if (!f || !/^image\/(png|jpeg|webp)$/.test(f.mime)) return { error: "Pilih gambar latar (PNG / JPG)." };
+    const id = await saveFile({ ...f, name: `login_bg_${Date.now()}.${f.mime.split("/")[1]}`, folder: ["Branding"] });
+    await saveSettings({ login_bg_file_id: id });
+    await audit(me, "Ganti gambar latar login", "Pengaturan", null, id);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Gagal mengunggah gambar latar" };
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Gambar latar login diganti." };
+}
+
+export async function resetLatarLogin(): Promise<FormState> {
+  const me = await admin();
+  await saveSettings({ login_bg_file_id: "" });
+  await audit(me, "Hapus gambar latar login", "Pengaturan");
+  revalidatePath("/", "layout");
+  return { ok: "Gambar latar login dihapus." };
+}
+
 export async function tambahLibur(_: FormState, form: FormData): Promise<FormState> {
   const me = await admin();
   const tanggal = String(form.get("tanggal") ?? "");

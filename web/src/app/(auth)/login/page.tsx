@@ -4,7 +4,7 @@ import { getBranding } from "@/lib/repo/settings";
 import { currentUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { LoginForm } from "./login-form";
-import { HeroOrnaments, PageBackdrop } from "./ornaments";
+import { HeroOrnaments, LoginPhoto, PageBackdrop } from "./ornaments";
 
 export const metadata: Metadata = { title: "Masuk" };
 
@@ -14,8 +14,8 @@ export default async function LoginPage() {
 
   return (
     <main className="relative isolate min-h-dvh flex flex-col">
-      <PageBackdrop />
-      <section className="hero-bg relative text-white px-6 pt-14 pb-24 rounded-b-[2.5rem]">
+      {b.loginBg ? <LoginPhoto src={b.loginBg} /> : <PageBackdrop />}
+      <section className={`hero-bg ${b.loginBg ? "has-photo " : ""}relative text-white px-6 pt-14 pb-24 rounded-b-[2.5rem]`}>
         <HeroOrnaments />
         <div className="rise relative mx-auto max-w-sm flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -30,13 +30,13 @@ export default async function LoginPage() {
       <section className="-mt-16 px-4 pb-10 flex-1">
         <div className="card rise rise-1 mx-auto max-w-sm p-6">
           <h2 className="text-lg font-semibold">Masuk ke akunmu</h2>
-          <p className="text-sm text-muted mt-1">Gunakan NIP dan password. Akun baru: password awal sama dengan NIP.</p>
+          <p className="text-sm text-muted mt-1">Gunakan ID dan password. Akun baru: password awal sama dengan ID.</p>
 
           <LoginForm />
         </div>
         {db.isLocal() && (
           <p className="mx-auto max-w-sm mt-4 text-xs text-muted text-center">
-            Mode development (database lokal). Coba: admin / admin123, atau guru NIP 198701012010011001 (password = NIP).
+            Mode development (database lokal). Coba: admin / admin123, atau guru ID 198701012010011001 (password = ID).
           </p>
         )}
       </section>

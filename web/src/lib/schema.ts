@@ -124,6 +124,7 @@ export const DROPDOWNS: Partial<Record<TabName, Record<string, string[]>>> = {
 export const DEFAULT_SETTINGS: { key: string; value: string; keterangan: string }[] = [
   { key: "nama_sekolah", value: "Fajar Rachma", keterangan: "Nama yang tampil di aplikasi" },
   { key: "logo_file_id", value: "", keterangan: "Diisi otomatis saat logo diganti dari web. Kosong = logo bawaan" },
+  { key: "login_bg_file_id", value: "", keterangan: "Diisi otomatis saat gambar latar login diganti dari web. Kosong = tanpa gambar" },
   { key: "warna_utama", value: "#01AF67", keterangan: "Warna utama aplikasi (kode hex)" },
   { key: "lat", value: "-7.0000000", keterangan: "Latitude titik sekolah (atur lewat peta di web)" },
   { key: "lng", value: "110.0000000", keterangan: "Longitude titik sekolah" },
