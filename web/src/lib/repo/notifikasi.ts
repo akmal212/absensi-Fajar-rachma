@@ -1,9 +1,11 @@
 import "server-only";
 import { db, newId } from "../db";
+import { renderNotifEmail } from "../email-template";
 import { env } from "../google";
 import { sendMail } from "../mail";
 import { nowParts } from "../time";
 import { notifEmail, type Pegawai } from "./pegawai";
+import { getBranding } from "./settings";
 
 export type Notifikasi = {
   _row: number;
@@ -24,14 +26,12 @@ export type Notifikasi = {
 export async function notify(p: Pegawai, n: { judul: string; isi: string; link?: string }) {
   const email = notifEmail(p);
   const url = n.link ? new URL(n.link, env.appUrl).toString() : env.appUrl;
-  const sent = email
-    ? await sendMail(
-        email,
-        n.judul,
-        `Halo ${p.nama},\n\n${n.isi}\n\nBuka aplikasi: ${url}`,
-        `<p>Halo ${esc(p.nama)},</p><p>${esc(n.isi)}</p><p><a href="${url}">Buka aplikasi</a></p>`,
-      )
-    : false;
+  let sent = false;
+  if (email) {
+    const b = await getBranding();
+    const m = renderNotifEmail({ sekolah: b.name, warna: b.color, nama: p.nama, judul: n.judul, isi: n.isi, url });
+    sent = await sendMail(email, m.subject, m.text, m.html);
+  }
   const t = nowParts();
   await db.append("Notifikasi", {
     id: newId("N"),
@@ -44,8 +44,6 @@ export async function notify(p: Pegawai, n: { judul: string; isi: string; link?:
     email_terkirim: sent ? "Ya" : email ? "Gagal" : "Tidak ada email",
   });
 }
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 export async function listNotifikasi(pegawaiId: string) {
   return ((await db.all("Notifikasi")) as unknown as Notifikasi[])

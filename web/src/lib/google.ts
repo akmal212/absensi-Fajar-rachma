@@ -10,6 +10,7 @@ export const env = {
   refreshToken: process.env.GOOGLE_REFRESH_TOKEN ?? "",
   driveRoot: process.env.DRIVE_ROOT_FOLDER_ID ?? "",
   mailFrom: process.env.MAIL_FROM_NAME ?? "Absensi Fajar Rachma",
+  mailFromAddress: process.env.MAIL_FROM_ADDRESS ?? "",
   appUrl: process.env.APP_URL ?? process.env.AUTH_URL ?? "http://localhost:3000",
 };
 

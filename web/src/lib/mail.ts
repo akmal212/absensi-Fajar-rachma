@@ -1,6 +1,6 @@
 import "server-only";
 import { gmail as gmailApi } from "@googleapis/gmail";
-import { schoolAccount, hasOAuth } from "./google";
+import { env, schoolAccount, hasOAuth } from "./google";
 
 const b64url = (s: string) => Buffer.from(s).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const encodeHeader = (s: string) => `=?UTF-8?B?${Buffer.from(s).toString("base64")}?=`;
@@ -52,7 +52,8 @@ export async function sendMail(to: string, subject: string, text: string, html?:
     head = [`Content-Type: multipart/alternative; boundary="${boundary}"`];
     body = alt;
   }
-  const raw = [`To: ${to}`, `Subject: ${encodeHeader(subject)}`, "MIME-Version: 1.0", ...head, "", ...body].join("\r\n");
+  const from = env.mailFromAddress ? [`From: ${encodeHeader(env.mailFrom)} <${env.mailFromAddress}>`] : [];
+  const raw = [...from, `To: ${to}`, `Subject: ${encodeHeader(subject)}`, "Auto-Submitted: auto-generated", "MIME-Version: 1.0", ...head, "", ...body].join("\r\n");
   try {
     await gmailApi({ version: "v1", auth: schoolAccount() }).users.messages.send({
       userId: "me",
