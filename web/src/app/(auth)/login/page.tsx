@@ -29,7 +29,7 @@ export default async function LoginPage() {
         </div>
       </section>
 
-      <section className="-mt-16 px-4 pb-10 flex-1">
+      <section className="relative z-10 -mt-16 px-4 pb-10 flex-1">
         <div className="card rise rise-1 mx-auto max-w-sm p-6">
           <h2 className="text-lg font-semibold">Masuk ke akunmu</h2>
           <p className="text-sm text-muted mt-1">Gunakan ID dan password. Akun baru: password awal sama dengan ID.</p>

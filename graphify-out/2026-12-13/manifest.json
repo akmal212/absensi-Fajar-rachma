@@ -1,0 +1,758 @@
+{
+  "web/eslint.config.mjs": {
+    "mtime": 1797044912.4788473,
+    "seen": 1797064216.731201,
+    "ast_hash": "f1e80e839db34357a0e228efe227e759",
+    "semantic_hash": "f1e80e839db34357a0e228efe227e759"
+  },
+  "web/next.config.ts": {
+    "mtime": 1797056881.2469554,
+    "seen": 1797064216.731201,
+    "ast_hash": "c49900e9d7671ed6d642a85bd0b37899",
+    "semantic_hash": "c49900e9d7671ed6d642a85bd0b37899"
+  },
+  "web/package.json": {
+    "mtime": 1797046222.0361722,
+    "seen": 1797064216.731201,
+    "ast_hash": "0623e74a7b30bbd4bfe57c29124dd8ab",
+    "semantic_hash": "0623e74a7b30bbd4bfe57c29124dd8ab"
+  },
+  "web/postcss.config.mjs": {
+    "mtime": 1797044912.5063703,
+    "seen": 1797064216.731201,
+    "ast_hash": "675899342e765a4d16acd75a53389101",
+    "semantic_hash": "675899342e765a4d16acd75a53389101"
+  },
+  "web/scripts/get-google-token.ts": {
+    "mtime": 1797046220.7921307,
+    "seen": 1797064216.731201,
+    "ast_hash": "ff10e65474c65ab582d0e282cee04af1",
+    "semantic_hash": "ff10e65474c65ab582d0e282cee04af1"
+  },
+  "web/scripts/setup-sheet.ts": {
+    "mtime": 1797131725.7737813,
+    "seen": 1797133773.6741946,
+    "ast_hash": "7e64fb009e6d9c76566bbebcaf1ac15f",
+    "semantic_hash": ""
+  },
+  "web/scripts/simulate-device.mjs": {
+    "mtime": 1797046131.1283467,
+    "seen": 1797064216.731201,
+    "ast_hash": "c6b9afda412eb16f775aea5629253f04",
+    "semantic_hash": "c6b9afda412eb16f775aea5629253f04"
+  },
+  "web/src/app/(auth)/login/actions.ts": {
+    "mtime": 1797135594.824971,
+    "seen": 1797135898.5549617,
+    "ast_hash": "3a372dc05f4a8f29e81559f2d9dcdfbc",
+    "semantic_hash": ""
+  },
+  "web/src/app/(auth)/login/login-form.tsx": {
+    "mtime": 1797055407.500706,
+    "seen": 1797064216.731201,
+    "ast_hash": "bd5cf892d58636d54861272485112a74",
+    "semantic_hash": "bd5cf892d58636d54861272485112a74"
+  },
+  "web/src/app/(auth)/login/page.tsx": {
+    "mtime": 1797067149.5735664,
+    "seen": 1797129128.8029897,
+    "ast_hash": "391e4fa029c68acb9202d7c637b216e2",
+    "semantic_hash": ""
+  },
+  "web/src/app/(guru)/absen/absen-flow.tsx": {
+    "mtime": 1797055422.3336427,
+    "seen": 1797064216.731201,
+    "ast_hash": "618bba0154fbc25122cc663684861767",
+    "semantic_hash": "618bba0154fbc25122cc663684861767"
+  },
+  "web/src/app/(guru)/absen/page.tsx": {
+    "mtime": 1797045399.4487684,
+    "seen": 1797064216.731201,
+    "ast_hash": "ed5096bcae0fd5fe412358a16c6c6766",
+    "semantic_hash": "ed5096bcae0fd5fe412358a16c6c6766"
+  },
+  "web/src/app/(guru)/beranda/page.tsx": {
+    "mtime": 1797131707.0302477,
+    "seen": 1797133773.6741946,
+    "ast_hash": "a6c6852905851d9054e243b672e1a9fa",
+    "semantic_hash": ""
+  },
+  "web/src/app/(guru)/gaji/page.tsx": {
+    "mtime": 1797045627.2958264,
+    "seen": 1797064216.731201,
+    "ast_hash": "cdd2e5804ac52c56a2c24d1586187440",
+    "semantic_hash": "cdd2e5804ac52c56a2c24d1586187440"
+  },
+  "web/src/app/(guru)/izin/actions.ts": {
+    "mtime": 1797130991.2557738,
+    "seen": 1797131191.7274299,
+    "ast_hash": "b8ee291b6e9a08919f7162bebe4da775",
+    "semantic_hash": ""
+  },
+  "web/src/app/(guru)/izin/ajukan/izin-form.tsx": {
+    "mtime": 1797130991.3211792,
+    "seen": 1797131191.7274299,
+    "ast_hash": "21da5b518439effa2c93ff2b4f3ece7a",
+    "semantic_hash": ""
+  },
+  "web/src/app/(guru)/izin/ajukan/page.tsx": {
+    "mtime": 1797130991.3221776,
+    "seen": 1797131191.7274299,
+    "ast_hash": "fe6bf4769a383925f1caab2c36057700",
+    "semantic_hash": ""
+  },
+  "web/src/app/(guru)/izin/page.tsx": {
+    "mtime": 1797131041.1171238,
+    "seen": 1797131191.7274299,
+    "ast_hash": "f174f928e3f2db07941f723a0f954c47",
+    "semantic_hash": ""
+  },
+  "web/src/app/(guru)/layout.tsx": {
+    "mtime": 1797135594.793109,
+    "seen": 1797135898.5549617,
+    "ast_hash": "0832234156b93c9c5aafed56578c4089",
+    "semantic_hash": ""
+  },
+  "web/src/app/(guru)/loading.tsx": {
+    "mtime": 1797055437.5575705,
+    "seen": 1797064216.731201,
+    "ast_hash": "6e1ad429ff707342362cc52f3a055868",
+    "semantic_hash": "6e1ad429ff707342362cc52f3a055868"
+  },
+  "web/src/app/(guru)/notifikasi/page.tsx": {
+    "mtime": 1797045574.5018184,
+    "seen": 1797064216.731201,
+    "ast_hash": "4ab42c9c41cd65edd8563eee9a1539df",
+    "semantic_hash": "4ab42c9c41cd65edd8563eee9a1539df"
+  },
+  "web/src/app/(guru)/profil/actions.ts": {
+    "mtime": 1797135594.9387817,
+    "seen": 1797135898.5549617,
+    "ast_hash": "ab89da060eee90320ab4bb17e436c166",
+    "semantic_hash": ""
+  },
+  "web/src/app/(guru)/profil/forms.tsx": {
+    "mtime": 1797047404.2769144,
+    "seen": 1797064216.731201,
+    "ast_hash": "403420e301a80f6df3f3e99898d4c9cb",
+    "semantic_hash": "403420e301a80f6df3f3e99898d4c9cb"
+  },
+  "web/src/app/(guru)/profil/page.tsx": {
+    "mtime": 1797130964.5867548,
+    "seen": 1797131191.7274299,
+    "ast_hash": "8b5943fe39f2275269a385e32f4f8acf",
+    "semantic_hash": ""
+  },
+  "web/src/app/(guru)/riwayat/page.tsx": {
+    "mtime": 1797136632.8012042,
+    "seen": 1797136996.4287179,
+    "ast_hash": "6cfd5aed7bc9b54320f308c3a094e11a",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/absensi/actions.ts": {
+    "mtime": 1797130865.1251585,
+    "seen": 1797131191.7274299,
+    "ast_hash": "2c76869d934febac916c95de650985c6",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/absensi/editor.tsx": {
+    "mtime": 1797045729.0980253,
+    "seen": 1797064216.731201,
+    "ast_hash": "08370f0d577fffa49f47036257f92139",
+    "semantic_hash": "08370f0d577fffa49f47036257f92139"
+  },
+  "web/src/app/admin/absensi/page.tsx": {
+    "mtime": 1797130957.5710995,
+    "seen": 1797131191.7274299,
+    "ast_hash": "c1cda266a6e31dd70840aa6bf8aebf48",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/audit/page.tsx": {
+    "mtime": 1797130925.3242366,
+    "seen": 1797131191.7274299,
+    "ast_hash": "34d6ea95faa8c680aba2116184c6f943",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/gaji/actions.ts": {
+    "mtime": 1797130903.980251,
+    "seen": 1797131191.7274299,
+    "ast_hash": "f91f18dc4c726a12f7d27bfb11342b0a",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/gaji/buat.tsx": {
+    "mtime": 1797045887.393473,
+    "seen": 1797064216.731201,
+    "ast_hash": "83d913d5af9b70344744be6b411f700c",
+    "semantic_hash": "83d913d5af9b70344744be6b411f700c"
+  },
+  "web/src/app/admin/gaji/gaji-table.tsx": {
+    "mtime": 1797045886.8316514,
+    "seen": 1797064216.731201,
+    "ast_hash": "c386ab87509de66f037994da50f10843",
+    "semantic_hash": "c386ab87509de66f037994da50f10843"
+  },
+  "web/src/app/admin/gaji/page.tsx": {
+    "mtime": 1797135594.735996,
+    "seen": 1797135898.5549617,
+    "ast_hash": "418921cabde3b28ce6d63403e6e53d7f",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/izin/actions.ts": {
+    "mtime": 1797130865.1282637,
+    "seen": 1797131191.7274299,
+    "ast_hash": "1236e94273cd82c2d5dc6d7d7aebcfa6",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/izin/page.tsx": {
+    "mtime": 1797131041.1344218,
+    "seen": 1797131191.7274299,
+    "ast_hash": "e6c79914a5ef83ce7d6750287a9ab6e8",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/izin/proses.tsx": {
+    "mtime": 1797045807.729797,
+    "seen": 1797064216.731201,
+    "ast_hash": "8b8595af69fbdc4b48da60d1b0420c34",
+    "semantic_hash": "8b8595af69fbdc4b48da60d1b0420c34"
+  },
+  "web/src/app/admin/layout.tsx": {
+    "mtime": 1797135594.7860653,
+    "seen": 1797135898.5549617,
+    "ast_hash": "0c195f33f1d7f5836ef7d4f236ca5200",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/loading.tsx": {
+    "mtime": 1797055433.2577353,
+    "seen": 1797064216.731201,
+    "ast_hash": "c1586c2ca3f517b55f69b6c8e16bae21",
+    "semantic_hash": "c1586c2ca3f517b55f69b6c8e16bae21"
+  },
+  "web/src/app/admin/page.tsx": {
+    "mtime": 1797131706.9571567,
+    "seen": 1797133773.6741946,
+    "ast_hash": "4533bd32b8c4a2c601a648e21c16fea7",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/pegawai/actions.ts": {
+    "mtime": 1797130949.7161775,
+    "seen": 1797131191.7274299,
+    "ast_hash": "fd956b3a24019eed1e7a82a860e60b1d",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/pegawai/editor.tsx": {
+    "mtime": 1797130949.6461608,
+    "seen": 1797131191.7274299,
+    "ast_hash": "2512317ab841ff57ddd2187e6b642abe",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/pegawai/import/actions.ts": {
+    "mtime": 1797130876.5857208,
+    "seen": 1797131191.7274299,
+    "ast_hash": "264f53c47e28f59057de16a8b2dba705",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/pegawai/import/import-form.tsx": {
+    "mtime": 1797047460.4258802,
+    "seen": 1797064216.731201,
+    "ast_hash": "583a4380d1241f0fbdbae1dfe42520c3",
+    "semantic_hash": "583a4380d1241f0fbdbae1dfe42520c3"
+  },
+  "web/src/app/admin/pegawai/import/page.tsx": {
+    "mtime": 1797130925.3242366,
+    "seen": 1797131191.7274299,
+    "ast_hash": "2eb93cd3bb5ab58302ade859eff98f86",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/pegawai/page.tsx": {
+    "mtime": 1797130949.6950414,
+    "seen": 1797131191.7274299,
+    "ast_hash": "acbbe90dd780d2b1538f4a5ed7a80395",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/pengaturan/actions.ts": {
+    "mtime": 1797135594.7480805,
+    "seen": 1797135898.5549617,
+    "ast_hash": "cfb06124a9b8ee96c95d29d5d25fdc9d",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/pengaturan/form.tsx": {
+    "mtime": 1797131005.0186803,
+    "seen": 1797131191.7274299,
+    "ast_hash": "67ecfda87d0bfcf1f8bee67508b49c55",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/pengaturan/page.tsx": {
+    "mtime": 1797135594.7469962,
+    "seen": 1797135898.5549617,
+    "ast_hash": "d7807ac523df47acabb65c63f5a0e9e5",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/perangkat/actions.ts": {
+    "mtime": 1797130865.1272876,
+    "seen": 1797131191.7274299,
+    "ast_hash": "7769d9ae118d3216370c28df42a2aa89",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/perangkat/page.tsx": {
+    "mtime": 1797045964.4568698,
+    "seen": 1797064216.731201,
+    "ast_hash": "692a02f1b9d137d4c136b6f9277a1994",
+    "semantic_hash": "692a02f1b9d137d4c136b6f9277a1994"
+  },
+  "web/src/app/admin/perangkat/panel.tsx": {
+    "mtime": 1797045964.426275,
+    "seen": 1797064216.731201,
+    "ast_hash": "ebc5faf071f052a96e4e0c8e73ff3d80",
+    "semantic_hash": "ebc5faf071f052a96e4e0c8e73ff3d80"
+  },
+  "web/src/app/admin/rekap/page.tsx": {
+    "mtime": 1797130991.4063053,
+    "seen": 1797131191.7274299,
+    "ast_hash": "7889f32a967c05080016cc12167cc87f",
+    "semantic_hash": ""
+  },
+  "web/src/app/api/absen/route.ts": {
+    "mtime": 1797135533.4433465,
+    "seen": 1797135898.5549617,
+    "ast_hash": "3a4ffdbc5fb434d09343fdc4a7ed871a",
+    "semantic_hash": ""
+  },
+  "web/src/app/api/admin/pegawai/template/route.ts": {
+    "mtime": 1797047460.365906,
+    "seen": 1797064216.731201,
+    "ast_hash": "e7193a642d166aad248c7105d3e31a76",
+    "semantic_hash": "e7193a642d166aad248c7105d3e31a76"
+  },
+  "web/src/app/api/admin/rekap/route.ts": {
+    "mtime": 1797130991.4693732,
+    "seen": 1797131191.7274299,
+    "ast_hash": "a7fc639bd77a7dc9d3e61304b513ad04",
+    "semantic_hash": ""
+  },
+  "web/src/app/api/auth/[...nextauth]/route.ts": {
+    "mtime": 1797045177.6596534,
+    "seen": 1797064216.731201,
+    "ast_hash": "358c0a73d3be75bd695c996c4d988498",
+    "semantic_hash": "358c0a73d3be75bd695c996c4d988498"
+  },
+  "web/src/app/api/branding/logo/route.ts": {
+    "mtime": 1797045418.0761676,
+    "seen": 1797064216.731201,
+    "ast_hash": "64b78cc76e93507ebdf4b0d08002a6d1",
+    "semantic_hash": "64b78cc76e93507ebdf4b0d08002a6d1"
+  },
+  "web/src/app/api/device/attendance/route.ts": {
+    "mtime": 1797045926.240594,
+    "seen": 1797064216.731201,
+    "ast_hash": "1a1b0e54644bb80c0becd09a959c8ed8",
+    "semantic_hash": "1a1b0e54644bb80c0becd09a959c8ed8"
+  },
+  "web/src/app/api/device/heartbeat/route.ts": {
+    "mtime": 1797135622.1832452,
+    "seen": 1797135898.5549617,
+    "ast_hash": "5b0389c8e8f3ec6db5da4d816a2a01b5",
+    "semantic_hash": ""
+  },
+  "web/src/app/api/device/pair/start/route.ts": {
+    "mtime": 1797045908.1159537,
+    "seen": 1797064216.731201,
+    "ast_hash": "21f5a5d9435af8ff9e4ac62b1a9685c4",
+    "semantic_hash": "21f5a5d9435af8ff9e4ac62b1a9685c4"
+  },
+  "web/src/app/api/device/pair/status/route.ts": {
+    "mtime": 1797045908.1778996,
+    "seen": 1797064216.731201,
+    "ast_hash": "dc33e64bc238f930e7036e6c8760458b",
+    "semantic_hash": "dc33e64bc238f930e7036e6c8760458b"
+  },
+  "web/src/app/api/files/[id]/route.ts": {
+    "mtime": 1797130925.2873354,
+    "seen": 1797131191.7274299,
+    "ast_hash": "8ce929b28c9b005f5c5a2ba0f2d7663d",
+    "semantic_hash": ""
+  },
+  "web/src/app/api/gaji/[id]/slip/route.ts": {
+    "mtime": 1797130925.2753665,
+    "seen": 1797131191.7274299,
+    "ast_hash": "9be5d97a60f554069522dc2462cc3ff1",
+    "semantic_hash": ""
+  },
+  "web/src/app/globals.css": {
+    "mtime": 1797067149.1436503,
+    "seen": 1797129128.8029897,
+    "ast_hash": "289d0cd5c767ced5c0e32856114494d7",
+    "semantic_hash": ""
+  },
+  "web/src/app/layout.tsx": {
+    "mtime": 1797045215.0701413,
+    "seen": 1797064216.731201,
+    "ast_hash": "312fece284708bda530caa5f8611e490",
+    "semantic_hash": "312fece284708bda530caa5f8611e490"
+  },
+  "web/src/app/manifest.ts": {
+    "mtime": 1797045220.1638253,
+    "seen": 1797064216.731201,
+    "ast_hash": "8935c9505e682032f6eb6132cc920f47",
+    "semantic_hash": "8935c9505e682032f6eb6132cc920f47"
+  },
+  "web/src/app/page.tsx": {
+    "mtime": 1797130964.5737784,
+    "seen": 1797131191.7274299,
+    "ast_hash": "c6b714a25da6f49fe3d4caa06c0609f3",
+    "semantic_hash": ""
+  },
+  "web/src/auth.ts": {
+    "mtime": 1797135594.8339462,
+    "seen": 1797135898.5549617,
+    "ast_hash": "4581d7101f5e9dfba7cf8d9dc8ef491e",
+    "semantic_hash": ""
+  },
+  "web/src/components/admin/dialog.tsx": {
+    "mtime": 1797055390.5021558,
+    "seen": 1797064216.731201,
+    "ast_hash": "e2be4b709e1b8b59721c3fd59ff9b86a",
+    "semantic_hash": "e2be4b709e1b8b59721c3fd59ff9b86a"
+  },
+  "web/src/components/admin/nav.tsx": {
+    "mtime": 1797135594.74896,
+    "seen": 1797135898.5549617,
+    "ast_hash": "1126183495763a136bfee6ef89e2cb63",
+    "semantic_hash": ""
+  },
+  "web/src/components/admin/ui.tsx": {
+    "mtime": 1797055433.3489764,
+    "seen": 1797064216.731201,
+    "ast_hash": "15ff899c86af08153c4199809300f952",
+    "semantic_hash": "15ff899c86af08153c4199809300f952"
+  },
+  "web/src/components/guru/back-header.tsx": {
+    "mtime": 1797055390.4081504,
+    "seen": 1797064216.731201,
+    "ast_hash": "00c3127972270a5b8cde987b506b07fc",
+    "semantic_hash": "00c3127972270a5b8cde987b506b07fc"
+  },
+  "web/src/components/guru/bottom-nav.tsx": {
+    "mtime": 1797055390.34318,
+    "seen": 1797064216.731201,
+    "ast_hash": "e93a4880e30a479422ccafedcd62cf4d",
+    "semantic_hash": "e93a4880e30a479422ccafedcd62cf4d"
+  },
+  "web/src/components/guru/cards.tsx": {
+    "mtime": 1797055407.55865,
+    "seen": 1797064216.731201,
+    "ast_hash": "4aad0060f864c5b72144afc7fdf77cb0",
+    "semantic_hash": "4aad0060f864c5b72144afc7fdf77cb0"
+  },
+  "web/src/components/guru/live-clock.tsx": {
+    "mtime": 1797045278.1626954,
+    "seen": 1797064216.731201,
+    "ast_hash": "1c99e4c30cd11830de0c263f18f72bde",
+    "semantic_hash": "1c99e4c30cd11830de0c263f18f72bde"
+  },
+  "web/src/components/map/school-map.tsx": {
+    "mtime": 1797045347.8684106,
+    "seen": 1797064216.731201,
+    "ast_hash": "87180f53b2928cdd6fb5e8acca6ec7fc",
+    "semantic_hash": "87180f53b2928cdd6fb5e8acca6ec7fc"
+  },
+  "web/src/components/ui/avatar.tsx": {
+    "mtime": 1797045278.1068678,
+    "seen": 1797064216.731201,
+    "ast_hash": "e16eb52ec258f4496366f7d9d7bdef7c",
+    "semantic_hash": "e16eb52ec258f4496366f7d9d7bdef7c"
+  },
+  "web/src/components/ui/badge.tsx": {
+    "mtime": 1797045461.1466436,
+    "seen": 1797064216.731201,
+    "ast_hash": "be2e590a9a590b09fa00da5478230559",
+    "semantic_hash": "be2e590a9a590b09fa00da5478230559"
+  },
+  "web/src/components/ui/form.tsx": {
+    "mtime": 1797055390.6088,
+    "seen": 1797064216.731201,
+    "ast_hash": "3fede061b754612a95c74c980adb5756",
+    "semantic_hash": "3fede061b754612a95c74c980adb5756"
+  },
+  "web/src/components/ui/month-nav.tsx": {
+    "mtime": 1797045461.119189,
+    "seen": 1797064216.731201,
+    "ast_hash": "2e52f0e533c652d6223836233b3034ee",
+    "semantic_hash": "2e52f0e533c652d6223836233b3034ee"
+  },
+  "web/src/lib/attendance.ts": {
+    "mtime": 1797135716.206972,
+    "seen": 1797135898.5549617,
+    "ast_hash": "2bc2aba4781ad15e297ad8d72874df75",
+    "semantic_hash": ""
+  },
+  "web/src/lib/banks.ts": {
+    "mtime": 1797045512.5397193,
+    "seen": 1797064216.731201,
+    "ast_hash": "d51bc94531fb80c17ed95d94bb8e6801",
+    "semantic_hash": "d51bc94531fb80c17ed95d94bb8e6801"
+  },
+  "web/src/lib/db.ts": {
+    "mtime": 1797136032.0904815,
+    "seen": 1797136093.424827,
+    "ast_hash": "e93c5b7ef64b49ac5240aaf24dad0507",
+    "semantic_hash": ""
+  },
+  "web/src/lib/files.ts": {
+    "mtime": 1797052593.0135703,
+    "seen": 1797064216.731201,
+    "ast_hash": "765317bf15fe7fbccde3e1e1111a11f2",
+    "semantic_hash": "765317bf15fe7fbccde3e1e1111a11f2"
+  },
+  "web/src/lib/geo.ts": {
+    "mtime": 1797045080.7962303,
+    "seen": 1797064216.731201,
+    "ast_hash": "a8a92f0866470648d16d16e26cbc396a",
+    "semantic_hash": "a8a92f0866470648d16d16e26cbc396a"
+  },
+  "web/src/lib/google.ts": {
+    "mtime": 1797046057.5050917,
+    "seen": 1797064216.731201,
+    "ast_hash": "40fbba7a9fc3c3b48af027fafab84a6b",
+    "semantic_hash": "40fbba7a9fc3c3b48af027fafab84a6b"
+  },
+  "web/src/lib/image.ts": {
+    "mtime": 1797045347.6681185,
+    "seen": 1797064216.731201,
+    "ast_hash": "8c0cfd11cb3047dd53d9f96ef37c1dfd",
+    "semantic_hash": "8c0cfd11cb3047dd53d9f96ef37c1dfd"
+  },
+  "web/src/lib/import-pegawai.ts": {
+    "mtime": 1797130873.114253,
+    "seen": 1797131191.7274299,
+    "ast_hash": "dc067065c47b33c862a43f4175dacfde",
+    "semantic_hash": ""
+  },
+  "web/src/lib/mail.ts": {
+    "mtime": 1797067201.558103,
+    "seen": 1797129128.8029897,
+    "ast_hash": "804718396e6a21576458a9331826e4cc",
+    "semantic_hash": ""
+  },
+  "web/src/lib/pdf/slip.tsx": {
+    "mtime": 1797056811.1292722,
+    "seen": 1797064216.731201,
+    "ast_hash": "43349cecd0cd42fe9d156cbdf8fe7a81",
+    "semantic_hash": "43349cecd0cd42fe9d156cbdf8fe7a81"
+  },
+  "web/src/lib/rekap-data.ts": {
+    "mtime": 1797046038.609603,
+    "seen": 1797064216.731201,
+    "ast_hash": "05a0b9f9ecea71cb040f2053176e8f4f",
+    "semantic_hash": "05a0b9f9ecea71cb040f2053176e8f4f"
+  },
+  "web/src/lib/rekap.ts": {
+    "mtime": 1797131702.605341,
+    "seen": 1797133773.6741946,
+    "ast_hash": "df57a63c3c0479d2d5f034ddb2695d4f",
+    "semantic_hash": ""
+  },
+  "web/src/lib/repo/absensi.ts": {
+    "mtime": 1797135533.3938313,
+    "seen": 1797135898.5549617,
+    "ast_hash": "2f50494bd9fd67960a61a428cf3a949d",
+    "semantic_hash": ""
+  },
+  "web/src/lib/repo/audit.ts": {
+    "mtime": 1797045156.841844,
+    "seen": 1797064216.731201,
+    "ast_hash": "850b690d852a93f6512eb4e962ffcdfd",
+    "semantic_hash": "850b690d852a93f6512eb4e962ffcdfd"
+  },
+  "web/src/lib/repo/gaji.ts": {
+    "mtime": 1797130895.7871754,
+    "seen": 1797131191.7274299,
+    "ast_hash": "3f91b071ef800e5c52bc9d010de0d61f",
+    "semantic_hash": ""
+  },
+  "web/src/lib/repo/izin.ts": {
+    "mtime": 1797130991.2547774,
+    "seen": 1797131191.7274299,
+    "ast_hash": "f7411af6a16e1fc02294021c39a47d93",
+    "semantic_hash": ""
+  },
+  "web/src/lib/repo/notifikasi.ts": {
+    "mtime": 1797045157.2370865,
+    "seen": 1797064216.731201,
+    "ast_hash": "1231dca224909c601e34d7291912ebcc",
+    "semantic_hash": "1231dca224909c601e34d7291912ebcc"
+  },
+  "web/src/lib/repo/pegawai.ts": {
+    "mtime": 1797130844.6904368,
+    "seen": 1797131191.7274299,
+    "ast_hash": "a9cfb04ac96c13f5ab7a6d4cb82b2070",
+    "semantic_hash": ""
+  },
+  "web/src/lib/repo/perangkat.ts": {
+    "mtime": 1797135622.182248,
+    "seen": 1797135898.5549617,
+    "ast_hash": "a265dc84a2aa8739f8c4e7c963259818",
+    "semantic_hash": ""
+  },
+  "web/src/lib/repo/settings.ts": {
+    "mtime": 1797133534.3604102,
+    "seen": 1797133773.6741946,
+    "ast_hash": "d1cce88eb382f50751c1efc87d7dfa4f",
+    "semantic_hash": ""
+  },
+  "web/src/lib/schema.ts": {
+    "mtime": 1797133534.324506,
+    "seen": 1797133773.6741946,
+    "ast_hash": "56c32acaf6501a09fe57ce7eca8b869c",
+    "semantic_hash": ""
+  },
+  "web/src/lib/seed.ts": {
+    "mtime": 1797130964.6147213,
+    "seen": 1797131191.7274299,
+    "ast_hash": "150d041f11c5f5ef6d4fdf28f59aa0b7",
+    "semantic_hash": ""
+  },
+  "web/src/lib/session.ts": {
+    "mtime": 1797135594.7941537,
+    "seen": 1797135898.5549617,
+    "ast_hash": "3b4c09644354e06f095b8c9e26c71a42",
+    "semantic_hash": ""
+  },
+  "web/src/lib/time.ts": {
+    "mtime": 1797045080.598831,
+    "seen": 1797064216.731201,
+    "ast_hash": "e558d376d2fa4450439c4d80c5edf4e4",
+    "semantic_hash": "e558d376d2fa4450439c4d80c5edf4e4"
+  },
+  "web/src/lib/ui.ts": {
+    "mtime": 1797136631.8183482,
+    "seen": 1797136996.4287179,
+    "ast_hash": "9d65b87ecdcb1509bb8c408387a6435d",
+    "semantic_hash": ""
+  },
+  "web/src/types/pdfkit.d.ts": {
+    "mtime": 1797056811.0371046,
+    "seen": 1797064216.731201,
+    "ast_hash": "44b2e31251c7ba6f5777b016f7bab586",
+    "semantic_hash": "44b2e31251c7ba6f5777b016f7bab586"
+  },
+  "web/tsconfig.json": {
+    "mtime": 1797044912.7915392,
+    "seen": 1797064216.731201,
+    "ast_hash": "0cf97a81150d3b8904f285780896980d",
+    "semantic_hash": "0cf97a81150d3b8904f285780896980d"
+  },
+  "3d_cad_viewer_sistem_absensi_sidik_jari_iot.html": {
+    "mtime": 1797000972.121975,
+    "seen": 1797064216.731201,
+    "ast_hash": "5ee084fdc4bd685864cffb96b450185a",
+    "semantic_hash": "5ee084fdc4bd685864cffb96b450185a"
+  },
+  "casing-viewer.html": {
+    "mtime": 1797012064.0609803,
+    "seen": 1797064216.731201,
+    "ast_hash": "8113ffe3a9d85c27d34383ebf858b5e2",
+    "semantic_hash": "8113ffe3a9d85c27d34383ebf858b5e2"
+  },
+  "project_recap_handover_sistem_absensi_sidik_jari_iot.md": {
+    "mtime": 1797009162.6372943,
+    "seen": 1797064216.731201,
+    "ast_hash": "8e01e3a80b5a5e98577f850f8ac1a247",
+    "semantic_hash": "8e01e3a80b5a5e98577f850f8ac1a247"
+  },
+  "web/README.md": {
+    "mtime": 1797135622.1832452,
+    "seen": 1797135898.5549617,
+    "ast_hash": "eb6aa135d89e9535dbe6ac6b4e0e2e40",
+    "semantic_hash": ""
+  },
+  "web/src/app/(auth)/login/ornaments.tsx": {
+    "mtime": 1797067149.3470619,
+    "seen": 1797129128.8029897,
+    "ast_hash": "9198afaefcb736dc7d732b0aae27df10",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/audit/actions.ts": {
+    "mtime": 1797130865.1251585,
+    "seen": 1797131191.7274299,
+    "ast_hash": "a3036291b9c85e7b1b823105a4ac75b8",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/audit/arsip-panel.tsx": {
+    "mtime": 1797067258.736119,
+    "seen": 1797129128.8029897,
+    "ast_hash": "6433f6d0496043013dd0dc363fdc4596",
+    "semantic_hash": ""
+  },
+  "web/src/app/api/cron/arsip-bulanan/route.ts": {
+    "mtime": 1797133534.4780471,
+    "seen": 1797133773.6741946,
+    "ast_hash": "64d86b1f48759c5bc5a061cf11b7d196",
+    "semantic_hash": ""
+  },
+  "web/src/lib/archive.ts": {
+    "mtime": 1797130925.303292,
+    "seen": 1797131191.7274299,
+    "ast_hash": "b51e1921e910ab2c0f982b6dc8c7944b",
+    "semantic_hash": ""
+  },
+  "web/vercel.json": {
+    "mtime": 1797067258.3050506,
+    "seen": 1797129128.8029897,
+    "ast_hash": "e9e31b5f96c6585eaf1b8f8ef19f3b28",
+    "semantic_hash": ""
+  },
+  "web/public/logo.png": {
+    "mtime": 1797044525.6112607,
+    "seen": 1797129128.8029897,
+    "ast_hash": "3d143240048b6d26a23ba9bc38dd9fc9",
+    "semantic_hash": ""
+  },
+  "web/src/lib/gaji-unlock.ts": {
+    "mtime": 1797130855.2501607,
+    "seen": 1797131191.7274299,
+    "ast_hash": "a8e0a9d35c47a4575ca60e4f191f2eef",
+    "semantic_hash": ""
+  },
+  "web/src/app/admin/pengaturan/libur.tsx": {
+    "mtime": 1797133534.4780471,
+    "seen": 1797133773.6741946,
+    "ast_hash": "ece82c537843f63301eb24e1fbf9ebc5",
+    "semantic_hash": ""
+  },
+  "web/src/lib/libur-sync.ts": {
+    "mtime": 1797133534.2613752,
+    "seen": 1797133773.6741946,
+    "ast_hash": "e56df85ac87c11061e9b5699b999c0e9",
+    "semantic_hash": ""
+  },
+  "web/scripts/load-test.mjs": {
+    "mtime": 1797135622.206357,
+    "seen": 1797135898.5549617,
+    "ast_hash": "a225566f3c94ac87122b561d139942e4",
+    "semantic_hash": ""
+  },
+  "web/src/app/(auth)/ganti-password/page.tsx": {
+    "mtime": 1797135594.892097,
+    "seen": 1797135898.5549617,
+    "ast_hash": "e91feb32d56a3b72038f0e7bb3f54345",
+    "semantic_hash": ""
+  },
+  "web/src/components/admin/area-lock.tsx": {
+    "mtime": 1797135594.7179537,
+    "seen": 1797135898.5549617,
+    "ast_hash": "6ce8b95d9e16bf221002e45b3f17d2dc",
+    "semantic_hash": ""
+  },
+  "web/src/components/guru/kalender-bulan.tsx": {
+    "mtime": 1797136631.576094,
+    "seen": 1797136996.4287179,
+    "ast_hash": "b0070d0b7cbfd8b02815080ffdd85b9f",
+    "semantic_hash": ""
+  },
+  "web/package-lock.json": {
+    "mtime": 1797045195.3763936,
+    "seen": 1797129128.8029897,
+    "ast_hash": "3f6c5b84b8d6dafbccb38dacb8b7a2f7",
+    "semantic_hash": ""
+  }
+}
