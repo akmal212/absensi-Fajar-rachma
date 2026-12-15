@@ -22,7 +22,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
   const all = await listPegawai();
   const list = all
     .filter((p) => (sp.nonaktif ? true : p.aktif))
-    .filter((p) => !q || `${p.nama} ${p.nip} ${p.jabatan}`.toLowerCase().includes(q))
+    .filter((p) => !q || `${p.nama} ${p.id_login} ${p.jabatan}`.toLowerCase().includes(q))
     .filter((p) => !role || p.role === role)
     .sort((a, b) => (rank[a.role] ?? 3) - (rank[b.role] ?? 3) || a.nama.localeCompare(b.nama));
 
@@ -72,7 +72,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
                   </div>
                 </div>
               </td>
-              <td className={`${td} tabular-nums`}>{p.nip}</td>
+              <td className={`${td} tabular-nums`}>{p.id_login}</td>
               <td className={td}>{p.role === "yayasan" ? <Badge tone="Tepat">Yayasan</Badge> : p.role === "admin" ? <Badge tone="Perlu Review">Admin</Badge> : "Guru"}</td>
               <td className={`${td} text-xs`}>
                 {p.password_hash ? "Password" : <span className="text-amber-700">Password = ID</span>}
@@ -88,7 +88,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
                       bisaAturRole={yayasan}
                       tampilRekening={lihatRekening}
                       p={{
-                        id: p.id, nip: p.nip, nama: p.nama, jabatan: p.jabatan, role: p.role, email_google: p.email_google, email_notifikasi: p.email_notifikasi,
+                        id: p.id, id_login: p.id_login, nama: p.nama, jabatan: p.jabatan, role: p.role, email_google: p.email_google, email_notifikasi: p.email_notifikasi,
                         bank: lihatRekening ? p.bank : "", no_rekening: lihatRekening ? p.no_rekening : "", nama_pemilik_rekening: lihatRekening ? p.nama_pemilik_rekening : "",
                         finger_id: p.finger_id, device_id: p.device_id, aktif: p.aktif,
                       }}

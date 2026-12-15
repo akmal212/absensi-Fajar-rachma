@@ -3,11 +3,11 @@ import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { clearGajiUnlock } from "@/lib/gaji-unlock";
 
-export async function loginNip(_: string | null, form: FormData) {
+export async function loginId(_: string | null, form: FormData) {
   await clearGajiUnlock();
   try {
     await signIn("credentials", {
-      nip: form.get("nip"),
+      id: form.get("id"),
       password: form.get("password"),
       redirectTo: "/",
     });

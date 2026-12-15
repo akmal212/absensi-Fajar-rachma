@@ -11,7 +11,7 @@ export async function seedLocalDb() {
     {
       ...blank,
       id: "ADMIN",
-      nip: "admin",
+      id_login: "admin",
       nama: "Administrator",
       jabatan: "Tata Usaha",
       role: "yayasan",
@@ -21,7 +21,7 @@ export async function seedLocalDb() {
     {
       ...blank,
       id: "G0001",
-      nip: "198701012010011001",
+      id_login: "198701012010011001",
       nama: "Budi Santoso",
       jabatan: "Guru Matematika",
       role: "guru",

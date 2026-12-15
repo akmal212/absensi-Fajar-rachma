@@ -1,10 +1,10 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { findByNip, verifyPassword } from "@/lib/repo/pegawai";
+import { findByLoginId, verifyPassword } from "@/lib/repo/pegawai";
 import { maybeSync } from "@/lib/sync";
 
 class LoginGagal extends CredentialsSignin {
-  code = "nip-atau-password-salah";
+  code = "id-atau-password-salah";
 }
 
 class LoginDibatasi extends CredentialsSignin {
@@ -25,20 +25,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/login", error: "/login" },
   providers: [
     Credentials({
-      credentials: { nip: {}, password: {} },
+      credentials: { id: {}, password: {} },
       async authorize(c) {
-        const nip = String(c?.nip ?? "").trim();
+        const loginId = String(c?.id ?? "").trim();
         const password = String(c?.password ?? "");
-        if (!nip || !password) throw new LoginGagal();
-        const g = gagal.get(nip);
+        if (!loginId || !password) throw new LoginGagal();
+        const g = gagal.get(loginId);
         if (g && g.sampai > Date.now() && g.n >= MAKS_GAGAL) throw new LoginDibatasi();
-        const p = await findByNip(nip);
+        const p = await findByLoginId(loginId);
         if (!p || !p.aktif || !(await verifyPassword(p, password))) {
           const aktif = g && g.sampai > Date.now();
-          gagal.set(nip, { n: (aktif ? g.n : 0) + 1, sampai: aktif ? g.sampai : Date.now() + JENDELA_MS });
+          gagal.set(loginId, { n: (aktif ? g.n : 0) + 1, sampai: aktif ? g.sampai : Date.now() + JENDELA_MS });
           throw new LoginGagal();
         }
-        gagal.delete(nip);
+        gagal.delete(loginId);
         maybeSync("login"); // sinkron Neon↔Sheets di belakang layar, dibatasi satu kali per jeda
         return { id: p.id, name: p.nama, email: p.email_google || null };
       },

@@ -11,7 +11,7 @@ export type HariStatus = "Hadir" | "Telat" | "Sakit" | "Acara" | "Alpa" | "Libur
 export type RekapHari = { date: string; status: HariStatus; absen?: Absensi; izin?: Izin };
 
 export type RekapPegawai = {
-  pegawai: Pick<Pegawai, "id" | "nip" | "nama" | "jabatan">;
+  pegawai: Pick<Pegawai, "id" | "id_login" | "nama" | "jabatan">;
   hadir: number;
   telat: number;
   menitTelat: number;
@@ -30,7 +30,7 @@ export function rekapPeriode(period: string, pegawai: Pegawai[], absensi: Absens
 
   return pegawai.map((p) => {
     const r: RekapPegawai = {
-      pegawai: { id: p.id, nip: p.nip, nama: p.nama, jabatan: p.jabatan },
+      pegawai: { id: p.id, id_login: p.id_login, nama: p.nama, jabatan: p.jabatan },
       hadir: 0,
       telat: 0,
       menitTelat: 0,

@@ -19,7 +19,7 @@ const st = StyleSheet.create({
   box: { marginTop: 14, padding: 10, borderRadius: 6 },
 });
 
-export async function renderSlip(g: Gaji, opts: { school: string; color: string; logo?: Buffer; nip: string; jabatan: string }) {
+export async function renderSlip(g: Gaji, opts: { school: string; color: string; logo?: Buffer; id_login: string; jabatan: string }) {
   const doc = (
     <Document title={`Slip Gaji ${g.nama} ${g.periode}`}>
       <Page size="A5" style={st.page}>
@@ -35,7 +35,7 @@ export async function renderSlip(g: Gaji, opts: { school: string; color: string;
         <View style={{ marginBottom: 12 }}>
           <Text style={st.bold}>{g.nama}</Text>
           <Text style={st.muted}>
-            ID {opts.nip}
+            ID {opts.id_login}
             {opts.jabatan ? ` · ${opts.jabatan}` : ""}
           </Text>
         </View>

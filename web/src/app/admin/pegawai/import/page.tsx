@@ -35,7 +35,7 @@ export default async function ImportPage() {
               </tr>
             </thead>
             <tbody className="[&_tr]:border-t [&_tr]:border-line">
-              <tr><td className="px-3 py-1.5 font-mono">nip</td><td className="px-3 py-1.5">Ya</td><td className="px-3 py-1.5">Dipakai untuk login. Password awal = ID.</td></tr>
+              <tr><td className="px-3 py-1.5 font-mono">id</td><td className="px-3 py-1.5">Ya</td><td className="px-3 py-1.5">Dipakai untuk login. Password awal = ID.</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">nama</td><td className="px-3 py-1.5">Ya</td><td className="px-3 py-1.5">Nama lengkap</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">jabatan</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5">Contoh: Guru Matematika</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">email_notifikasi</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5">Untuk email notifikasi gaji/izin. Kosong = notifikasi hanya di aplikasi.</td></tr>

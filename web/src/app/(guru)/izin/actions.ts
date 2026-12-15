@@ -29,7 +29,7 @@ export async function ajukanIzin(_: FormState, form: FormData): Promise<FormStat
     const f = await fileFromForm(form, "lampiran", 800);
     if (f) {
       const n = nowParts();
-      const id = await saveFile({ ...f, name: `${r.data.tgl_mulai}_${me.nip}_${r.data.jenis}`, folder: ["Lampiran Izin", n.period] });
+      const id = await saveFile({ ...f, name: `${r.data.tgl_mulai}_${me.id_login}_${r.data.jenis}`, folder: ["Lampiran Izin", n.period] });
       lampiran = driveLink(id);
     }
   } catch (e) {

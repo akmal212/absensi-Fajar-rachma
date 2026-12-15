@@ -9,7 +9,7 @@ import { resetPassword, simpanPegawai } from "./actions";
 
 export type PegawaiRow = {
   id: string;
-  nip: string;
+  id_login: string;
   nama: string;
   jabatan: string;
   role: string;
@@ -45,7 +45,7 @@ export function PegawaiEditor({ p, bisaAturRole = false, tampilRekening = true }
         <form action={action} className="grid gap-3 sm:grid-cols-2">
           {p && <input type="hidden" name="id" value={p.id} />}
           <Field label="ID" hint={p ? undefined : "Password awal = ID"}>
-            <input name="nip" defaultValue={p?.nip} required className={inputCls} />
+            <input name="id_login" defaultValue={p?.id_login} required className={inputCls} />
           </Field>
           <Field label="Nama lengkap">
             <input name="nama" defaultValue={p?.nama} required className={inputCls} />

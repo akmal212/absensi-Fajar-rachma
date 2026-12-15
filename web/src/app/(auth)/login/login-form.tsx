@@ -1,10 +1,10 @@
 "use client";
 import { useActionState, useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { loginNip } from "./actions";
+import { loginId } from "./actions";
 
 export function LoginForm() {
-  const [error, action, pending] = useActionState(loginNip, null);
+  const [error, action, pending] = useActionState(loginId, null);
   const [show, setShow] = useState(false);
 
   return (
@@ -12,7 +12,7 @@ export function LoginForm() {
       <label className="block">
         <span className="text-sm font-medium">ID</span>
         <input
-          name="nip"
+          name="id"
           required
           autoComplete="username"
           inputMode="text"

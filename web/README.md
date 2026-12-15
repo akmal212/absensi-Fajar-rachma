@@ -10,22 +10,22 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 Tanpa kredensial Google, data disimpan di folder `.data/` (khusus uji coba).
-Akun contoh: admin `admin` / `admin123`; guru NIP `198701012010011001` (password awal = NIP).
+Akun contoh: admin `admin` / `admin123`; guru ID `198701012010011001` (password awal = ID).
 
 ## Setup produksi (sekali saja)
 1. **Google Sheet**: buat spreadsheet kosong, salin ID dari URL-nya ke `SPREADSHEET_ID`.
 2. **Service account** (Google Cloud Console): aktifkan *Google Sheets API* → buat Service Account → buat key JSON.
    Isi `GOOGLE_SERVICE_ACCOUNT_EMAIL` (`client_email`) dan `GOOGLE_PRIVATE_KEY` (`private_key`).
    **Share spreadsheet ke email service account itu sebagai Editor.**
-3. Jalankan `ADMIN_NIP=admin ADMIN_PASSWORD=ganti-ini npm run setup:sheet` → membuat semua tab, dropdown, pengaturan awal, dan akun admin.
+3. Jalankan `ADMIN_ID=admin ADMIN_PASSWORD=ganti-ini npm run setup:sheet` → membuat semua tab, dropdown, pengaturan awal, dan akun admin.
 4. **Drive & Email**: di Google Cloud aktifkan *Drive API* dan *Gmail API*, buat *OAuth client* (Web application) dengan redirect
    `http://localhost:53682/callback`, isi `GOOGLE_OAUTH_CLIENT_ID/SECRET`, lalu `npm run google:token` (login dengan akun Google sekolah) dan salin `GOOGLE_REFRESH_TOKEN`.
 5. Deploy ke Vercel (root directory: `web`), isi semua variabel dari `.env.example`, set `APP_URL`.
-6. Login (admin dan guru sama-sama dengan NIP + password; selama belum diganti, kolom `password_hash` di sheet berisi `(pass masih NIP)`). Login admin → **Pengaturan**: atur titik sekolah di peta, radius, jam kerja, logo, warna.
+6. Login (admin dan guru sama-sama dengan ID + password; selama belum diganti, kolom `password_hash` di sheet berisi `(pass masih ID)`). Login admin → **Pengaturan**: atur titik sekolah di peta, radius, jam kerja, logo, warna.
 
 ## Mengelola data
 Semua data ada di Google Sheet dan boleh diedit langsung (tambah pegawai, ubah jam, isi gaji). Kolom dibaca berdasarkan **nama header**,
-jadi urutan kolom boleh digeser. Jangan mengganti nama header. Password kosong = sama dengan NIP.
+jadi urutan kolom boleh digeser. Jangan mengganti nama header. Password kosong = sama dengan ID. Kolom ID login bernama `id_login`.
 
 ## Perangkat ESP32
 Perangkat berbicara lewat HTTPS ke API (semua JSON, cocok di Vercel):

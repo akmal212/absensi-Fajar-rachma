@@ -6,7 +6,7 @@ export const TABS = {
   Libur: ["tanggal", "keterangan", "sumber"],
   Pegawai: [
     "id",
-    "nip",
+    "id_login",
     "nama",
     "jabatan",
     "email_google",
@@ -96,7 +96,7 @@ export type TabName = keyof typeof TABS;
 
 // Kolom yang harus berformat teks agar angka 0 di depan tidak hilang.
 export const TEXT_COLUMNS: Partial<Record<TabName, string[]>> = {
-  Pegawai: ["nip", "no_rekening", "finger_id"],
+  Pegawai: ["id_login", "no_rekening", "finger_id"],
   Gaji: ["no_rekening", "periode"],
   Absensi: ["tanggal", "jam_masuk", "jam_pulang"],
   Izin: ["tgl_mulai", "tgl_selesai"],

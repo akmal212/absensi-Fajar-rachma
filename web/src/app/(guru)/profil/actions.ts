@@ -52,7 +52,7 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   const baru = String(form.get("baru") ?? "");
   if (!(await verifyPassword(p, lama))) return { error: "Password lama salah." };
   if (baru.length < 6) return { error: "Password baru minimal 6 karakter." };
-  if (baru === p.nip) return { error: "Password baru jangan sama dengan ID." };
+  if (baru === p.id_login) return { error: "Password baru jangan sama dengan ID." };
   if (baru !== form.get("ulang")) return { error: "Ulangi password tidak sama." };
   await updatePegawai(p.id, { password_hash: await hashPassword(baru) });
   revalidatePath("/", "layout");
@@ -64,7 +64,7 @@ export async function uploadFotoProfil(_: FormState, form: FormData): Promise<Fo
   try {
     const f = await fileFromForm(form, "foto", 300);
     if (!f || !f.mime.startsWith("image/")) return { error: "Pilih foto dulu." };
-    const id = await saveFile({ ...f, name: `profil_${p.nip}.jpg`, folder: ["Foto Profil"] });
+    const id = await saveFile({ ...f, name: `profil_${p.id_login}.jpg`, folder: ["Foto Profil"] });
     await updatePegawai(p.id, { foto_profil: driveLink(id) });
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Gagal upload" };

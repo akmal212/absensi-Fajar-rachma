@@ -73,7 +73,7 @@ export function ImportForm() {
               {rows.map((r) => (
                 <tr key={r.line} className={r.status === "error" ? "bg-red-50/60" : ""}>
                   <td className="px-3 py-2 tabular-nums text-muted">{r.line}</td>
-                  <td className="px-3 py-2 tabular-nums">{r.data.nip}</td>
+                  <td className="px-3 py-2 tabular-nums">{r.data.id_login}</td>
                   <td className="px-3 py-2 font-medium">{r.data.nama}</td>
                   <td className="px-3 py-2 text-muted">{r.data.jabatan}</td>
                   <td className="px-3 py-2 text-xs">{r.data.no_rekening ? `${r.data.bank} ${r.data.no_rekening}` : "—"}</td>

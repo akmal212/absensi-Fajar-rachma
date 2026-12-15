@@ -1,9 +1,9 @@
 /**
  * Menyiapkan Google Sheet: membuat semua tab + header, dropdown validasi,
- * format teks (agar NIP / no. rekening tidak kehilangan angka 0), dan data awal.
+ * format teks (agar ID login / no. rekening tidak kehilangan angka 0), dan data awal.
  *
  *   npm run setup:sheet                       (aman dijalankan ulang, tidak menimpa data)
- *   ADMIN_NIP=admin ADMIN_PASSWORD=rahasia npm run setup:sheet   (buat akun pertama dengan role yayasan; admin lain ditambah yayasan lewat web)
+ *   ADMIN_ID=admin ADMIN_PASSWORD=rahasia npm run setup:sheet   (buat akun pertama dengan role yayasan; admin lain ditambah yayasan lewat web)
  */
 import { config } from "dotenv";
 import bcrypt from "bcryptjs";
@@ -44,6 +44,16 @@ async function main() {
     });
   const after = await api.spreadsheets.get({ spreadsheetId: id! });
   const sheetId = new Map((after.data.sheets ?? []).map((s) => [s.properties!.title!, s.properties!.sheetId!]));
+
+  // 1b) Migrasi: kolom "nip" di tab Pegawai diganti namanya menjadi "id_login" (idempoten)
+  {
+    const h = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pegawai!1:1" })).data.values?.[0]?.map(String) ?? [];
+    const i = h.indexOf("nip");
+    if (i >= 0 && !h.includes("id_login")) {
+      await api.spreadsheets.values.update({ spreadsheetId: id!, range: `Pegawai!${colLetter(i)}1`, valueInputOption: "RAW", requestBody: { values: [["id_login"]] } });
+      console.log('  Pegawai: kolom "nip" diganti menjadi "id_login"');
+    }
+  }
 
   for (const tab of Object.keys(TABS) as TabName[]) {
     const cols = [...TABS[tab]] as string[];
@@ -92,19 +102,19 @@ async function main() {
   }
 
   // 5) Akun admin pertama (opsional)
-  const nip = process.env.ADMIN_NIP;
+  const loginId = process.env.ADMIN_ID ?? process.env.ADMIN_NIP;
   const pw = process.env.ADMIN_PASSWORD;
-  if (nip && pw) {
+  if (loginId && pw) {
     const head = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pegawai!1:1" })).data.values![0].map(String);
     const rows = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pegawai", valueRenderOption: "UNFORMATTED_VALUE" })).data.values ?? [];
-    if (rows.slice(1).some((r) => String(r[head.indexOf("nip")] ?? "") === nip)) console.log(`  Pegawai: NIP ${nip} sudah ada, dilewati`);
+    if (rows.slice(1).some((r) => String(r[head.indexOf("id_login")] ?? "") === loginId)) console.log(`  Pegawai: ID ${loginId} sudah ada, dilewati`);
     else {
-      const rec: Record<string, string> = { id: "ADMIN1", nip, nama: "Administrator", jabatan: "Yayasan", role: "yayasan", aktif: "Ya", password_hash: await bcrypt.hash(pw, 10) };
+      const rec: Record<string, string> = { id: "ADMIN1", id_login: loginId, nama: "Administrator", jabatan: "Yayasan", role: "yayasan", aktif: "Ya", password_hash: await bcrypt.hash(pw, 10) };
       await api.spreadsheets.values.append({ spreadsheetId: id!, range: "Pegawai", valueInputOption: "RAW", requestBody: { values: [head.map((h) => rec[h] ?? "")] } });
-      console.log(`  Pegawai: yayasan "${nip}" dibuat`);
+      console.log(`  Pegawai: yayasan "${loginId}" dibuat`);
     }
   }
-  // 6) Isi penanda "(pass masih NIP)" di sel password_hash yang masih kosong (pegawai lama)
+  // 6) Isi penanda "(pass masih ID)" di sel password_hash yang kosong, dan ganti penanda lama "(pass masih NIP)"
   {
     const rows = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pegawai", valueRenderOption: "UNFORMATTED_VALUE" })).data.values ?? [];
     const head = (rows[0] ?? []).map(String);
@@ -113,11 +123,12 @@ async function main() {
     if (pc >= 0 && ic >= 0) {
       const data: { range: string; values: string[][] }[] = [];
       rows.slice(1).forEach((r, i) => {
-        if (String(r[ic] ?? "").trim() && !String(r[pc] ?? "").trim()) data.push({ range: `Pegawai!${colLetter(pc)}${i + 2}`, values: [["(pass masih NIP)"]] });
+        const v = String(r[pc] ?? "").trim();
+        if (String(r[ic] ?? "").trim() && (!v || v === "(pass masih NIP)")) data.push({ range: `Pegawai!${colLetter(pc)}${i + 2}`, values: [["(pass masih ID)"]] });
       });
       if (data.length) {
         await api.spreadsheets.values.batchUpdate({ spreadsheetId: id!, requestBody: { valueInputOption: "RAW", data } });
-        console.log(`  Pegawai: ${data.length} sel password_hash diberi penanda "(pass masih NIP)"`);
+        console.log(`  Pegawai: ${data.length} sel password_hash diberi penanda "(pass masih ID)"`);
       }
     }
   }

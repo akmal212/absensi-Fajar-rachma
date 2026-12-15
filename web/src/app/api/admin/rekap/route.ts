@@ -29,7 +29,7 @@ export const GET = handle(async (req: Request) => {
     h.font = { bold: true, color: { argb: "FFFFFFFF" } };
     h.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + s.warna_utama.slice(1).toUpperCase() } };
     rekap.forEach((r, i) =>
-      ws.addRow([i + 1, r.pegawai.nama, r.pegawai.nip, r.hadir, r.telat, r.menitTelat, r.sakit, r.acara, r.alpa, r.pulangCepat, ...r.days.map((d) => KODE[d.status] ?? "")]),
+      ws.addRow([i + 1, r.pegawai.nama, r.pegawai.id_login, r.hadir, r.telat, r.menitTelat, r.sakit, r.acara, r.alpa, r.pulangCepat, ...r.days.map((d) => KODE[d.status] ?? "")]),
     );
     ws.getColumn(2).width = 28;
     ws.getColumn(3).width = 20;

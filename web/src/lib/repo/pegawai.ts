@@ -7,7 +7,7 @@ export type Role = "yayasan" | "admin" | "guru";
 export type Pegawai = {
   _row: number;
   id: string;
-  nip: string;
+  id_login: string;
   nama: string;
   jabatan: string;
   email_google: string;
@@ -34,12 +34,12 @@ export function toPegawai(r: Row): Pegawai {
   return {
     _row: r._row,
     id: r.id,
-    nip: r.nip,
+    id_login: r.id_login ?? r.nip ?? "",
     nama: r.nama,
     jabatan: r.jabatan ?? "",
     email_google: (r.email_google ?? "").toLowerCase(),
     email_notifikasi: (r.email_notifikasi ?? "").toLowerCase(),
-    password_hash: r.password_hash === PASS_NIP ? "" : (r.password_hash ?? ""),
+    password_hash: PASS_LAMA.includes(r.password_hash) ? "" : (r.password_hash ?? ""),
     role: toRole(r.role),
     foto_profil: r.foto_profil ?? "",
     bank: r.bank ?? "",
@@ -59,17 +59,19 @@ export async function getPegawai(id: string, fresh = false) {
   return (await listPegawai({ fresh })).find((p) => p.id === id) ?? null;
 }
 
-export async function findByNip(nip: string) {
-  const n = nip.trim();
-  return (await listPegawai()).find((p) => p.nip === n) ?? null;
+export async function findByLoginId(loginId: string) {
+  const n = loginId.trim();
+  return (await listPegawai()).find((p) => p.id_login === n) ?? null;
 }
 
 /** Teks di sel password_hash selama password belum diganti (artinya: password = ID). */
-export const PASS_NIP = "(pass masih NIP)"; // nilai disimpan di Sheets: jangan diubah
+export const PASS_DEFAULT = "(pass masih ID)";
+/** Penanda versi lama tetap dikenali sampai sheet dimigrasi. */
+const PASS_LAMA = [PASS_DEFAULT, "(pass masih NIP)"];
 
-/** Password kosong / bertanda PASS_NIP di sheet = password default sama dengan ID. */
+/** Password kosong / bertanda PASS_DEFAULT di sheet = password default sama dengan ID. */
 export async function verifyPassword(p: Pegawai, password: string) {
-  if (!p.password_hash) return password === p.nip;
+  if (!p.password_hash) return password === p.id_login;
   return bcrypt.compare(password, p.password_hash);
 }
 
@@ -82,7 +84,7 @@ export async function updatePegawai(id: string, patch: Partial<Record<keyof Pega
 
 export async function createPegawai(data: Partial<Record<keyof Pegawai, string>>) {
   const id = newId("P");
-  await db.append("Pegawai", { aktif: "Ya", role: "guru", ...data, password_hash: data.password_hash || PASS_NIP, id });
+  await db.append("Pegawai", { aktif: "Ya", role: "guru", ...data, password_hash: data.password_hash || PASS_DEFAULT, id });
   return id;
 }
 

@@ -37,7 +37,7 @@ export const POST = handle(async (req: Request) => {
   if (!foto || !foto.mime.startsWith("image/")) throw new HttpError(400, "Foto wajib diisi.");
   const fileId = await saveFile({
     ...foto,
-    name: `${n.date}_${me.nip}_${b.mode}.jpg`,
+    name: `${n.date}_${me.id_login}_${b.mode}.jpg`,
     folder: ["Foto Absensi", n.period],
   });
 
