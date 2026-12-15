@@ -27,7 +27,7 @@ export type SyncSummary = {
  * lalu dimuat ulang dari Sheets saat dibaca. `wipe: true` memaksa pengosongan.
  */
 export async function runSync(opts: { reason: string; wipe?: boolean }): Promise<SyncSummary> {
-  if (!buffered()) throw new Error("Buffer Neon belum aktif (isi DATABASE_URL).");
+  if (!buffered()) throw new Error("Buffer Neon belum aktif. Isi DATABASE_URL dulu.");
   const t0 = Date.now();
   const today = nowParts().date;
   const wipe = opts.wipe ?? (await getMeta("last_wipe_date")) !== today;

@@ -8,14 +8,14 @@ type Item = { href: string; label: string; icon: typeof Wallet; yayasanOnly?: bo
 export const ADMIN_MENU: Item[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/absensi", label: "Absensi", icon: CalendarCheck2 },
-  { href: "/admin/pegawai", label: "Pegawai", icon: Users },
   { href: "/admin/izin", label: "Izin", icon: ClipboardList },
+  { href: "/admin/pegawai", label: "Pegawai", icon: Users },
   { href: "/admin/gaji", label: "Gaji", icon: Wallet, gaji: true },
   { href: "/admin/rekap", label: "Rekap & Export", icon: FileSpreadsheet },
   { href: "/admin/perangkat", label: "Hubungkan Perangkat", icon: Cpu },
-  { href: "/admin/pengaturan", label: "Pengaturan", icon: Settings, gaji: true },
   { href: "/admin/sinkron", label: "Sinkron Database", icon: DatabaseZap },
   { href: "/admin/audit", label: "Audit Log", icon: ScrollText, yayasanOnly: true },
+  { href: "/admin/pengaturan", label: "Pengaturan", icon: Settings, gaji: true },
 ];
 
 export function AdminNav({ badges = {}, role = "admin", gajiTerbuka = false }: { badges?: Record<string, number>; role?: string; gajiTerbuka?: boolean }) {

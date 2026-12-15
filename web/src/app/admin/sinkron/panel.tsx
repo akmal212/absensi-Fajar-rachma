@@ -11,7 +11,7 @@ export function SinkronPanel({ yayasan }: { yayasan: boolean }) {
 
   const go = (kind: "sync" | "wipe") =>
     start(async () => {
-      if (kind === "wipe" && !confirm("Sinkron dulu ke Google Sheets, lalu kosongkan buffer Neon? Data akan dimuat ulang dari Sheets saat dibuka.")) return;
+      if (kind === "wipe" && !confirm("Sinkron ke Google Sheets dulu, lalu kosongkan buffer Neon? Data dimuat ulang dari Sheets saat halaman dibuka.")) return;
       setWhich(kind);
       setMsg(await (kind === "sync" ? sinkronSekarang() : kosongkanBuffer()));
       setWhich(null);

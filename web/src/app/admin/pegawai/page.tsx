@@ -11,9 +11,11 @@ import { PegawaiEditor, ResetPasswordBtn } from "./editor";
 
 export const metadata: Metadata = { title: "Pegawai" };
 
-export default async function PegawaiPage({ searchParams }: { searchParams: Promise<{ q?: string; nonaktif?: string }> }) {
+export default async function PegawaiPage({ searchParams }: { searchParams: Promise<{ q?: string; nonaktif?: string; role?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").toLowerCase();
+  const role = ["yayasan", "admin", "guru"].includes(sp.role ?? "") ? sp.role : "";
+  const rank: Record<string, number> = { yayasan: 0, admin: 1, guru: 2 };
   const me = await requireStaff();
   const yayasan = me.role === "yayasan";
   const lihatRekening = await hasGajiAccess(me);
@@ -21,11 +23,12 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
   const list = all
     .filter((p) => (sp.nonaktif ? true : p.aktif))
     .filter((p) => !q || `${p.nama} ${p.nip} ${p.jabatan}`.toLowerCase().includes(q))
-    .sort((a, b) => a.nama.localeCompare(b.nama));
+    .filter((p) => !role || p.role === role)
+    .sort((a, b) => (rank[a.role] ?? 3) - (rank[b.role] ?? 3) || a.nama.localeCompare(b.nama));
 
   return (
     <>
-      <PageHead title="Pegawai" desc={`${all.filter((p) => p.aktif).length} aktif · data tersimpan di sheet "Pegawai" dan bisa diedit langsung di sana`}>
+      <PageHead title="Pegawai" desc={`${all.filter((p) => p.aktif).length} aktif. Data tersimpan di sheet Pegawai dan bisa diedit langsung di sana.`}>
         <Link href="/admin/pegawai/import" className={btnGhost}>
           <Upload className="size-4" /> Import CSV
         </Link>
@@ -33,6 +36,12 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
       </PageHead>
       <form className="mb-4 flex flex-wrap items-center gap-2">
         <input name="q" defaultValue={sp.q} placeholder="Cari nama / ID…" className={`${inputSm} w-64`} />
+        <select name="role" defaultValue={role} aria-label="Filter role" className={`${inputSm} w-36`}>
+          <option value="">Semua role</option>
+          <option value="yayasan">Yayasan</option>
+          <option value="admin">Admin</option>
+          <option value="guru">Guru</option>
+        </select>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="nonaktif" value="1" defaultChecked={!!sp.nonaktif} className="size-4 accent-[var(--brand)]" /> Tampilkan nonaktif
         </label>
