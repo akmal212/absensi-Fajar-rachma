@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { Feather, Moon, Sun } from "lucide-react";
 
@@ -25,7 +26,17 @@ function useDark() {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  return [mounted && resolvedTheme === "dark", (v: boolean) => setTheme(v ? "dark" : "light")] as const;
+  return [
+    mounted && resolvedTheme === "dark",
+    (v: boolean) => {
+      const next = v ? "dark" : "light";
+      const el = document.documentElement;
+      const calm = el.dataset.lite === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // Fade halus lewat View Transitions; tanpa dukungan / mode ringan: ganti langsung.
+      if (calm || !document.startViewTransition) return setTheme(next);
+      document.startViewTransition(() => flushSync(() => setTheme(next)));
+    },
+  ] as const;
 }
 
 const iconBtn = {

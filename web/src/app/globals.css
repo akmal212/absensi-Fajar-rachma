@@ -344,6 +344,23 @@ html[data-theme="dark"] .leaflet-tile-pane {
   filter: brightness(0.8) contrast(1.05);
 }
 
+/* Ganti tema: cross-fade halus (View Transitions); mati di Mode Ringan dan reduced-motion */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: ease;
+}
+html[data-lite="1"]::view-transition-old(root),
+html[data-lite="1"]::view-transition-new(root) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
 /* Leaflet: dimuat dari CSS bawaan paket saat peta dipakai */
 .leaflet-container {
   isolation: isolate; /* panel peta tidak menimpa dialog/toast */
