@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { m } from "motion/react";
 import { Compass, Fingerprint, Wallet, UserRound } from "lucide-react";
 
 const ITEMS = [
@@ -28,10 +29,7 @@ export function BottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={`group relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-all duration-200 active:scale-90 ${active ? "opacity-100" : "opacity-70 hover:opacity-95"}`}
               >
-                <span
-                  aria-hidden
-                  className={`absolute top-0 h-0.5 rounded-full bg-white transition-all duration-300 ${active ? "w-6 opacity-100" : "w-0 opacity-0"}`}
-                />
+                {active && <m.span layoutId="bottom-nav-dot" aria-hidden className="absolute top-0 h-0.5 w-6 rounded-full bg-white" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
                 <span
                   className={`grid place-items-center size-9 rounded-full transition-all duration-200 ${active ? "bg-white/25 scale-105 shadow-inner" : "group-hover:bg-white/10"}`}
                 >

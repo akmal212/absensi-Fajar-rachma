@@ -1,4 +1,9 @@
+"use client";
+import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export const inputCls =
   "w-full h-12 rounded-xl border border-line bg-surface px-4 outline-none transition-all duration-150 focus:border-brand focus:ring-4 focus:ring-brand-100 disabled:bg-surface-2";
@@ -16,19 +21,21 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 export type FormState = { ok?: string; error?: string } | null;
 
 export function FormMsg({ state }: { state: FormState }) {
-  if (!state) return null;
-  return state.error ? (
+  // Pesan sukses tampil sebagai toast (tidak menggeser tata letak); galat tetap di tempat.
+  useEffect(() => {
+    if (state?.ok) toast.success(state.ok);
+  }, [state]);
+  if (!state?.error) return null;
+  return (
     <p role="alert" className="pop-in rounded-xl bg-red-50 dark:bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300 border border-red-100">{state.error}</p>
-  ) : state.ok ? (
-    <p role="status" className="pop-in rounded-xl bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300 border border-emerald-100">{state.ok}</p>
-  ) : null;
+  );
 }
 
 export function SubmitBtn({ pending, children, className = "" }: { pending: boolean; children: React.ReactNode; className?: string }) {
   return (
-    <button disabled={pending} className={`pressable inline-flex items-center justify-center gap-2 h-12 w-full rounded-xl bg-brand font-semibold text-white shadow-sm disabled:opacity-60 ${className}`}>
+    <Button type="submit" disabled={pending} className={cn("pressable h-12 w-full gap-2 rounded-xl bg-brand text-base font-semibold text-white shadow-sm hover:bg-brand-600 disabled:opacity-60", className)}>
       {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
       {pending ? "Menyimpan…" : children}
-    </button>
+    </Button>
   );
 }

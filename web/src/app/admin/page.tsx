@@ -56,8 +56,8 @@ export default async function Dashboard() {
         </Link>
       )}
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_320px]">
-        <section>
+      <div className="mt-6 grid gap-6 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <section className="min-w-0">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Absensi hari ini</h2>
             <Link href="/admin/absensi" className="text-sm font-medium text-brand-700">

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { Feather, Moon, Sun } from "lucide-react";
 
 const YEAR = 31536000;
@@ -20,20 +21,11 @@ function useLite() {
   return [!!on, set] as const;
 }
 
-function useTheme() {
-  const [dark, setDark] = useState<boolean | null>(null);
-  useEffect(() => setDark(document.documentElement.dataset.theme === "dark"), []);
-  const set = (v: boolean) => {
-    const el = document.documentElement;
-    setDark(v);
-    setCookie("theme", v ? "dark" : "light");
-    // Matikan transisi sesaat supaya semua warna berpindah serentak, tanpa kilatan.
-    el.classList.add("theme-switching");
-    if (v) el.setAttribute("data-theme", "dark");
-    else el.removeAttribute("data-theme");
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("theme-switching")));
-  };
-  return [!!dark, set] as const;
+function useDark() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return [mounted && resolvedTheme === "dark", (v: boolean) => setTheme(v ? "dark" : "light")] as const;
 }
 
 const iconBtn = {
@@ -46,7 +38,7 @@ type Tone = keyof typeof iconBtn;
 /** Dua ikon kecil (tema dan animasi) untuk kepala halaman atau pojok layar. */
 export function DisplayIcons({ tone = "hero", className = "" }: { tone?: Tone; className?: string }) {
   const [lite, setLite] = useLite();
-  const [dark, setDark] = useTheme();
+  const [dark, setDark] = useDark();
   const cls = `pressable grid size-10 place-items-center rounded-full ${iconBtn[tone]}`;
   return (
     <div className={`flex items-center gap-1.5 ${className}`}>
@@ -88,8 +80,8 @@ export function LiteToggle() {
   return <SwitchRow icon={<Feather className="size-5" />} title="Mode Ringan" desc="Matikan animasi, bayangan dan dekorasi. Cocok untuk HP spek rendah atau sinyal lemah." on={on} onChange={set} />;
 }
 
-/** Tema gelap: disimpan di cookie agar server langsung merender tema yang dipilih. */
+/** Tema gelap: disimpan oleh next-themes (tanpa kedip saat dimuat). */
 export function ThemeToggle() {
-  const [on, set] = useTheme();
+  const [on, set] = useDark();
   return <SwitchRow icon={on ? <Moon className="size-5" /> : <Sun className="size-5" />} title="Tema Gelap" desc="Ganti tampilan menjadi gelap. Lebih nyaman di ruangan redup." on={on} onChange={set} />;
 }

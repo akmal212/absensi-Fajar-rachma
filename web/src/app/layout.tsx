@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { getBranding } from "@/lib/repo/settings";
 import "./globals.css";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { Providers } from "@/components/providers";
+
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const b = await getBranding();
@@ -31,14 +35,13 @@ const swScript = `if("serviceWorker" in navigator)window.addEventListener("load"
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [b, jar] = await Promise.all([getBranding(), cookies()]);
   const lite = jar.get("lite")?.value === "1";
-  const dark = jar.get("theme")?.value === "dark";
   return (
-    <html lang="id" data-lite={lite ? "1" : undefined} data-theme={dark ? "dark" : undefined} style={{ ["--brand" as string]: b.color }} suppressHydrationWarning>
+    <html lang="id" data-lite={lite ? "1" : undefined} style={{ ["--brand" as string]: b.color }} className={`font-sans ${jakarta.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: liteScript }} />
       </head>
       <body className="min-h-dvh antialiased">
-        {children}
+        <Providers>{children}</Providers>
         <script dangerouslySetInnerHTML={{ __html: swScript }} />
       </body>
     </html>

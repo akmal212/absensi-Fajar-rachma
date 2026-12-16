@@ -1,52 +1,19 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-/** Dialog modal ringan memakai elemen <dialog> bawaan browser. */
+/** Dialog modal berbasis shadcn/Base UI. API sama dengan versi <dialog> lama. */
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) {
-      d.classList.remove("closing");
-      d.showModal();
-    }
-    if (!open && d.open) {
-      const calm = document.documentElement.dataset.lite === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (calm) {
-        d.close();
-        return;
-      }
-      d.classList.add("closing");
-      const done = () => {
-        d.removeEventListener("animationend", done);
-        clearTimeout(t);
-        d.classList.remove("closing");
-        if (d.open) d.close();
-      };
-      const t = setTimeout(done, 260);
-      d.addEventListener("animationend", done);
-    }
-  }, [open]);
   return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
-      className={`dialog-anim m-auto w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-md"} rounded-2xl border border-line/60 bg-surface p-0 shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-[2px]`}
-    >
-      {open && (
-        <div className="p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{title}</h2>
-            <button onClick={onClose} aria-label="Tutup" className="pressable grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink">
-              <X className="size-5" />
-            </button>
-          </div>
-          {children}
-        </div>
-      )}
-    </dialog>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        aria-describedby={undefined}
+        className={`max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto rounded-2xl bg-surface p-5 text-ink ring-line/60 ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}
+      >
+        <DialogHeader className="mb-4 pr-10">
+          <DialogTitle className="text-lg leading-snug font-semibold">{title}</DialogTitle>
+        </DialogHeader>
+        {children}
+      </DialogContent>
+    </Dialog>
   );
 }
