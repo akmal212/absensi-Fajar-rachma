@@ -1,17 +1,23 @@
 {
-  "0": "pegawai.ts",
+  "0": "sync.ts",
   "1": "time.ts",
   "2": "lucide-react",
   "3": "archive.ts",
   "5": "auth.ts",
-  "6": "absen-flow.tsx",
-  "7": "files.ts",
+  "6": "TabName",
+  "7": "sinkron/actions.ts",
   "8": "next",
-  "9": "db.ts",
+  "9": "buffer.ts",
   "11": "admin/template.tsx",
   "21": "(guru)/template.tsx",
   "25": "vercel.json",
+  "29": "components.json",
   "30": "setup-sheet.ts",
   "31": "eslint.config.mjs",
-  "34": "pengaturan/actions.ts"
+  "32": "LocalBackend",
+  "33": "session.ts",
+  "34": "pegawai.ts",
+  "35": "tailwind-merge",
+  "36": "db.ts",
+  "37": "ui.tsx"
 }
