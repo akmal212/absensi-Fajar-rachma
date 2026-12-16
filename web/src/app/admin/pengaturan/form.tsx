@@ -5,13 +5,13 @@ import { LocateFixed } from "lucide-react";
 import { btnGhost } from "@/components/admin/ui";
 import { Field, FormMsg, inputCls, SubmitBtn } from "@/components/ui/form";
 import { compressImage } from "@/lib/image";
-import { gantiLatarLogin, gantiLogo, resetLatarLogin, resetLogo, simpanPengaturan } from "./actions";
+import { gantiLatarLogin, gantiLogo, resetLatarLogin, resetLogo, simpanPengaturan, simpanUnit } from "./actions";
 
 const SchoolMap = dynamic(() => import("@/components/map/school-map"), { ssr: false, loading: () => <div className="h-[340px] animate-pulse rounded-2xl bg-brand-50" /> });
 
 type S = {
   nama_sekolah: string; warna_utama: string; lat: number; lng: number; radius_meter: number; batas_akurasi_gps: number;
-  di_luar_radius: string; jam_masuk: string; toleransi_telat_menit: number; jam_pulang: string; hari_kerja: number[];
+  di_luar_radius: string;
 };
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
@@ -29,38 +29,12 @@ export function PengaturanForm({ s }: { s: S }) {
           <Field label="Nama sekolah / instansi">
             <input name="nama_sekolah" defaultValue={s.nama_sekolah} required className={inputCls} />
           </Field>
-          <Field label="Warna utama" hint="Dipakai di seluruh aplikasi (guru & admin).">
+          <Field label="Warna utama" hint="Dipakai di panel yayasan/admin. Tampilan guru memakai warna unitnya (TK/KB/TPQ).">
             <div className="flex items-center gap-3">
               <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-12 w-16 cursor-pointer rounded-xl border border-line bg-surface p-1" aria-label="Pilih warna" />
               <input name="warna_utama" value={color} onChange={(e) => setColor(e.target.value)} className={`${inputCls} font-mono`} />
             </div>
           </Field>
-        </section>
-
-        <section className="card space-y-3 p-5">
-          <h2 className="font-semibold">Jam kerja</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Jam masuk">
-              <input type="time" name="jam_masuk" defaultValue={s.jam_masuk} required className={inputCls} />
-            </Field>
-            <Field label="Jam pulang">
-              <input type="time" name="jam_pulang" defaultValue={s.jam_pulang} required className={inputCls} />
-            </Field>
-            <Field label="Toleransi telat (menit)" hint="Lewat dari jam masuk + toleransi = Telat">
-              <input type="number" name="toleransi_telat_menit" defaultValue={s.toleransi_telat_menit} min={0} className={inputCls} />
-            </Field>
-          </div>
-          <fieldset>
-            <legend className="text-sm font-medium">Hari kerja</legend>
-            <div className="mt-1.5 flex flex-wrap gap-2">
-              {HARI.map((h, i) => (
-                <label key={h} className="has-[:checked]:border-brand has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 flex h-10 cursor-pointer items-center rounded-xl border border-line px-3 text-sm font-medium">
-                  <input type="checkbox" name="hari" value={i + 1} defaultChecked={s.hari_kerja.includes(i + 1)} className="sr-only" />
-                  {h}
-                </label>
-              ))}
-            </div>
-          </fieldset>
         </section>
 
         <section className="card space-y-3 p-5">
@@ -196,5 +170,81 @@ export function LatarLoginForm({ bg }: { bg: string | null }) {
         </div>
       </div>
     </section>
+  );
+}
+
+export type UnitData = { kode: string; nama: string; warna: string; jam_masuk: string; jam_pulang: string; toleransi_telat_menit: number; hari_kerja: number[]; jumlah: number };
+
+/** Pengaturan jam kerja, hari kerja, dan warna per unit. Semua unit dirender agar isian tab lain tidak hilang saat berpindah tab. */
+export function UnitSettings({ units }: { units: UnitData[] }) {
+  const [aktif, setAktif] = useState(units[0]?.kode ?? "TK");
+  return (
+    <section className="card mb-6 p-5">
+      <h2 className="font-semibold">Unit sekolah</h2>
+      <p className="mt-0.5 text-sm text-muted">Jam kerja, hari kerja, dan warna diatur per unit. Pegawai mengikuti unit yang dipilih di data pegawainya.</p>
+      <div role="tablist" aria-label="Unit sekolah" className="mt-3 flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1">
+        {units.map((u) => (
+          <button
+            key={u.kode}
+            role="tab"
+            type="button"
+            id={`tab-${u.kode}`}
+            aria-selected={aktif === u.kode}
+            aria-controls={`panel-${u.kode}`}
+            onClick={() => setAktif(u.kode)}
+            className={`pressable inline-flex h-11 min-w-24 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold ${aktif === u.kode ? "bg-surface shadow-xs" : "text-muted hover:text-ink"}`}
+          >
+            <span className="size-3 rounded-full" style={{ background: u.warna }} aria-hidden /> {u.kode}
+          </button>
+        ))}
+      </div>
+      {units.map((u) => (
+        <UnitPanel key={u.kode} u={u} hidden={aktif !== u.kode} />
+      ))}
+    </section>
+  );
+}
+
+function UnitPanel({ u, hidden }: { u: UnitData; hidden: boolean }) {
+  const [state, action, pending] = useActionState(simpanUnit, null);
+  const [color, setColor] = useState(u.warna);
+  return (
+    <form action={action} role="tabpanel" id={`panel-${u.kode}`} aria-labelledby={`tab-${u.kode}`} hidden={hidden} className="mt-4 space-y-3">
+      <input type="hidden" name="kode" value={u.kode} />
+      <Field label="Nama unit">
+        <input name="nama" defaultValue={u.nama} required className={inputCls} />
+      </Field>
+      <Field label="Warna">
+        <div className="flex items-center gap-3">
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="h-12 w-16 cursor-pointer rounded-xl border border-line bg-surface p-1" aria-label={`Pilih warna ${u.kode}`} />
+          <input name="warna" value={color} onChange={(e) => setColor(e.target.value)} className={`${inputCls} font-mono`} />
+        </div>
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Jam masuk">
+          <input type="time" name="jam_masuk" defaultValue={u.jam_masuk} required className={inputCls} />
+        </Field>
+        <Field label="Jam pulang">
+          <input type="time" name="jam_pulang" defaultValue={u.jam_pulang} required className={inputCls} />
+        </Field>
+      </div>
+      <Field label="Toleransi telat (menit)" hint="Lewat dari jam masuk + toleransi = Telat">
+        <input type="number" name="toleransi_telat_menit" defaultValue={u.toleransi_telat_menit} min={0} className={inputCls} />
+      </Field>
+      <fieldset>
+        <legend className="text-sm font-medium">Hari kerja</legend>
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          {HARI.map((h, i) => (
+            <label key={h} className="has-[:checked]:border-brand has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 flex h-10 cursor-pointer items-center rounded-xl border border-line px-3 text-sm font-medium">
+              <input type="checkbox" name="hari" value={i + 1} defaultChecked={u.hari_kerja.includes(i + 1)} className="sr-only" />
+              {h}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p className="text-sm text-muted">Pegawai di unit ini: {u.jumlah} orang</p>
+      <FormMsg state={state} />
+      <SubmitBtn pending={pending}>Simpan {u.kode}</SubmitBtn>
+    </form>
   );
 }

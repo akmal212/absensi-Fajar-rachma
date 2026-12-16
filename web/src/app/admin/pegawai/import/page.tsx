@@ -42,13 +42,14 @@ export default async function ImportPage() {
               <tr><td className="px-3 py-1.5 font-mono">email_notifikasi</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5">Untuk email notifikasi gaji/izin. Kosong = notifikasi hanya di aplikasi.</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">bank, no_rekening, nama_pemilik_rekening</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5">Rekening gaji (guru juga bisa mengisi sendiri di Profil)</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">role</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5"><code>guru</code> (bawaan) atau <code>admin</code></td></tr>
+              <tr><td className="px-3 py-1.5 font-mono">unit</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5"><code>TK</code>, <code>KB</code>, atau <code>TPQ</code>. Menentukan jam kerja dan warna pegawai.</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">gaji_pokok, tunjangan</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5">Nominal gaji bulanan (angka, tanpa Rp). Dicatat untuk <b>bulan gaji</b> yang dipilih; bulan berikutnya menyalin otomatis. Perlu akses gaji (yayasan).</td></tr>
               <tr><td className="px-3 py-1.5 font-mono">finger_id</td><td className="px-3 py-1.5">Tidak</td><td className="px-3 py-1.5">Nomor slot sidik jari (0–161), jika sudah di-enroll</td></tr>
             </tbody>
           </table>
         </div>
         <ul className="list-disc space-y-1 pl-5 text-muted">
-          <li>Maksimal {MAX_ROWS} baris per file. ID yang sudah terdaftar dilewati (data lama tidak diubah, gaji juga tidak diubah). Nama yang sama dengan pegawai aktif ditolak agar tidak dobel; hapus data lama dulu bila ingin mengganti ID.</li>
+          <li>Maksimal {MAX_ROWS} baris per file. ID yang sudah terdaftar dilewati (data lama dan gajinya tidak diubah), kecuali kotak <b>Perbarui pegawai yang ID-nya sudah ada</b> dicentang: nama, jabatan, unit, email, dan rekening yang terisi di CSV akan diperbarui (role, finger ID, password, dan gaji tidak berubah). Nama yang sama dengan pegawai aktif ditolak agar tidak dobel; hapus data lama dulu bila ingin mengganti ID.</li>
           <li><b>Hati-hati Excel:</b> ID panjang bisa berubah jadi <code>1,98701E+17</code>. Ubah format kolom ID dan no. rekening menjadi <b>Teks</b> sebelum mengetik. Sistem menolak baris yang rusak seperti ini.</li>
         </ul>
       </section>

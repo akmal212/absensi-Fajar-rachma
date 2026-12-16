@@ -9,7 +9,7 @@ import { getAbsensiHari } from "@/lib/repo/absensi";
 import { listGaji, money } from "@/lib/repo/gaji";
 import { listIzin } from "@/lib/repo/izin";
 import { unreadCount } from "@/lib/repo/notifikasi";
-import { getBranding, getSettings, isHariKerja } from "@/lib/repo/settings";
+import { getBranding, getSettings, isHariKerja, listUnit, settingsFor } from "@/lib/repo/settings";
 import { requireUser } from "@/lib/session";
 import { formatTanggal, nowParts, rupiah } from "@/lib/time";
 import { fileUrl } from "@/lib/ui";
@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Beranda" };
 export default async function Beranda() {
   const me = await requireUser();
   const n = nowParts();
-  const [s, b, today, unread, izin, gaji] = await Promise.all([
+  const [sg, b, today, unread, izin, gaji] = await Promise.all([
     getSettings(),
     getBranding(),
     getAbsensiHari(me.id, n.date),
@@ -28,6 +28,7 @@ export default async function Beranda() {
     listGaji({ pegawaiId: me.id }),
   ]);
 
+  const s = settingsFor(sg, await listUnit(sg), me.unit);
   const menunggu = izin.filter((i) => i.status === "Menunggu").length;
   const gajiTerakhir = gaji[0];
   const hariKerja = isHariKerja(s, n.date, n.isoDay);

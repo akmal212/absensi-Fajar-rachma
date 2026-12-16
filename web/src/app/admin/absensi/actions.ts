@@ -6,7 +6,7 @@ import { statusMasuk, statusPulang } from "@/lib/attendance";
 import { db, newId } from "@/lib/db";
 import { audit } from "@/lib/repo/audit";
 import { getPegawai } from "@/lib/repo/pegawai";
-import { getSettings } from "@/lib/repo/settings";
+import { getSettings, listUnit, settingsFor } from "@/lib/repo/settings";
 import { actionYayasan } from "@/lib/session";
 
 const admin = actionYayasan;
@@ -31,9 +31,10 @@ export async function simpanAbsensi(_: FormState, form: FormData): Promise<FormS
   const r = Koreksi.safeParse(Object.fromEntries(form));
   if (!r.success) return { error: r.error.issues[0].message };
   const v = r.data;
-  const s = await getSettings();
   const p = await getPegawai(v.pegawai_id);
   if (!p) return { error: "Pegawai tidak ditemukan" };
+  const sg = await getSettings();
+  const s = settingsFor(sg, await listUnit(sg), p.unit);
 
   const rows = await db.all("Absensi", { fresh: true });
   const existing = v.id ? rows.find((x) => x.id === v.id) : rows.find((x) => x.pegawai_id === p.id && x.tanggal === v.tanggal);

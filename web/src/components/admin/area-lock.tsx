@@ -1,7 +1,8 @@
 "use client";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useActionState, useTransition } from "react";
 import { Lock, LockKeyhole } from "lucide-react";
-import { FormMsg, inputCls, SubmitBtn } from "@/components/ui/form";
+import { FormMsg, SubmitBtn } from "@/components/ui/form";
 import { bukaGaji, kunciGaji } from "@/app/admin/gaji/actions";
 
 /** Tampilan terkunci untuk admin (Gaji, Pengaturan). Tidak ada data area itu yang dikirim ke browser. */
@@ -30,7 +31,7 @@ export function AreaLock({ judul = "Bagian ini terkunci" }: { judul?: string }) 
             <Lock className="size-5 text-brand-700" /> {judul}
           </div>
           <p className="text-sm text-muted">Masukkan password yayasan untuk membuka. Akan terkunci lagi otomatis setelah ±15 menit.</p>
-          <input type="password" name="password" required autoComplete="off" placeholder="Password yayasan" className={inputCls} />
+          <PasswordInput name="password" required autoComplete="off" placeholder="Password yayasan" />
           <FormMsg state={state} />
           <SubmitBtn pending={pending}>Buka</SubmitBtn>
         </form>

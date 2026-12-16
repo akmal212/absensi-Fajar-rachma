@@ -1,4 +1,5 @@
 "use client";
+import { PasswordInput } from "@/components/ui/password-input";
 import { startTransition, useActionState, useState } from "react";
 import { Camera } from "lucide-react";
 import { Field, FormMsg, inputCls, SubmitBtn } from "@/components/ui/form";
@@ -58,13 +59,13 @@ export function PasswordForm() {
   return (
     <form action={action} className="space-y-3">
       <Field label="Password lama">
-        <input name="lama" type="password" autoComplete="current-password" required className={inputCls} />
+        <PasswordInput name="lama" autoComplete="current-password" required />
       </Field>
       <Field label="Password baru" hint="Minimal 6 karakter.">
-        <input name="baru" type="password" autoComplete="new-password" required minLength={6} className={inputCls} />
+        <PasswordInput name="baru" autoComplete="new-password" required minLength={6} />
       </Field>
       <Field label="Ulangi password baru">
-        <input name="ulang" type="password" autoComplete="new-password" required className={inputCls} />
+        <PasswordInput name="ulang" autoComplete="new-password" required />
       </Field>
       <FormMsg state={state} />
       <SubmitBtn pending={pending}>Ganti password</SubmitBtn>

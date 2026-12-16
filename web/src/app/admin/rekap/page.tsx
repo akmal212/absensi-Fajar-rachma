@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { btnGhost, PageHead, Table, td, th } from "@/components/admin/ui";
+import { UnitFilter, validUnit } from "@/components/admin/unit-filter";
 import { MonthNav, validPeriod } from "@/components/ui/month-nav";
 import { loadRekap } from "@/lib/rekap-data";
 import { nowParts } from "@/lib/time";
@@ -13,24 +14,29 @@ const CELL: Record<string, string> = {
 };
 const KODE: Record<string, string> = { Hadir: "H", Telat: "T", Sakit: "S", Acara: "E", Alpa: "A", Libur: "·", Belum: "" };
 
-export default async function Rekap({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+export default async function Rekap({ searchParams }: { searchParams: Promise<{ p?: string; u?: string }> }) {
   const n = nowParts();
-  const period = validPeriod((await searchParams).p, n.period);
-  const { rekap } = await loadRekap(period);
+  const sp = await searchParams;
+  const period = validPeriod(sp.p, n.period);
+  const unit = validUnit(sp.u);
+  const { rekap } = await loadRekap(period, unit);
   const days = rekap[0]?.days ?? [];
 
   return (
     <>
       <PageHead title="Rekap & Export" desc="Rekap bulanan per guru. Alpa = hari kerja tanpa absen dan tanpa izin yang disetujui.">
-        <a href={`/api/admin/rekap?p=${period}&format=xlsx`} className={btnGhost}>
+        <a href={`/api/admin/rekap?p=${period}&u=${unit}&format=xlsx`} className={btnGhost}>
           <FileSpreadsheet className="size-4" /> Excel
         </a>
-        <a href={`/api/admin/rekap?p=${period}&format=pdf`} className={btnGhost}>
+        <a href={`/api/admin/rekap?p=${period}&u=${unit}&format=pdf`} className={btnGhost}>
           <FileText className="size-4" /> PDF
         </a>
       </PageHead>
-      <div className="mb-4 max-w-xs">
-        <MonthNav period={period} base="/admin/rekap" />
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="w-full sm:max-w-xs">
+          <MonthNav period={period} base="/admin/rekap" extra={unit ? `&u=${unit}` : ""} />
+        </div>
+        <UnitFilter base="/admin/rekap" aktif={unit} params={{ p: period }} />
       </div>
 
       <Table empty={rekap.length === 0}>

@@ -4,7 +4,7 @@ import { readFile } from "@/lib/files";
 import { renderSlip } from "@/lib/pdf/slip";
 import { listGaji } from "@/lib/repo/gaji";
 import { getPegawai } from "@/lib/repo/pegawai";
-import { getSettings } from "@/lib/repo/settings";
+import { getSettings, listUnit, settingsFor } from "@/lib/repo/settings";
 import { apiUser, handle, hasGajiAccess, HttpError, isStaff } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -25,7 +25,7 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
   if (custom && /png|jpe?g/.test(custom.mime)) logo = custom.data;
   else logo = await fs.readFile(path.join(process.cwd(), "public", "logo.png")).catch(() => undefined);
 
-  const pdf = await renderSlip(g, { school: s.nama_sekolah, color: s.warna_utama, logo, id_login: p?.id_login ?? "", jabatan: p?.jabatan ?? "" });
+  const pdf = await renderSlip(g, { school: s.nama_sekolah, color: settingsFor(s, await listUnit(s), p?.unit ?? "").warna_utama, logo, id_login: p?.id_login ?? "", jabatan: p?.jabatan ?? "" });
   const name = `Slip-Gaji-${g.periode}-${g.nama.replace(/[^\w]+/g, "-")}.pdf`;
   return new Response(new Uint8Array(pdf), {
     headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${name}"`, "Cache-Control": "private, no-store" },

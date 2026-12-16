@@ -268,6 +268,7 @@ const CACHE_MS: Partial<Record<TabName, number>> = {
   Pegawai: 30_000,
   Perangkat: 15_000,
   Libur: 60_000,
+  Unit: 60_000,
   // Dibaca di hampir setiap halaman guru; 15 dtk cukup pendek. Jalur tulis (absen, aksi admin) selalu memakai { fresh: true }.
   Absensi: 15_000,
   Izin: 15_000,

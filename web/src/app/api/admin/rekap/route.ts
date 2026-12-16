@@ -14,9 +14,10 @@ export const GET = handle(async (req: Request) => {
   const u = new URL(req.url);
   const period = /^\d{4}-\d{2}$/.test(u.searchParams.get("p") ?? "") ? u.searchParams.get("p")! : new Date().toISOString().slice(0, 7);
   const format = u.searchParams.get("format") === "pdf" ? "pdf" : "xlsx";
-  const { s, rekap } = await loadRekap(period);
-  const title = `Rekap Absensi ${formatPeriode(period)} - ${s.nama_sekolah}`;
-  const safe = `Rekap-Absensi-${period}`;
+  const unit = ["TK", "KB", "TPQ"].includes(u.searchParams.get("u") ?? "") ? u.searchParams.get("u")! : "";
+  const { s, rekap } = await loadRekap(period, unit);
+  const title = `Rekap Absensi ${formatPeriode(period)} - ${s.nama_sekolah}${unit ? ` (${unit})` : ""}`;
+  const safe = `Rekap-Absensi-${period}${unit ? `-${unit}` : ""}`;
 
   if (format === "xlsx") {
     const wb = new ExcelJS.Workbook();

@@ -3,7 +3,7 @@ import { menitTelat } from "./attendance";
 import type { Absensi } from "./repo/absensi";
 import { izinOn, type Izin } from "./repo/izin";
 import type { Pegawai } from "./repo/pegawai";
-import { isHariKerja, type Settings } from "./repo/settings";
+import { isHariKerja, settingsFor, type Settings, type Unit } from "./repo/settings";
 import { daysOfPeriod } from "./time";
 
 export type HariStatus = "Hadir" | "Telat" | "Sakit" | "Acara" | "Alpa" | "Libur" | "Belum";
@@ -11,7 +11,7 @@ export type HariStatus = "Hadir" | "Telat" | "Sakit" | "Acara" | "Alpa" | "Libur
 export type RekapHari = { date: string; status: HariStatus; absen?: Absensi; izin?: Izin };
 
 export type RekapPegawai = {
-  pegawai: Pick<Pegawai, "id" | "id_login" | "nama" | "jabatan">;
+  pegawai: Pick<Pegawai, "id" | "id_login" | "nama" | "jabatan" | "unit">;
   hadir: number;
   telat: number;
   menitTelat: number;
@@ -24,13 +24,14 @@ export type RekapPegawai = {
 };
 
 /** Rekap kehadiran satu periode (YYYY-MM), dihitung sampai `today`. */
-export function rekapPeriode(period: string, pegawai: Pegawai[], absensi: Absensi[], izin: Izin[], s: Settings, today: string): RekapPegawai[] {
+export function rekapPeriode(period: string, pegawai: Pegawai[], absensi: Absensi[], izin: Izin[], sGlobal: Settings, today: string, units: Unit[] = []): RekapPegawai[] {
   const days = daysOfPeriod(period);
   const byKey = new Map(absensi.map((a) => [`${a.pegawai_id}|${a.tanggal}`, a]));
 
   return pegawai.map((p) => {
+    const s = settingsFor(sGlobal, units, p.unit);
     const r: RekapPegawai = {
-      pegawai: { id: p.id, id_login: p.id_login, nama: p.nama, jabatan: p.jabatan },
+      pegawai: { id: p.id, id_login: p.id_login, nama: p.nama, jabatan: p.jabatan, unit: p.unit },
       hadir: 0,
       telat: 0,
       menitTelat: 0,

@@ -3,7 +3,7 @@ import { punch } from "@/lib/attendance";
 import { db } from "@/lib/db";
 import { listPegawai } from "@/lib/repo/pegawai";
 import { deviceFromRequest } from "@/lib/repo/perangkat";
-import { getSettings } from "@/lib/repo/settings";
+import { getSettings, listUnit, settingsFor } from "@/lib/repo/settings";
 import { handle, HttpError } from "@/lib/session";
 import { nowParts } from "@/lib/time";
 
@@ -31,6 +31,7 @@ export const POST = handle(async (req: Request) => {
   if (!d) throw new HttpError(401, "Perangkat tidak dikenal / dinonaktifkan");
   const { events } = Body.parse(await req.json().catch(() => ({})));
   const s = await getSettings();
+  const units = await listUnit(s);
   const [pegawai, logs] = await Promise.all([listPegawai(), db.all("LogDevice", { fresh: true })]);
   const seen = new Set(logs.filter((l) => l.device_id === d.device_id && l.hasil === "diterapkan").map((l) => `${l.finger_id}|${l.waktu_scan}`));
   const now = Date.now();
@@ -64,7 +65,7 @@ export const POST = handle(async (req: Request) => {
       results.push({ ...base, hasil: "tidak_dikenal" });
       continue;
     }
-    const r = await punch({ pegawai: p, settings: s, date: t.date, time: t.time, method: "Fingerprint", mode: "device" });
+    const r = await punch({ pegawai: p, settings: settingsFor(s, units, p.unit), date: t.date, time: t.time, method: "Fingerprint", mode: "device" });
     seen.add(key);
     if ("status" in r) {
       log("diterapkan", p.id);

@@ -7,13 +7,15 @@ import { listAbsensi } from "@/lib/repo/absensi";
 import { izinOn, listIzin } from "@/lib/repo/izin";
 import { listPegawai } from "@/lib/repo/pegawai";
 import { isOnline, listPerangkat } from "@/lib/repo/perangkat";
-import { getSettings, isHariKerja } from "@/lib/repo/settings";
+import { UnitFilter, validUnit } from "@/components/admin/unit-filter";
+import { getSettings, isHariKerja, listUnit, settingsFor } from "@/lib/repo/settings";
 import { formatTanggal, nowParts, toMinutes } from "@/lib/time";
 import { fileUrl, labelJenis } from "@/lib/ui";
 
 export const metadata: Metadata = { title: "Dashboard Admin" };
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ u?: string }> }) {
+  const unit = validUnit((await searchParams).u);
   const n = nowParts();
   const [s, pegawai, absen, izin, devices] = await Promise.all([
     getSettings(),
@@ -22,23 +24,33 @@ export default async function Dashboard() {
     listIzin(),
     listPerangkat(),
   ]);
-  const aktif = pegawai.filter((p) => p.aktif && p.role === "guru");
-  const sudah = new Set(absen.map((a) => a.pegawai_id));
+  const units = await listUnit(s);
+  const dalamUnit = (p: { unit: string }) => !unit || p.unit === unit;
+  const kerjaHariIni = (p: { unit: string }) => isHariKerja(settingsFor(s, units, p.unit), n.date, n.isoDay);
+  const aktifSemua = pegawai.filter((p) => p.aktif && p.role === "guru" && dalamUnit(p));
+  const idDalamUnit = new Set(pegawai.filter(dalamUnit).map((p) => p.id));
+  const absenSemua = absen;
+  const aktif = aktifSemua;
+  const sudah = new Set(absenSemua.map((a) => a.pegawai_id));
   const izinHariIni = aktif.filter((p) => !sudah.has(p.id) && izinOn(izin, p.id, n.date));
-  const belum = aktif.filter((p) => !sudah.has(p.id) && !izinOn(izin, p.id, n.date));
-  const telat = absen.filter((a) => a.status_masuk === "Telat").length;
-  const review = absen.filter((a) => a.status_masuk === "Perlu Review" || a.status_pulang === "Perlu Review").length;
+  const belum = aktif.filter((p) => !sudah.has(p.id) && !izinOn(izin, p.id, n.date) && kerjaHariIni(p));
+  const absenU = absenSemua.filter((a) => idDalamUnit.has(a.pegawai_id));
+  const telat = absenU.filter((a) => a.status_masuk === "Telat").length;
+  const review = absenU.filter((a) => a.status_masuk === "Perlu Review" || a.status_pulang === "Perlu Review").length;
   const menunggu = izin.filter((i) => i.status === "Menunggu").length;
   const online = devices.filter((d) => d.status === "Aktif" && isOnline(d)).length;
-  const kerja = isHariKerja(s, n.date, n.isoDay);
-  const lewatJamMasuk = n.minutes > toMinutes(s.jam_masuk) + s.toleransi_telat_menit;
+  const unitTampil = unit ? units.filter((u) => u.kode === unit) : units;
+  const kerja = unitTampil.some((u) => isHariKerja(settingsFor(s, units, u.kode), n.date, n.isoDay)) || (!unit && isHariKerja(s, n.date, n.isoDay));
+  const lewatJamMasuk = unitTampil.some((u) => n.minutes > toMinutes(u.jam_masuk) + u.toleransi_telat_menit);
 
   return (
     <>
-      <PageHead title="Dashboard" desc={`${formatTanggal(n.date, true)}${kerja ? "" : ` · Hari libur${s.libur[n.date] ? ` (${s.libur[n.date]})` : ""}`}`} />
+      <PageHead title="Dashboard" desc={`${formatTanggal(n.date, true)}${kerja ? "" : ` · Hari libur${s.libur[n.date] ? ` (${s.libur[n.date]})` : ""}`}`}>
+        <UnitFilter base="/admin" aktif={unit} />
+      </PageHead>
 
       <div className="stagger grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <Stat label="Hadir" value={absen.length} tone="text-brand-700" sub={`dari ${aktif.length} guru aktif`} />
+        <Stat label="Hadir" value={absenU.length} tone="text-brand-700" sub={`dari ${aktif.length} guru aktif`} />
         <Stat label="Telat" value={telat} tone="text-amber-600 dark:text-amber-300" />
         <Stat label="Belum absen" value={belum.length} tone={lewatJamMasuk && kerja ? "text-red-600 dark:text-red-300" : "text-ink"} />
         <Stat label="Izin/Sakit" value={izinHariIni.length} tone="text-sky-700 dark:text-sky-300" />
@@ -64,7 +76,7 @@ export default async function Dashboard() {
               Semua data →
             </Link>
           </div>
-          <Table empty={absen.length === 0}>
+          <Table empty={absenU.length === 0}>
             <thead>
               <tr>
                 <th className={th}>Nama</th>
@@ -75,7 +87,7 @@ export default async function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {absen.map((a) => (
+              {absenU.map((a) => (
                 <tr key={a.id}>
                   <td className={`${td} font-medium`}>{a.nama}</td>
                   <td className={td}>

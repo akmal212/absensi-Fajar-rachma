@@ -24,6 +24,7 @@ const P = z.object({
   nama_pemilik_rekening: z.string().trim().max(80).default(""),
   finger_id: z.union([z.literal(""), z.string().regex(/^\d{1,3}$/, "Finger ID berupa angka 0–161")]),
   aktif: z.enum(["Ya", "Tidak"]),
+  unit: z.enum(["", "TK", "KB", "TPQ"]).default(""),
 });
 
 const safe = (o: Record<string, string>) => ({ ...o, no_rekening: maskRekening(o.no_rekening ?? "") });

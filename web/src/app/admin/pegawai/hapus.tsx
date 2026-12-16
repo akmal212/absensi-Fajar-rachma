@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Modal } from "@/components/admin/dialog";
 import { btnGhost } from "@/components/admin/ui";
 import { inputCls } from "@/components/ui/form";
+import { PasswordInput } from "@/components/ui/password-input";
 import { hapusPegawai } from "./actions";
 
 const btnDanger = "pressable inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50";
@@ -45,7 +46,7 @@ function HapusDialog({ ids, judul, open, onClose }: { ids: string[]; judul: stri
         </p>
         <label className="block text-sm font-medium">
           Password akunmu (yayasan)
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required className={`${inputCls} mt-1`} />
+          <div className="mt-1"><PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></div>
         </label>
         {banyak && (
           <label className="block text-sm font-medium">

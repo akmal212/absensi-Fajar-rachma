@@ -9,7 +9,7 @@ import { config } from "dotenv";
 import bcrypt from "bcryptjs";
 import { JWT } from "google-auth-library";
 import { sheets as sheetsApi } from "@googleapis/sheets";
-import { DEFAULT_SETTINGS, DROPDOWNS, LIBUR_AWAL, TABS, TEXT_COLUMNS, type TabName } from "../src/lib/schema";
+import { DEFAULT_SETTINGS, DEFAULT_UNITS, DROPDOWNS, LIBUR_AWAL, TABS, TEXT_COLUMNS, type TabName } from "../src/lib/schema";
 
 function colLetter(i: number) {
   let s = "";
@@ -98,6 +98,22 @@ async function main() {
     if (baru.length) {
       await api.spreadsheets.values.append({ spreadsheetId: id!, range: "Libur", valueInputOption: "RAW", requestBody: { values: baru.map(([t, k]) => [t, k]) } });
       console.log(`  Libur: ${baru.length} tanggal libur nasional ditambahkan`);
+    }
+  }
+
+  // 4c) Unit TK / KB / TPQ (hanya yang belum ada): jam kerja awal disalin dari pengaturan global
+  {
+    const kv = Object.fromEntries(((await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Pengaturan!A2:B" })).data.values ?? []).map((r) => [String(r[0]), String(r[1] ?? "")]));
+    const g = (k: string) => kv[k] ?? DEFAULT_SETTINGS.find((x) => x.key === k)?.value ?? "";
+    const ada = new Set((await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Unit!A2:A" })).data.values?.flat().map(String) ?? []);
+    const head = (await api.spreadsheets.values.get({ spreadsheetId: id!, range: "Unit!1:1" })).data.values?.[0]?.map(String) ?? [];
+    const baru = DEFAULT_UNITS.filter((u) => !ada.has(u.kode)).map((u) => {
+      const rec: Record<string, string> = { ...u, jam_masuk: g("jam_masuk"), jam_pulang: g("jam_pulang"), toleransi_telat_menit: g("toleransi_telat_menit"), hari_kerja: g("hari_kerja") };
+      return head.map((h) => rec[h] ?? "");
+    });
+    if (baru.length) {
+      await api.spreadsheets.values.append({ spreadsheetId: id!, range: "Unit", valueInputOption: "RAW", requestBody: { values: baru } });
+      console.log(`  Unit: ${baru.length} unit awal ditambahkan (atur jam & warna di Pengaturan)`);
     }
   }
 

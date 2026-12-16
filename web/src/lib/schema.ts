@@ -20,6 +20,7 @@ export const TABS = {
     "finger_id",
     "device_id",
     "aktif",
+    "unit",
   ],
   Absensi: [
     "id",
@@ -87,6 +88,7 @@ export const TABS = {
     "firmware",
     "perintah",
   ],
+  Unit: ["kode", "nama", "warna", "jam_masuk", "jam_pulang", "toleransi_telat_menit", "hari_kerja"],
   Pairing: ["kode", "serial", "dibuat", "kadaluarsa", "status", "device_id", "token_sekali"],
   LogDevice: ["waktu_terima", "device_id", "finger_id", "waktu_scan", "pegawai_id", "hasil"],
   AuditLog: ["waktu", "admin", "aksi", "target", "sebelum", "sesudah"],
@@ -102,11 +104,12 @@ export const TEXT_COLUMNS: Partial<Record<TabName, string[]>> = {
   Izin: ["tgl_mulai", "tgl_selesai"],
   Libur: ["tanggal"],
   Pairing: ["kode"],
+  Unit: ["jam_masuk", "jam_pulang", "hari_kerja"],
 };
 
 // Dropdown validasi untuk memudahkan admin awam mengedit langsung di Sheet.
 export const DROPDOWNS: Partial<Record<TabName, Record<string, string[]>>> = {
-  Pegawai: { role: ["guru", "admin", "yayasan"], aktif: ["Ya", "Tidak"] },
+  Pegawai: { role: ["guru", "admin", "yayasan"], aktif: ["Ya", "Tidak"], unit: ["TK", "KB", "TPQ"] },
   Absensi: {
     status_masuk: ["Tepat", "Telat", "Perlu Review"],
     metode_masuk: ["Web", "Fingerprint", "Manual"],
@@ -136,6 +139,13 @@ export const DEFAULT_SETTINGS: { key: string; value: string; keterangan: string 
   { key: "jam_pulang", value: "14:00", keterangan: "Jam pulang (HH:MM)" },
   { key: "hari_kerja", value: "1,2,3,4,5,6", keterangan: "1=Senin ... 7=Minggu, pisahkan dengan koma" },
   { key: "zona_waktu", value: "Asia/Jakarta", keterangan: "Zona waktu" },
+];
+
+/** Unit sekolah awal. Jam kerja & warna diatur per unit di Pengaturan; kolom Pegawai.unit memilih unitnya. */
+export const DEFAULT_UNITS: { kode: string; nama: string; warna: string }[] = [
+  { kode: "TK", nama: "TK Fajar Rachma", warna: "#01AF67" },
+  { kode: "KB", nama: "KB Fajar Rachma", warna: "#2563EB" },
+  { kode: "TPQ", nama: "TPQ Fajar Rachma", warna: "#D97706" },
 ];
 
 /**

@@ -4,6 +4,7 @@ import { Check, Copy, FileDown, Pencil, Undo2 } from "lucide-react";
 import { Modal } from "@/components/admin/dialog";
 import { btnGhost, btnPrimary, td, th } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/badge";
+import { UnitBadge } from "@/components/ui/unit-badge";
 import { Field, FormMsg, inputCls, SubmitBtn } from "@/components/ui/form";
 import { compressImage } from "@/lib/image";
 import { batalTransfer, simpanGaji, tandaiTransfer } from "./actions";
@@ -11,6 +12,8 @@ import { batalTransfer, simpanGaji, tandaiTransfer } from "./actions";
 export type GajiRow = {
   id: string;
   nama: string;
+  unit: string;
+  jabatan: string;
   gaji_pokok: number;
   tunjangan: number;
   potongan: number;
@@ -34,6 +37,16 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
   const belum = rows.filter((r) => r.status !== "Sudah Ditransfer");
   const allSel = belum.length > 0 && belum.every((r) => sel.has(r.id));
   const selRows = useMemo(() => rows.filter((r) => sel.has(r.id)), [rows, sel]);
+  const totalSel = selRows.reduce((a, r) => a + r.total, 0);
+  const subtotal = useMemo(() => {
+    const m = new Map<string, { n: number; total: number }>();
+    for (const r of rows) {
+      const k = r.unit || "—";
+      const v = m.get(k) ?? { n: 0, total: 0 };
+      m.set(k, { n: v.n + 1, total: v.total + r.total });
+    }
+    return [...m.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [rows]);
 
   const toggle = (id: string) =>
     setSel((s) => {
@@ -42,28 +55,103 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
       else n.add(id);
       return n;
     });
+  const toggleAll = () => setSel(allSel ? new Set() : new Set(belum.map((r) => r.id)));
 
   return (
     <>
+      {subtotal.length > 1 && (
+        <ul className="mb-3 flex gap-2 overflow-x-auto pb-1" aria-label="Total per unit">
+          {subtotal.map(([u, v]) => (
+            <li key={u} className="card shrink-0 px-4 py-2.5 text-sm">
+              <span className="mr-2">{u === "—" ? <span className="text-muted">Tanpa unit</span> : <UnitBadge kode={u} />}</span>
+              <b className="tabular-nums">{rp(v.total)}</b> <span className="text-xs text-muted">· {v.n} orang</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <button disabled={!sel.size} onClick={() => setPay([...sel])} className={btnPrimary}>
-          <Check className="size-4" /> Tandai sudah ditransfer ({sel.size})
+        <button onClick={toggleAll} disabled={!belum.length} className={`${btnGhost} h-12 md:h-10`}>
+          {allSel ? "Batal pilih semua" : `Pilih semua belum dibayar (${belum.length})`}
         </button>
-        {sel.size > 0 && <span className="text-sm text-muted">Total dipilih: {rp(selRows.reduce((a, r) => a + r.total, 0))}</span>}
+        <button disabled={!sel.size} onClick={() => setPay([...sel])} className={`${btnPrimary} hidden md:inline-flex`}>
+          <Check className="size-4" /> Tandai sudah dibayar ({sel.size})
+        </button>
+        {sel.size > 0 && <span className="hidden text-sm text-muted md:inline">Total dipilih: {rp(totalSel)}</span>}
       </div>
 
-      <div className="card overflow-x-auto">
+      {/* HP: kartu besar, mudah disentuh */}
+      <ul className={`space-y-3 md:hidden ${sel.size ? "pb-32" : ""}`}>
+        {rows.map((r) => {
+          const done = r.status === "Sudah Ditransfer";
+          const dipilih = sel.has(r.id);
+          return (
+            <li key={r.id} className={`card overflow-hidden ${dipilih ? "ring-2 ring-brand" : ""}`}>
+              <div className="flex items-stretch">
+                {done ? (
+                  <div className="grid w-14 shrink-0 place-items-center bg-brand-50 text-brand-700" aria-hidden>
+                    <Check className="size-6" />
+                  </div>
+                ) : (
+                  <label className="grid w-14 shrink-0 cursor-pointer place-items-center bg-surface-2" aria-label={`Pilih ${r.nama}`}>
+                    <input type="checkbox" checked={dipilih} onChange={() => toggle(r.id)} className="size-8 accent-[var(--brand)]" />
+                  </label>
+                )}
+                <div className="min-w-0 flex-1 p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="break-words text-base font-semibold leading-snug">{r.nama}</p>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+                        {r.unit && <UnitBadge kode={r.unit} />} {r.jabatan}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-lg font-bold tabular-nums">{rp(r.total)}</p>
+                  </div>
+                  <p className="mt-1 text-xs text-muted tabular-nums">
+                    Pokok {rp(r.gaji_pokok)} + Tunjangan {rp(r.tunjangan)}
+                    {r.potongan ? ` − Potongan ${rp(r.potongan)}` : ""}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Badge>{r.status || "Belum Dibayar"}</Badge>
+                    {r.tgl_transfer && <span className="text-[11px] text-muted">{r.tgl_transfer.slice(0, 16)}</span>}
+                  </div>
+                </div>
+              </div>
+              <div className="flex divide-x divide-line border-t border-line text-sm font-semibold">
+                {!done && (
+                  <button onClick={() => setEdit(r)} className="flex h-12 flex-1 items-center justify-center gap-1.5 hover:bg-brand-50">
+                    <Pencil className="size-4" /> Ubah
+                  </button>
+                )}
+                <a href={`/api/gaji/${r.id}/slip`} target="_blank" rel="noreferrer" className="flex h-12 flex-1 items-center justify-center gap-1.5 hover:bg-brand-50">
+                  <FileDown className="size-4" /> Slip
+                </a>
+                {done && <UndoBtn id={r.id} nama={r.nama} wide />}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* HP: bilah aksi tetap di bawah layar */}
+      {sel.size > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:hidden">
+          <p className="mb-2 text-center text-sm">
+            <b>{sel.size}</b> dipilih · Total <b className="tabular-nums">{rp(totalSel)}</b>
+          </p>
+          <button onClick={() => setPay([...sel])} className={`${btnPrimary} h-14 w-full text-base`}>
+            <Check className="size-5" /> Tandai sudah dibayar
+          </button>
+        </div>
+      )}
+
+      {/* PC: tabel */}
+      <div className="card hidden overflow-x-auto md:block">
         <table className="w-full min-w-[900px] text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-line">
           <thead>
             <tr>
-              <th className={`${th} w-10`}>
-                <input
-                  type="checkbox"
-                  aria-label="Pilih semua yang belum dibayar"
-                  checked={allSel}
-                  onChange={() => setSel(allSel ? new Set() : new Set(belum.map((r) => r.id)))}
-                  className="size-4 accent-[var(--brand)]"
-                />
+              <th className={`${th} w-12`}>
+                <input type="checkbox" aria-label="Pilih semua yang belum dibayar" checked={allSel} onChange={toggleAll} className="size-5 accent-[var(--brand)]" />
               </th>
               <th className={th}>Nama</th>
               <th className={th}>Rekening</th>
@@ -80,12 +168,14 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
               const done = r.status === "Sudah Ditransfer";
               return (
                 <tr key={r.id} className={sel.has(r.id) ? "bg-brand-50" : ""}>
-                  <td className={td}>
-                    {!done && <input type="checkbox" aria-label={`Pilih ${r.nama}`} checked={sel.has(r.id)} onChange={() => toggle(r.id)} className="size-4 accent-[var(--brand)]" />}
+                  <td className={`${td} py-3`}>
+                    {!done && <input type="checkbox" aria-label={`Pilih ${r.nama}`} checked={sel.has(r.id)} onChange={() => toggle(r.id)} className="size-5 accent-[var(--brand)]" />}
                   </td>
-                  <td className={td}>
+                  <td className={`${td} py-3`}>
                     <p className="font-medium">{r.nama}</p>
-                    <p className="text-xs text-muted">{r.info}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+                      {r.unit && <UnitBadge kode={r.unit} />} {r.info}
+                    </p>
                   </td>
                   <td className={td}>
                     {r.no_rekening ? (
@@ -100,7 +190,7 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs text-amber-700 dark:text-amber-300">Belum isi rekening</span>
+                      <span className="text-xs text-muted">Tunai (amplop)</span>
                     )}
                   </td>
                   <td className={`${td} text-right tabular-nums`}>{rp(r.gaji_pokok)}</td>
@@ -202,9 +292,8 @@ function PayModal({ ids, rows, onClose }: { ids: string[] | null; rows: GajiRow[
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
   const list = rows.filter((r) => ids?.includes(r.id));
-  const noRek = list.filter((r) => !r.no_rekening);
   return (
-    <Modal open={!!ids} onClose={() => onClose(false)} title="Tandai sudah ditransfer">
+    <Modal open={!!ids} onClose={() => onClose(false)} title="Tandai sudah dibayar">
       <form
         action={(fd) => {
           if (bukti) fd.set("bukti", bukti, "bukti.jpg");
@@ -224,7 +313,6 @@ function PayModal({ ids, rows, onClose }: { ids: string[] | null; rows: GajiRow[
         <p className="text-sm">
           Total: <b>{rp(list.reduce((a, r) => a + r.total, 0))}</b>
         </p>
-        {noRek.length > 0 && <p className="rounded-xl bg-amber-50 dark:bg-amber-500/15 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">{noRek.length} pegawai belum mengisi rekening.</p>}
         <Field label="Bukti transfer (opsional)" hint="Foto akan dikompres otomatis.">
           <input
             type="file"
@@ -239,11 +327,11 @@ function PayModal({ ids, rows, onClose }: { ids: string[] | null; rows: GajiRow[
         <p className="text-xs text-muted">Setelah disimpan, setiap pegawai menerima notifikasi di aplikasi, dan email jika punya email terdaftar.</p>
         <FormMsg state={state} />
         <div className="flex gap-2">
-          <button type="button" onClick={() => onClose(false)} className={`${btnGhost} h-12 flex-1`}>
+          <button type="button" onClick={() => onClose(false)} className={`${btnGhost} h-14 flex-1 text-base md:h-12`}>
             Batal
           </button>
-          <SubmitBtn pending={pending} className="flex-[2]">
-            Ya, sudah ditransfer
+          <SubmitBtn pending={pending} className="h-14 flex-[2] text-base md:h-12">
+            Ya, sudah dibayar
           </SubmitBtn>
         </div>
       </form>
@@ -251,17 +339,17 @@ function PayModal({ ids, rows, onClose }: { ids: string[] | null; rows: GajiRow[
   );
 }
 
-function UndoBtn({ id, nama }: { id: string; nama: string }) {
+function UndoBtn({ id, nama, wide = false }: { id: string; nama: string; wide?: boolean }) {
   const [pending, start] = useTransition();
   return (
     <button
       disabled={pending}
       onClick={() => confirm(`Batalkan tanda transfer untuk ${nama}?`) && start(async () => void (await batalTransfer(id)))}
-      className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2"
+      className={wide ? "flex h-12 flex-1 items-center justify-center gap-1.5 text-muted hover:bg-surface-2" : "grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2"}
       title="Batalkan tanda transfer"
       aria-label={`Batalkan tanda transfer ${nama}`}
     >
-      <Undo2 className="size-4" />
+      <Undo2 className="size-4" /> {wide && "Batalkan"}
     </button>
   );
 }

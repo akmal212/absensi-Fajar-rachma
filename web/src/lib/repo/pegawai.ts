@@ -21,6 +21,8 @@ export type Pegawai = {
   finger_id: string;
   device_id: string;
   aktif: boolean;
+  /** Kode unit sekolah (TK / KB / TPQ); kosong = memakai pengaturan global. */
+  unit: string;
 };
 
 const yes = (v: string) => !/^(tidak|no|false|0|nonaktif)$/i.test((v || "Ya").trim());
@@ -48,6 +50,7 @@ export function toPegawai(r: Row): Pegawai {
     finger_id: r.finger_id ?? "",
     device_id: r.device_id ?? "",
     aktif: yes(r.aktif),
+    unit: (r.unit ?? "").trim().toUpperCase(),
   };
 }
 

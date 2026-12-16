@@ -3,7 +3,7 @@ import { punch } from "@/lib/attendance";
 import { driveLink, fileFromForm, saveFile } from "@/lib/files";
 import { checkGeofence } from "@/lib/geo";
 import { getAbsensiHari } from "@/lib/repo/absensi";
-import { getSettings } from "@/lib/repo/settings";
+import { getSettings, listUnit, settingsFor } from "@/lib/repo/settings";
 import { apiUser, handle, HttpError } from "@/lib/session";
 import { nowParts } from "@/lib/time";
 
@@ -20,7 +20,8 @@ export const POST = handle(async (req: Request) => {
   const me = await apiUser();
   const form = await req.formData();
   const b = Body.parse(Object.fromEntries(form));
-  const s = await getSettings();
+  const sg = await getSettings();
+  const s = settingsFor(sg, await listUnit(sg), me.unit);
   const n = nowParts(t0, s.zona_waktu);
 
   const today = await getAbsensiHari(me.id, n.date, { fresh: true });

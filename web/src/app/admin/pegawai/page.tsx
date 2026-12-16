@@ -6,16 +6,18 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { listPegawai, maskRekening } from "@/lib/repo/pegawai";
 import { hasGajiAccess, requireStaff } from "@/lib/session";
+import { UnitBadge } from "@/components/ui/unit-badge";
 import { fileUrl } from "@/lib/ui";
 import { PegawaiEditor, ResetPasswordBtn } from "./editor";
 import { BilahHapusMassal, HapusBtn, PilihBaris } from "./hapus";
 
 export const metadata: Metadata = { title: "Pegawai" };
 
-export default async function PegawaiPage({ searchParams }: { searchParams: Promise<{ q?: string; nonaktif?: string; role?: string }> }) {
+export default async function PegawaiPage({ searchParams }: { searchParams: Promise<{ q?: string; nonaktif?: string; role?: string; u?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").toLowerCase();
   const role = ["yayasan", "admin", "guru"].includes(sp.role ?? "") ? sp.role : "";
+  const unit = ["TK", "KB", "TPQ"].includes(sp.u ?? "") ? sp.u : "";
   const rank: Record<string, number> = { yayasan: 0, admin: 1, guru: 2 };
   const me = await requireStaff();
   const yayasan = me.role === "yayasan";
@@ -25,6 +27,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
     .filter((p) => (sp.nonaktif ? true : p.aktif))
     .filter((p) => !q || `${p.nama} ${p.id_login} ${p.jabatan}`.toLowerCase().includes(q))
     .filter((p) => !role || p.role === role)
+    .filter((p) => !unit || p.unit === unit)
     .sort((a, b) => (rank[a.role] ?? 3) - (rank[b.role] ?? 3) || a.nama.localeCompare(b.nama));
 
   return (
@@ -43,6 +46,12 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
           <option value="admin">Admin</option>
           <option value="guru">Guru</option>
         </select>
+        <select name="u" defaultValue={unit} aria-label="Filter unit" className={`${inputSm} w-32`}>
+          <option value="">Semua unit</option>
+          <option value="TK">TK</option>
+          <option value="KB">KB</option>
+          <option value="TPQ">TPQ</option>
+        </select>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="nonaktif" value="1" defaultChecked={!!sp.nonaktif} className="size-4 accent-[var(--brand)]" /> Tampilkan nonaktif
         </label>
@@ -55,6 +64,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
             {yayasan && <th className={th}></th>}
             <th className={th}>Nama</th>
             <th className={th}>ID</th>
+            <th className={th}>Unit</th>
             <th className={th}>Role</th>
             <th className={th}>Login</th>
             <th className={th}>Rekening</th>
@@ -77,6 +87,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
                 </div>
               </td>
               <td className={`${td} tabular-nums`}>{p.id_login}</td>
+              <td className={td}>{p.unit ? <UnitBadge kode={p.unit} /> : <span className="text-muted">—</span>}</td>
               <td className={td}>{p.role === "yayasan" ? <Badge tone="Tepat">Yayasan</Badge> : p.role === "admin" ? <Badge tone="Perlu Review">Admin</Badge> : "Guru"}</td>
               <td className={`${td} text-xs`}>
                 {p.password_hash ? "Password" : <span className="text-amber-700 dark:text-amber-300">Password = ID</span>}
@@ -94,7 +105,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
                       p={{
                         id: p.id, id_login: p.id_login, nama: p.nama, jabatan: p.jabatan, role: p.role, email_google: p.email_google, email_notifikasi: p.email_notifikasi,
                         bank: lihatRekening ? p.bank : "", no_rekening: lihatRekening ? p.no_rekening : "", nama_pemilik_rekening: lihatRekening ? p.nama_pemilik_rekening : "",
-                        finger_id: p.finger_id, device_id: p.device_id, aktif: p.aktif,
+                        finger_id: p.finger_id, device_id: p.device_id, aktif: p.aktif, unit: p.unit,
                       }}
                     />
                     <ResetPasswordBtn id={p.id} nama={p.nama} />

@@ -372,3 +372,23 @@ html[data-lite="1"]::view-transition-new(root) {
     @apply border-border outline-ring/50;
   }
 }
+
+/* Warna per unit (TK/KB/TPQ): dipasang di pembungkus tampilan guru dengan style="--brand: …". Turunannya dihitung ulang di sini. */
+.unit-theme {
+  --brand-600: color-mix(in oklab, var(--brand) 85%, black);
+  --brand-700: color-mix(in oklab, var(--brand) 70%, black);
+  --brand-deep: color-mix(in oklab, var(--brand) 70%, black);
+  --brand-50: color-mix(in oklab, var(--brand) 8%, white);
+  --brand-100: color-mix(in oklab, var(--brand) 16%, white);
+  --brand-200: color-mix(in oklab, var(--brand) 30%, white);
+  --primary: var(--brand);
+  --ring: var(--brand);
+  --accent: var(--brand-50);
+}
+html[data-theme="dark"] .unit-theme {
+  --brand-700: color-mix(in oklab, var(--brand) 62%, white);
+  --brand-50: color-mix(in oklab, var(--brand) 14%, #0d1512);
+  --brand-100: color-mix(in oklab, var(--brand) 24%, #0d1512);
+  --brand-200: color-mix(in oklab, var(--brand) 38%, #0d1512);
+  --accent: var(--brand-50);
+}

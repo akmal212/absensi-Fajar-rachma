@@ -21,6 +21,7 @@ export type PegawaiRow = {
   finger_id: string;
   device_id: string;
   aktif: boolean;
+  unit: string;
 };
 
 export function PegawaiEditor({ p, bisaAturRole = false, tampilRekening = true }: { p?: PegawaiRow; bisaAturRole?: boolean; tampilRekening?: boolean }) {
@@ -96,6 +97,14 @@ export function PegawaiEditor({ p, bisaAturRole = false, tampilRekening = true }
               </Field>
             </>
           )}
+          <Field label="Unit" hint="Menentukan jam kerja dan warna">
+            <select name="unit" defaultValue={p?.unit ?? ""} className={inputCls}>
+              <option value="">— Tanpa unit (pengaturan umum) —</option>
+              <option value="TK">TK</option>
+              <option value="KB">KB</option>
+              <option value="TPQ">TPQ</option>
+            </select>
+          </Field>
           <Field label="Finger ID (sidik jari)" hint="Nomor slot di sensor AS608 (0–161)">
             <input name="finger_id" inputMode="numeric" defaultValue={p?.finger_id} className={inputCls} />
           </Field>

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { MonthNav, validPeriod } from "@/components/ui/month-nav";
 import { listAbsensi } from "@/lib/repo/absensi";
 import { listIzin } from "@/lib/repo/izin";
-import { getSettings } from "@/lib/repo/settings";
+import { getSettings, listUnit } from "@/lib/repo/settings";
 import { rekapPeriode } from "@/lib/rekap";
 import { requireUser } from "@/lib/session";
 import { formatTanggal, nowParts } from "@/lib/time";
@@ -23,7 +23,7 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
     listAbsensi({ pegawaiId: me.id, from: `${period}-01`, to: `${period}-31` }),
     listIzin({ pegawaiId: me.id }),
   ]);
-  const [r] = rekapPeriode(period, [me], absensi, izin, s, n.date);
+  const [r] = rekapPeriode(period, [me], absensi, izin, s, n.date, await listUnit(s));
   const days = r.days.filter((d) => d.date <= n.date && (d.status !== "Libur" || d.absen || s.libur[d.date])).reverse();
 
   const stats = [

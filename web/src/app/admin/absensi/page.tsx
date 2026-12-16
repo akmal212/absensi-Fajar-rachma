@@ -24,7 +24,7 @@ function Loc({ lat, lng, jarak }: { lat: string; lng: string; jarak: string }) {
   );
 }
 
-export default async function AdminAbsensi({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; pid?: string; st?: string }> }) {
+export default async function AdminAbsensi({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; pid?: string; st?: string; u?: string }> }) {
   const me = await requireStaff();
   const bisaEdit = me.role === "yayasan";
   const sp = await searchParams;
@@ -32,7 +32,10 @@ export default async function AdminAbsensi({ searchParams }: { searchParams: Pro
   const from = isDate(sp.from) ? sp.from! : n.date;
   const to = isDate(sp.to) ? sp.to! : from;
   const [rows, pegawai] = await Promise.all([listAbsensi({ from, to, pegawaiId: sp.pid || undefined }), listPegawai()]);
-  const list = sp.st ? rows.filter((r) => r.status_masuk === sp.st || r.status_pulang === sp.st) : rows;
+  const unit = ["TK", "KB", "TPQ"].includes(sp.u ?? "") ? sp.u! : "";
+  const idUnit = new Set(pegawai.filter((p) => !unit || p.unit === unit).map((p) => p.id));
+  const namaDari = new Map(pegawai.map((p) => [p.id, p.nama]));
+  const list = rows.filter((r) => idUnit.has(r.pegawai_id)).filter((r) => !sp.st || r.status_masuk === sp.st || r.status_pulang === sp.st);
   const peg = pegawai.filter((p) => p.aktif).map((p) => ({ id: p.id, nama: p.nama }));
 
   return (
@@ -49,6 +52,15 @@ export default async function AdminAbsensi({ searchParams }: { searchParams: Pro
         <label className="text-sm">
           <span className="mb-1 block text-xs text-muted">Sampai</span>
           <input type="date" name="to" defaultValue={to} className={inputSm} />
+        </label>
+        <label className="text-sm">
+          <span className="mb-1 block text-xs text-muted">Unit</span>
+          <select name="u" defaultValue={unit} className={inputSm}>
+            <option value="">Semua</option>
+            <option value="TK">TK</option>
+            <option value="KB">KB</option>
+            <option value="TPQ">TPQ</option>
+          </select>
         </label>
         <label className="text-sm">
           <span className="mb-1 block text-xs text-muted">Pegawai</span>
@@ -89,7 +101,7 @@ export default async function AdminAbsensi({ searchParams }: { searchParams: Pro
           {list.map((a) => (
             <tr key={a.id}>
               <td className={`${td} whitespace-nowrap`}>{formatTanggal(a.tanggal)}</td>
-              <td className={`${td} font-medium`}>{a.nama}</td>
+              <td className={`${td} font-medium`}>{namaDari.get(a.pegawai_id) ?? a.nama}</td>
               <td className={td}>
                 <div className="flex items-center gap-2">
                   <span className="tabular-nums">{a.jam_masuk.slice(0, 5)}</span>
