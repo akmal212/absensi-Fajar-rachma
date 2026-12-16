@@ -1,12 +1,12 @@
 # Graph Report - absensi Fajar-rachma  (2026-12-16)
 
 ## Corpus Check
-- 145 files · ~53,066 words
+- 145 files · ~53,080 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .example 1, .apk 1)
 
 ## Summary
-- 908 nodes · 2854 edges · 38 communities (26 shown, 12 thin omitted)
+- 908 nodes · 2856 edges · 38 communities (26 shown, 12 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
@@ -54,9 +54,9 @@
 2. `nowParts()` - 49 edges
 3. `audit()` - 39 edges
 4. `lucide-react` - 38 edges
-5. `listPegawai()` - 33 edges
-6. `getSettings()` - 33 edges
-7. `react` - 28 edges
+5. `getSettings()` - 33 edges
+6. `listPegawai()` - 33 edges
+7. `react` - 29 edges
 8. `formatTanggal()` - 27 edges
 9. `db` - 26 edges
 10. `FormMsg()` - 25 edges
@@ -68,10 +68,10 @@
   web/README.md → project_recap_handover_sistem_absensi_sidik_jari_iot.md
 - `ESP32 Device HTTPS JSON API (pair/start, pair/status, attendance, heartbeat)` --shares_data_with--> `LittleFS Offline Attendance Log (/offline_log.csv, >50k rows)`  [INFERRED]
   web/README.md → project_recap_handover_sistem_absensi_sidik_jari_iot.md
-- `IzinForm()` --indirect_call--> `ajukanIzin()`  [INFERRED]
-  web/src/app/(guru)/izin/ajukan/izin-form.tsx → web/src/app/(guru)/izin/actions.ts
-- `RekeningForm()` --indirect_call--> `saveRekening()`  [INFERRED]
-  web/src/app/(guru)/profil/forms.tsx → web/src/app/(guru)/profil/actions.ts
+- `range()` --calls--> `formatTanggal()`  [EXTRACTED]
+  web/src/app/admin/izin/page.tsx → web/src/lib/time.ts
+- `AbsensiEditor()` --indirect_call--> `simpanAbsensi()`  [INFERRED]
+  web/src/app/admin/absensi/editor.tsx → web/src/app/admin/absensi/actions.ts
 
 ## Import Cycles
 - None detected.
@@ -206,9 +206,9 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `time.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.07511737089201878 - nodes in this community are weakly interconnected._
 - **Why does `lucide-react` connect `lucide-react` to `time.ts`, `pegawai.ts`, `ui.tsx`, `auth.ts`, `sinkron/actions.ts`, `next`, `TypeScript Config`, `dependencies`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `lucide-react` be split into smaller, more focused modules?**
-  _Cohesion score 0.060352233676975946 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06056701030927835 - nodes in this community are weakly interconnected._
 - **Why does `server-only` connect `time.ts` to `sync.ts`, `session.ts`, `pegawai.ts`, `archive.ts`, `db.ts`, `auth.ts`, `buffer.ts`, `TypeScript Config`, `dependencies`?**
   _High betweenness centrality (0.045) - this node is a cross-community bridge._
 

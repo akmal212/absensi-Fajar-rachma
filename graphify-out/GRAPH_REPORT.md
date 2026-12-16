@@ -1,17 +1,17 @@
 # Graph Report - absensi Fajar-rachma  (2026-12-16)
 
 ## Corpus Check
-- 145 files · ~53,080 words
+- 145 files · ~53,171 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .example 1, .apk 1)
 
 ## Summary
-- 908 nodes · 2856 edges · 38 communities (26 shown, 12 thin omitted)
+- 908 nodes · 2857 edges · 38 communities (26 shown, 12 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `94ff2d82`
+- Built from commit: `913b0b64`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -200,7 +200,7 @@ Nodes (60): AdminAbsensi(), isDate(), Loc(), metadata, ArsipPanel(), cek(), kiri
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `sync.ts`, `session.ts`, `pegawai.ts`, `archive.ts`, `time.ts`, `ui.tsx`, `lucide-react`, `sinkron/actions.ts`, `auth.ts`, `TypeScript Config`, `dependencies`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._
 - **What connects `{ GET, POST }`, `Fajar Rachma school brand identity`, `Green brand color` to the rest of the system?**
   _24 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `time.ts` be split into smaller, more focused modules?**
@@ -210,7 +210,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `lucide-react` be split into smaller, more focused modules?**
   _Cohesion score 0.06056701030927835 - nodes in this community are weakly interconnected._
 - **Why does `server-only` connect `time.ts` to `sync.ts`, `session.ts`, `pegawai.ts`, `archive.ts`, `db.ts`, `auth.ts`, `buffer.ts`, `TypeScript Config`, `dependencies`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

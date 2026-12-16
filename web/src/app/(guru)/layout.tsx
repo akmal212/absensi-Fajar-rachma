@@ -1,12 +1,12 @@
 import { BottomNav } from "@/components/guru/bottom-nav";
-import { redirect } from "next/navigation";
-import { mustChangePassword, requireUser } from "@/lib/session";
+import { PasswordBanner } from "@/components/password-banner";
+import { requireUser } from "@/lib/session";
 
 export default async function GuruLayout({ children }: { children: React.ReactNode }) {
   const me = await requireUser();
-  if (mustChangePassword(me)) redirect("/ganti-password");
   return (
     <div className="mx-auto max-w-md min-h-dvh pb-24 relative">
+      {!me.password_hash && <PasswordBanner className="mx-4 mt-3" />}
       {children}
       <BottomNav />
     </div>

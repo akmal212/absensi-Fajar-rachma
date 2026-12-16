@@ -7,7 +7,7 @@ import { importPegawai } from "./actions";
 
 const TONE = { baru: "Tepat", lewati: "Menunggu", error: "Ditolak" } as const;
 
-export function ImportForm() {
+export function ImportForm({ periode }: { periode: string }) {
   const [state, action, pending] = useActionState(importPegawai, null);
   const [confirm, setConfirm] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -27,6 +27,10 @@ export function ImportForm() {
             onChange={() => setConfirm(false)}
             className="block text-sm file:mr-3 file:h-10 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:font-medium file:text-brand-700"
           />
+          <label className="flex items-center gap-2 text-sm">
+            Bulan gaji
+            <input type="month" name="periode" defaultValue={periode} required className="h-10 rounded-lg border border-line bg-surface px-3 text-sm" />
+          </label>
           <button disabled={pending} onClick={() => setConfirm(false)} className={btnGhost}>
             <FileUp className="size-4" /> {pending && !confirm ? "Memeriksa…" : "Periksa file"}
           </button>
@@ -35,7 +39,7 @@ export function ImportForm() {
 
         {state?.done !== undefined && (
           <p role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-300">
-            <CheckCircle2 className="size-5" /> {state.done} pegawai berhasil ditambahkan. Password awal mereka sama dengan ID.
+            <CheckCircle2 className="size-5" /> {state.done} pegawai berhasil ditambahkan{state.gaji ? `, ${state.gaji} baris gaji dibuat` : ""}. Password awal mereka sama dengan ID.
           </p>
         )}
 
@@ -58,13 +62,15 @@ export function ImportForm() {
 
       {rows.length > 0 && (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-line">
+          <table className="w-full min-w-[760px] text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-line">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wide text-muted">
                 <th className="px-3 py-2.5">Baris</th>
                 <th className="px-3 py-2.5">ID</th>
                 <th className="px-3 py-2.5">Nama</th>
                 <th className="px-3 py-2.5">Jabatan</th>
+                <th className="px-3 py-2.5">Role</th>
+                <th className="px-3 py-2.5">Gaji (pokok + tunjangan)</th>
                 <th className="px-3 py-2.5">Rekening</th>
                 <th className="px-3 py-2.5">Hasil</th>
               </tr>
@@ -76,6 +82,8 @@ export function ImportForm() {
                   <td className="px-3 py-2 tabular-nums">{r.data.id_login}</td>
                   <td className="px-3 py-2 font-medium">{r.data.nama}</td>
                   <td className="px-3 py-2 text-muted">{r.data.jabatan}</td>
+                  <td className="px-3 py-2 text-xs">{r.data.role}</td>
+                  <td className="px-3 py-2 text-xs tabular-nums">{r.data.gaji_pokok || r.data.tunjangan ? `${Number(r.data.gaji_pokok || 0).toLocaleString("id-ID")} + ${Number(r.data.tunjangan || 0).toLocaleString("id-ID")}` : "—"}</td>
                   <td className="px-3 py-2 text-xs">{r.data.no_rekening ? `${r.data.bank} ${r.data.no_rekening}` : "—"}</td>
                   <td className="px-3 py-2">
                     <Badge tone={TONE[r.status]}>{r.status === "baru" ? "Baru" : r.status === "lewati" ? "Dilewati" : "Error"}</Badge>

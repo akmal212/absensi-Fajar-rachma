@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "web/src/app/globals.css": {
-    "mtime": 1797394626.0693433,
-    "seen": 1797394745.8166165,
-    "ast_hash": "3dfd075a766bd66b7aec6fc7fb6c7c1a",
+    "mtime": 1797408148.626006,
+    "seen": 1797408297.3670952,
+    "ast_hash": "6b3321b065d5c8187604921cf9e47292",
     "semantic_hash": ""
   },
   "web/src/app/layout.tsx": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "web/src/components/ui/display-toggles.tsx": {
-    "mtime": 1797394595.3785727,
-    "seen": 1797394745.8166165,
-    "ast_hash": "0fdde00ebb633441780776cb3aa450ac",
+    "mtime": 1797408148.626006,
+    "seen": 1797408297.3670952,
+    "ast_hash": "e6f6cfcf0820ffa76cffb0ca0d3cfc71",
     "semantic_hash": ""
   },
   "web/src/app/(guru)/template.tsx": {

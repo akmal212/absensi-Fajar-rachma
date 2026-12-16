@@ -8,6 +8,7 @@ import { listPegawai, maskRekening } from "@/lib/repo/pegawai";
 import { hasGajiAccess, requireStaff } from "@/lib/session";
 import { fileUrl } from "@/lib/ui";
 import { PegawaiEditor, ResetPasswordBtn } from "./editor";
+import { BilahHapusMassal, HapusBtn, PilihBaris } from "./hapus";
 
 export const metadata: Metadata = { title: "Pegawai" };
 
@@ -47,9 +48,11 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
         </label>
         <button className={btnGhost}>Cari</button>
       </form>
+      {yayasan && <BilahHapusMassal idsSemua={all.filter((x) => x.role !== "yayasan" && x.id !== me.id).map((x) => x.id)} />}
       <Table empty={list.length === 0}>
         <thead>
           <tr>
+            {yayasan && <th className={th}></th>}
             <th className={th}>Nama</th>
             <th className={th}>ID</th>
             <th className={th}>Role</th>
@@ -63,6 +66,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
         <tbody>
           {list.map((p) => (
             <tr key={p.id} className={p.aktif ? "" : "opacity-60"}>
+              {yayasan && <td className={td}>{p.id !== me.id && <PilihBaris id={p.id} nama={p.nama} />}</td>}
               <td className={td}>
                 <div className="flex items-center gap-2.5">
                   <Avatar name={p.nama} src={fileUrl(p.foto_profil)} size={34} />
@@ -94,6 +98,7 @@ export default async function PegawaiPage({ searchParams }: { searchParams: Prom
                       }}
                     />
                     <ResetPasswordBtn id={p.id} nama={p.nama} />
+                    {yayasan && p.id !== me.id && <HapusBtn id={p.id} nama={p.nama} />}
                   </div>
                 ) : (
                   <span className="text-xs text-muted">Hanya yayasan</span>

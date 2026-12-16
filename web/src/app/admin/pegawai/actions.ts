@@ -2,9 +2,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/components/ui/form";
+import { db, newId } from "@/lib/db";
 import { audit } from "@/lib/repo/audit";
-import { createPegawai, getPegawai, listPegawai, maskRekening, PASS_DEFAULT, updatePegawai } from "@/lib/repo/pegawai";
-import { actionStaff, hasGajiAccess } from "@/lib/session";
+import { commands, listPerangkat, type Command } from "@/lib/repo/perangkat";
+import { createPegawai, getPegawai, listPegawai, maskRekening, PASS_DEFAULT, updatePegawai, verifyPassword } from "@/lib/repo/pegawai";
+import { actionStaff, actionYayasan, hasGajiAccess } from "@/lib/session";
 
 const admin = actionStaff;
 
@@ -73,4 +75,71 @@ export async function resetPassword(id: string) {
   await audit(me, "Reset password", `${p.nama} (${id})`, null, "Password kembali ke ID");
   revalidatePath("/admin/pegawai");
   return { ok: `Password ${p.nama} direset menjadi ID-nya.` };
+}
+
+const salah = new Map<string, { n: number; sampai: number }>();
+
+/** Tab yang menyimpan data per pegawai lewat kolom pegawai_id. */
+const TAB_PEGAWAI = ["Absensi", "Izin", "Gaji", "Notifikasi", "LogDevice"] as const;
+
+/**
+ * Hapus permanen pegawai beserta seluruh barisnya di Absensi, Izin, Gaji, Notifikasi, LogDevice.
+ * Khusus yayasan dan wajib password akun yayasan yang sedang login. Akun sendiri tidak pernah ikut terhapus.
+ * AuditLog dan file di Drive dibiarkan.
+ */
+export async function hapusPegawai(ids: string[], password: string): Promise<{ ok?: string; error?: string }> {
+  const me = await actionYayasan();
+  const g = salah.get(me.id);
+  if (g && g.n >= 5 && g.sampai > Date.now()) return { error: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi." };
+  if (!password) return { error: "Masukkan password akunmu." };
+  if (!(await verifyPassword(me, password))) {
+    const n = (g && g.sampai > Date.now() ? g.n : 0) + 1;
+    salah.set(me.id, { n, sampai: Date.now() + 10 * 60_000 });
+    await audit(me, "Gagal hapus pegawai", me.nama, null, "password salah");
+    return { error: "Password salah." };
+  }
+  salah.delete(me.id);
+
+  const pilih = new Set(ids.filter((i) => i && i !== me.id));
+  const all = await listPegawai({ fresh: true });
+  const target = all.filter((p) => pilih.has(p.id));
+  if (!target.length) return { error: "Tidak ada pegawai yang bisa dihapus (akunmu sendiri tidak ikut dihapus)." };
+  const sisaYayasan = all.filter((p) => p.aktif && p.role === "yayasan" && !pilih.has(p.id));
+  if (!sisaYayasan.length) return { error: "Minimal satu akun yayasan aktif harus tersisa." };
+  const targetIds = new Set(target.map((p) => p.id));
+
+  // 1) Data turunan dulu, 2) baris Pegawai terakhir: kalau gagal di tengah, tidak ada data yatim tanpa induk.
+  const terhapus: Record<string, number> = {};
+  for (const tab of TAB_PEGAWAI) {
+    const rows = (await db.all(tab, { fresh: true })).filter((r) => targetIds.has(r.pegawai_id));
+    if (rows.length) await db.deleteRows(tab, rows.map((r) => r._row));
+    terhapus[tab] = rows.length;
+  }
+
+  // Template sidik jari di sensor ikut dihapus lewat antrean perintah (gagal antre tidak membatalkan hapus).
+  try {
+    const perangkat = await listPerangkat(true);
+    for (const d of perangkat) {
+      const hapusFinger = target.filter((p) => p.device_id === d.device_id && p.finger_id !== "");
+      if (!hapusFinger.length) continue;
+      const q: Command[] = [
+        ...commands(d),
+        ...hapusFinger.map((p) => ({ id: newId("C"), cmd: "delete" as const, finger_id: Number(p.finger_id), pegawai_id: p.id, nama: p.nama })),
+      ];
+      await db.update("Perangkat", d._row, { perintah: JSON.stringify(q) });
+    }
+  } catch {
+    /* abaikan */
+  }
+
+  await db.deleteRows("Pegawai", target.map((p) => p._row));
+  await audit(
+    me,
+    "Hapus pegawai",
+    target.length === 1 ? `${target[0].nama} (${target[0].id})` : `${target.length} pegawai`,
+    target.map((p) => `${p.nama} (${p.id_login}, ${p.role})`).join("; "),
+    terhapus,
+  );
+  revalidatePath("/admin", "layout");
+  return { ok: `${target.length} pegawai dihapus beserta data absensi, izin, gaji, dan notifikasinya.` };
 }

@@ -1,6 +1,6 @@
 // Logika murni (tanpa akses database) untuk import pegawai dari CSV.
 
-export const IMPORT_COLUMNS = ["id_login", "nama", "jabatan", "email_notifikasi", "bank", "no_rekening", "nama_pemilik_rekening", "role", "finger_id"] as const;
+export const IMPORT_COLUMNS = ["id_login", "nama", "jabatan", "email_notifikasi", "bank", "no_rekening", "nama_pemilik_rekening", "role", "finger_id", "gaji_pokok", "tunjangan"] as const;
 export const MAX_ROWS = 500;
 
 /** Parser CSV: mendukung tanda kutip, BOM, pemisah koma / titik koma / tab (Excel Indonesia memakai titik koma). */
@@ -46,9 +46,18 @@ export type ImportRow = {
 };
 
 const norm = (h: string) => h.trim().toLowerCase().replace(/[\s-]+/g, "_");
-const ALIAS: Record<string, string> = { id: "id_login", nip: "id_login", id_pegawai: "id_login", no_rek: "no_rekening", norek: "no_rekening", email: "email_notifikasi", pemilik_rekening: "nama_pemilik_rekening", atas_nama: "nama_pemilik_rekening" };
+const ALIAS: Record<string, string> = { id: "id_login", nip: "id_login", id_pegawai: "id_login", no_rek: "no_rekening", norek: "no_rekening", email: "email_notifikasi", pemilik_rekening: "nama_pemilik_rekening", atas_nama: "nama_pemilik_rekening", gaji: "gaji_pokok", pokok: "gaji_pokok", tunj: "tunjangan" };
 
-export function validateImport(rows: string[][], existingIds: Set<string>, existingFingers: Set<string>) {
+/** Nama dibandingkan tanpa beda huruf besar/kecil dan spasi ganda. */
+export const normNama = (n: string) => n.trim().toLowerCase().replace(/\s+/g, " ");
+
+/** "Rp 1.145.000" / "1145000" → "1145000"; selain itu null. Kosong → "". */
+const angka = (v: string) => {
+  const s = v.replace(/rp|\s|\./gi, "");
+  return s === "" ? "" : /^\d{1,10}$/.test(s) ? s : null;
+};
+
+export function validateImport(rows: string[][], existingIds: Set<string>, existingFingers: Set<string>, existingNames: Set<string> = new Set()) {
   if (!rows.length) return { error: "File kosong." } as const;
   const head = rows[0].map((h) => ALIAS[norm(h)] ?? norm(h));
   if (!head.includes("id_login") || !head.includes("nama")) return { error: 'Baris pertama harus berisi judul kolom, minimal "id" dan "nama". Unduh contoh file di halaman ini.' } as const;
@@ -58,9 +67,10 @@ export function validateImport(rows: string[][], existingIds: Set<string>, exist
 
   const seen = new Set<string>();
   const fingers = new Set(existingFingers);
+  const names = new Set(existingNames);
   const out: ImportRow[] = body.map((cells, i) => {
     const raw = Object.fromEntries(IMPORT_COLUMNS.map((c) => [c, (cells[head.indexOf(c)] ?? "").trim()])) as ImportRow["data"];
-    const d = { ...raw, no_rekening: raw.no_rekening.replace(/[\s.-]/g, ""), role: raw.role.toLowerCase() || "guru", email_notifikasi: raw.email_notifikasi.toLowerCase() };
+    const d = { ...raw, gaji_pokok: angka(raw.gaji_pokok) ?? raw.gaji_pokok, tunjangan: angka(raw.tunjangan) ?? raw.tunjangan, no_rekening: raw.no_rekening.replace(/[\s.-]/g, ""), role: raw.role.toLowerCase() || "guru", email_notifikasi: raw.email_notifikasi.toLowerCase() };
     const r = (status: ImportRow["status"], pesan = ""): ImportRow => ({ line: i + 2, status, pesan, data: d });
 
     if (!d.id_login && !d.nama) return r("lewati", "Baris kosong");
@@ -74,11 +84,15 @@ export function validateImport(rows: string[][], existingIds: Set<string>, exist
     if (!["guru", "admin", "yayasan"].includes(d.role)) return r("error", 'Role harus "guru", "admin" atau "yayasan"');
     if (d.email_notifikasi && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email_notifikasi)) return r("error", "Email tidak valid");
     if (d.no_rekening && !/^\d{5,20}$/.test(d.no_rekening)) return r("error", "No. rekening harus 5–20 digit angka");
+    if (angka(raw.gaji_pokok) === null) return r("error", "Gaji pokok harus angka (contoh 1145000)");
+    if (angka(raw.tunjangan) === null) return r("error", "Tunjangan harus angka (contoh 150000)");
     if (d.finger_id && !/^\d{1,3}$/.test(d.finger_id)) return r("error", "Finger ID harus angka 0–161");
     if (d.finger_id && fingers.has(d.finger_id)) return r("error", `Finger ID ${d.finger_id} sudah dipakai`);
     if (existingIds.has(d.id_login)) return r("lewati", "ID sudah terdaftar (tidak diubah)");
     if (seen.has(d.id_login)) return r("error", "ID dobel di dalam file");
+    if (names.has(normNama(d.nama))) return r("error", "Nama sudah terdaftar (atau dobel di file). Hapus data lama dulu bila ingin mengganti ID.");
     seen.add(d.id_login);
+    names.add(normNama(d.nama));
     if (d.finger_id) fingers.add(d.finger_id);
     return r("baru");
   });
@@ -89,8 +103,8 @@ export const TEMPLATE_CSV =
   "\uFEFF" +
   [
     IMPORT_COLUMNS.join(";").replace("id_login", "id"),
-    "198701012010011001;Budi Santoso;Guru Matematika;budi@gmail.com;BRI;123456789012;Budi Santoso;guru;",
-    "199003152015022002;Siti Aminah;Guru Bahasa Indonesia;;BCA;9876543210;Siti Aminah;guru;",
-    "199512202020121003;Andi Wijaya;Tata Usaha;;Mandiri;;;guru;",
+    "100112;Budi Santoso;Guru Matematika;budi@gmail.com;BRI;123456789012;Budi Santoso;guru;;1200000;150000",
+    "100129;Siti Aminah;Guru Bahasa Indonesia;;BCA;9876543210;Siti Aminah;guru;;1000000;",
+    "100147;Andi Wijaya;Tata Usaha;;Mandiri;;;admin;;960000;175000",
   ].join("\r\n") +
   "\r\n";

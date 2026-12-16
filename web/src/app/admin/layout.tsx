@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Menu, Smartphone } from "lucide-react";
 import { KunciKembali } from "@/components/admin/area-lock";
 import { AdminNav } from "@/components/admin/nav";
@@ -8,12 +7,12 @@ import { Avatar } from "@/components/ui/avatar";
 import { DisplayIcons } from "@/components/ui/display-toggles";
 import { listIzin } from "@/lib/repo/izin";
 import { getBranding } from "@/lib/repo/settings";
-import { hasGajiAccess, mustChangePassword, requireStaff } from "@/lib/session";
+import { PasswordBanner } from "@/components/password-banner";
+import { hasGajiAccess, requireStaff } from "@/lib/session";
 import { fileUrl } from "@/lib/ui";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const me = await requireStaff();
-  if (mustChangePassword(me)) redirect("/ganti-password");
   const gajiTerbuka = await hasGajiAccess(me);
   const [b, menunggu] = await Promise.all([getBranding(), listIzin({ status: "Menunggu" })]);
   const badges = { "/admin/izin": menunggu.length };
@@ -66,7 +65,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </nav>
       </details>
 
-      <main className="min-w-0 flex-1 p-4 lg:p-8">{children}</main>
+      <main className="min-w-0 flex-1 p-4 lg:p-8">
+        {!me.password_hash && <PasswordBanner className="mb-4" />}
+        {children}
+      </main>
     </div>
   );
 }
