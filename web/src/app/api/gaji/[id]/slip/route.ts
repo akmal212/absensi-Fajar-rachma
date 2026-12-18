@@ -2,7 +2,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { readFile } from "@/lib/files";
 import { renderSlip } from "@/lib/pdf/slip";
-import { listGaji } from "@/lib/repo/gaji";
+import { gajiTerkirim, listGaji } from "@/lib/repo/gaji";
 import { getPegawai } from "@/lib/repo/pegawai";
 import { getSettings, listUnit, settingsFor } from "@/lib/repo/settings";
 import { apiUser, handle, hasGajiAccess, HttpError, isStaff } from "@/lib/session";
@@ -14,7 +14,9 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
   const { id } = await ctx.params;
   const g = (await listGaji()).find((x) => x.id === id);
   if (!g) throw new HttpError(404, "Data gaji tidak ditemukan");
-  if (g.pegawai_id !== me.id) {
+  if (g.pegawai_id === me.id) {
+    if (!gajiTerkirim(g)) throw new HttpError(403, "Gaji belum dikirim yayasan");
+  } else {
     if (!isStaff(me)) throw new HttpError(403, "Bukan slip milikmu");
     if (!(await hasGajiAccess(me))) throw new HttpError(403, "Bagian gaji terkunci. Masukkan password yayasan di halaman Gaji.");
   }

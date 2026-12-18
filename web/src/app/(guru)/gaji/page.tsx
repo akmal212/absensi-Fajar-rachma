@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, Landmark } from "lucide-react";
+import { Download, Landmark, Lock } from "lucide-react";
 import { BackHeader } from "@/components/guru/back-header";
 import { Badge } from "@/components/ui/badge";
-import { listGaji, money } from "@/lib/repo/gaji";
+import { gajiTerkirim, listGaji, money } from "@/lib/repo/gaji";
 import { maskRekening } from "@/lib/repo/pegawai";
 import { requireUser } from "@/lib/session";
 import { formatPeriode, formatTanggal, rupiah } from "@/lib/time";
@@ -37,7 +37,18 @@ export default async function GajiPage() {
 
         <ul className="space-y-2">
           {list.length === 0 && <li className="card p-6 text-center text-sm text-muted">Belum ada data gaji.</li>}
-          {list.map((g) => (
+          {list.map((g) => !gajiTerkirim(g) ? (
+            <li key={g.id} className="card flex items-center gap-3 p-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-muted">
+                <Lock className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{formatPeriode(g.periode)}</p>
+                <p className="text-xs text-muted">Gaji akan tampil setelah dikirim yayasan.</p>
+              </div>
+              <Badge>Belum dikirim</Badge>
+            </li>
+          ) : (
             <li key={g.id} className="card p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-semibold">{formatPeriode(g.periode)}</p>

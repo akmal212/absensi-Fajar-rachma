@@ -32,6 +32,9 @@ export const money = (v: string | number) => {
   return Number(n) || 0;
 };
 
+/** Gaji baru terlihat oleh pemiliknya setelah yayasan menandai "Sudah Ditransfer". */
+export const gajiTerkirim = (g: Pick<Gaji, "status">) => g.status === "Sudah Ditransfer";
+
 export const totalGaji = (g: Pick<Gaji, "gaji_pokok" | "tunjangan" | "potongan">) =>
   money(g.gaji_pokok) + money(g.tunjangan) - money(g.potongan);
 

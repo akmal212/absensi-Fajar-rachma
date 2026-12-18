@@ -6,7 +6,7 @@ import { DisplayIcons } from "@/components/ui/display-toggles";
 import { ActivityCard, QuickAction } from "@/components/guru/cards";
 import { LiveClock } from "@/components/guru/live-clock";
 import { getAbsensiHari } from "@/lib/repo/absensi";
-import { listGaji, money } from "@/lib/repo/gaji";
+import { gajiTerkirim, listGaji, money } from "@/lib/repo/gaji";
 import { listIzin } from "@/lib/repo/izin";
 import { unreadCount } from "@/lib/repo/notifikasi";
 import { getBranding, getSettings, isHariKerja, listUnit, settingsFor } from "@/lib/repo/settings";
@@ -30,7 +30,7 @@ export default async function Beranda() {
 
   const s = settingsFor(sg, await listUnit(sg), me.unit);
   const menunggu = izin.filter((i) => i.status === "Menunggu").length;
-  const gajiTerakhir = gaji[0];
+  const gajiTerakhir = gaji.find(gajiTerkirim);
   const hariKerja = isHariKerja(s, n.date, n.isoDay);
 
   const state = !today ? "masuk" : !today.jam_pulang ? "pulang" : "selesai";
@@ -142,7 +142,7 @@ export default async function Beranda() {
             title={gajiTerakhir ? rupiah(money(gajiTerakhir.total)) : "Belum ada"}
             color="#9A6BF2"
             icon={Wallet}
-            meta={gajiTerakhir ? (gajiTerakhir.status === "Sudah Ditransfer" ? "Sudah ditransfer" : "Diproses") : undefined}
+            meta={gajiTerakhir ? "Sudah ditransfer" : gaji.length ? "Menunggu yayasan" : undefined}
           />
           <ActivityCard href="/profil" kicker="Profil &" title="Rekening" color="#2DB36F" icon={UserRoundCog} meta={me.no_rekening ? undefined : "Belum diisi"} />
         </div>

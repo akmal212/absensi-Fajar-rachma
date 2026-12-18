@@ -1,3 +1,4 @@
+import { cekCron } from "@/lib/cron-auth";
 import { buffered } from "@/lib/db";
 import { runSync, syncIfDue } from "@/lib/sync";
 
@@ -10,10 +11,9 @@ export const maxDuration = 60;
  * Menghormati jeda SYNC_INTERVAL_MIN: panggilan yang terlalu rapat dilewati. `?force=1` mengabaikan jeda.
  */
 async function handle(req: Request) {
-  const secret = process.env.SYNC_SECRET || process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const nama = process.env.SYNC_SECRET ? "SYNC_SECRET" : "CRON_SECRET";
+  const tolak = cekCron(req, process.env.SYNC_SECRET || process.env.CRON_SECRET, nama);
+  if (tolak) return tolak;
   if (!buffered()) return Response.json({ ok: true, skipped: "buffer Neon belum aktif" });
   try {
     const force = new URL(req.url).searchParams.get("force") === "1";
