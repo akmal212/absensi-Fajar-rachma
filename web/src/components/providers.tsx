@@ -29,7 +29,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <MotionConfig reducedMotion={lite ? "always" : "user"} transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}>
         <LazyMotion features={domMax} strict>
           {children}
-          <Toaster position="top-center" closeButton duration={4000} />
+          <Toaster position="top-center" duration={3000} visibleToasts={3} />
         </LazyMotion>
       </MotionConfig>
     </ThemeProvider>
