@@ -53,7 +53,7 @@ export function ArsipPanel({ today, monthStart }: { today: string; monthStart: s
       {counts && (
         <div role="alertdialog" aria-label="Konfirmasi arsip" className="pop-in mt-4 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-500/15 p-3 text-sm">
           <p className="font-medium text-amber-900">
-            Kirim semua tab sebagai CSV ke email admin, lalu kosongkan log periode {dari} s/d {sampai}?
+            Kirim semua tab sebagai satu file Excel ke email admin, lalu kosongkan log periode {dari} s/d {sampai}?
           </p>
           <ul className="mt-1.5 text-amber-900/90">
             {Object.entries(counts).map(([t, n]) => (
