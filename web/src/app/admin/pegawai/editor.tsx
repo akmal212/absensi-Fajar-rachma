@@ -130,7 +130,7 @@ export function ResetPasswordBtn({ id, nama }: { id: string; nama: string }) {
           alert(r.error ?? r.ok);
         });
       }}
-      className="grid size-9 place-items-center rounded-lg hover:bg-amber-50 disabled:opacity-50"
+      className="grid size-9 place-items-center rounded-lg hover:bg-amber-50 dark:hover:bg-amber-500/15 disabled:opacity-50"
       aria-label={`Reset password ${nama}`}
       title="Reset password"
     >

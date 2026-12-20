@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import { MapPin } from "lucide-react";
+import { BilahPilih, PilihBaris, PilihProvider, PilihSemua } from "@/components/admin/pilih";
 import { btnGhost, inputSm, PageHead, Table, td, th } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/badge";
 import { listAbsensi } from "@/lib/repo/absensi";
@@ -8,6 +9,7 @@ import { listPegawai } from "@/lib/repo/pegawai";
 import { requireStaff } from "@/lib/session";
 import { formatTanggal, nowParts } from "@/lib/time";
 import { fileUrl } from "@/lib/ui";
+import { hapusAbsensi } from "./actions";
 import { AbsensiEditor } from "./editor";
 
 export const metadata: Metadata = { title: "Data Absensi" };
@@ -85,9 +87,16 @@ export default async function AdminAbsensi({ searchParams }: { searchParams: Pro
         <button className={btnGhost}>Terapkan</button>
       </form>
 
+      <PilihProvider ids={bisaEdit ? list.map((a) => a.id) : []}>
+      {bisaEdit && <BilahPilih aksi={hapusAbsensi} satuan="data absensi" />}
       <Table empty={list.length === 0}>
         <thead>
           <tr>
+            {bisaEdit && (
+              <th className={`${th} w-12`}>
+                <PilihSemua />
+              </th>
+            )}
             <th className={th}>Tanggal</th>
             <th className={th}>Nama</th>
             <th className={th}>Masuk</th>
@@ -100,6 +109,11 @@ export default async function AdminAbsensi({ searchParams }: { searchParams: Pro
         <tbody>
           {list.map((a) => (
             <tr key={a.id}>
+              {bisaEdit && (
+                <td className={`${td} w-12`}>
+                  <PilihBaris id={a.id} label={`absensi ${namaDari.get(a.pegawai_id) ?? a.nama} ${a.tanggal}`} />
+                </td>
+              )}
               <td className={`${td} whitespace-nowrap`}>{formatTanggal(a.tanggal)}</td>
               <td className={`${td} font-medium`}>{namaDari.get(a.pegawai_id) ?? a.nama}</td>
               <td className={td}>
@@ -143,6 +157,7 @@ export default async function AdminAbsensi({ searchParams }: { searchParams: Pro
           ))}
         </tbody>
       </Table>
+      </PilihProvider>
       <p className="mt-3 text-xs text-muted">{list.length} data. Foto juga tersimpan di Google Drive folder &quot;Foto Absensi&quot;.</p>
     </>
   );

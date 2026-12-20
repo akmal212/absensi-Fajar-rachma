@@ -47,7 +47,7 @@ export function KunciKembali() {
     <button
       disabled={pending}
       onClick={() => start(async () => void (await kunciGaji()))}
-      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-50 disabled:opacity-50"
+      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/15 disabled:opacity-50"
     >
       <LockKeyhole className="size-4" /> Kunci gaji &amp; pengaturan
     </button>

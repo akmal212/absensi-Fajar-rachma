@@ -114,7 +114,7 @@ export default async function Beranda() {
                 Check in
               </Link>
             ) : (
-              <Link href="/absen" prefetch={false} className="pressable rounded-full border-2 border-red-400 bg-surface px-5 py-2 text-sm font-semibold text-red-500 shadow-xs hover:bg-red-50">
+              <Link href="/absen" prefetch={false} className="pressable rounded-full border-2 border-red-400 bg-surface px-5 py-2 text-sm font-semibold text-red-500 shadow-xs hover:bg-red-50 dark:hover:bg-red-500/15">
                 Check out
               </Link>
             )}

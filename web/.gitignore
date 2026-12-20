@@ -46,3 +46,6 @@ next-env.d.ts
 
 # token simulator perangkat
 /scripts/.device.json
+
+# uji beban: berisi ID (=password) dan gaji
+scripts/loadtest/akun.csv

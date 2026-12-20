@@ -1,16 +1,19 @@
 "use client";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { Pencil, Plus } from "lucide-react";
+import { toast } from "sonner";
 import { Modal } from "@/components/admin/dialog";
 import { btnGhost, btnPrimary } from "@/components/admin/ui";
 import { Field, FormMsg, inputCls, SubmitBtn } from "@/components/ui/form";
-import { simpanAbsensi } from "./actions";
+import { hapusAbsensi, simpanAbsensi } from "./actions";
 
 type Rec = { id: string; pegawai_id: string; nama: string; tanggal: string; jam_masuk: string; jam_pulang: string; status_masuk: string; status_pulang: string; keterangan: string };
 
 export function AbsensiEditor({ rec, pegawai, date }: { rec?: Rec; pegawai: { id: string; nama: string }[]; date: string }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(simpanAbsensi, null);
+  const [hapusPending, startHapus] = useTransition();
+  const [galatHapus, setGalatHapus] = useState("");
   useEffect(() => {
     if (state?.ok) setOpen(false);
   }, [state]);
@@ -76,23 +79,34 @@ export function AbsensiEditor({ rec, pegawai, date }: { rec?: Rec; pegawai: { id
             <input name="keterangan" defaultValue={rec?.keterangan} className={inputCls} />
           </Field>
           <FormMsg state={state} />
+          {galatHapus && (
+            <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/15 dark:text-red-300">
+              {galatHapus}
+            </p>
+          )}
           <div className="flex gap-2 pt-1">
-            {rec && (
-              <button
-                name="hapus"
-                value="1"
-                formNoValidate
-                onClick={(e) => {
-                  if (!confirm(`Hapus absensi ${rec.nama} tanggal ${rec.tanggal}?`)) e.preventDefault();
-                }}
-                className={`${btnGhost} h-12 text-red-600 dark:text-red-300`}
-              >
-                Hapus
-              </button>
-            )}
             <SubmitBtn pending={pending} className="flex-1">
               Simpan
             </SubmitBtn>
+            {rec && (
+              <button
+                type="button"
+                disabled={hapusPending}
+                onClick={() => {
+                  if (!confirm(`Hapus permanen absensi ${rec.nama} tanggal ${rec.tanggal}?`)) return;
+                  setGalatHapus("");
+                  startHapus(async () => {
+                    const r = await hapusAbsensi([rec.id]);
+                    if (r.error) return setGalatHapus(r.error);
+                    toast.success(r.ok ?? "Terhapus");
+                    setOpen(false);
+                  });
+                }}
+                className={`${btnGhost} h-12 text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/15`}
+              >
+                {hapusPending ? "Menghapus…" : "Hapus"}
+              </button>
+            )}
           </div>
         </form>
       </Modal>

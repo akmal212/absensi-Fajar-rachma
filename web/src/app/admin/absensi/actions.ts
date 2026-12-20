@@ -21,7 +21,6 @@ const Koreksi = z.object({
   status_masuk: z.string().optional(),
   status_pulang: z.string().optional(),
   keterangan: z.string().max(300).optional(),
-  hapus: z.string().optional(),
 });
 
 const sec = (t: string) => (t && t.length === 5 ? `${t}:00` : t);
@@ -38,15 +37,6 @@ export async function simpanAbsensi(_: FormState, form: FormData): Promise<FormS
 
   const rows = await db.all("Absensi", { fresh: true });
   const existing = v.id ? rows.find((x) => x.id === v.id) : rows.find((x) => x.pegawai_id === p.id && x.tanggal === v.tanggal);
-
-  if (v.hapus === "1") {
-    if (!existing) return { error: "Data tidak ada" };
-    // Baris tidak dihapus fisik agar riwayat tetap ada di sheet; dikosongkan & ditandai.
-    await db.update("Absensi", existing._row, { id: "", keterangan: `DIHAPUS oleh ${me.nama}: ${existing.keterangan ?? ""}` });
-    await audit(me, "Hapus absensi", `${p.nama} ${v.tanggal}`, existing, null);
-    revalidatePath("/admin/absensi");
-    return { ok: "Data absensi dihapus." };
-  }
 
   if (!v.jam_masuk) return { error: "Jam masuk wajib diisi" };
   const jm = sec(v.jam_masuk);
@@ -73,4 +63,27 @@ export async function simpanAbsensi(_: FormState, form: FormData): Promise<FormS
   }
   revalidatePath("/admin/absensi");
   return { ok: "Tersimpan." };
+}
+
+/** Hapus permanen baris absensi (Neon + Sheet). Jejak tetap ada di AuditLog. Khusus yayasan. */
+export async function hapusAbsensi(ids: string[]): Promise<{ ok?: string; error?: string }> {
+  try {
+    const me = await admin();
+    const pilih = new Set(ids.filter(Boolean).slice(0, 500));
+    if (!pilih.size) return { error: "Tidak ada data yang dipilih." };
+    const rows = (await db.all("Absensi", { fresh: true })).filter((r) => r.id && pilih.has(r.id));
+    if (!rows.length) return { error: "Data tidak ditemukan (mungkin sudah terhapus). Muat ulang halaman." };
+    await db.deleteRows("Absensi", rows.map((r) => r._row));
+    await audit(
+      me,
+      "Hapus absensi",
+      rows.length === 1 ? `${rows[0].nama} ${rows[0].tanggal}` : `${rows.length} data absensi`,
+      rows.map((r) => `${r.nama} ${r.tanggal} masuk ${r.jam_masuk} pulang ${r.jam_pulang}`).join("; ").slice(0, 2000),
+      null,
+    );
+    revalidatePath("/admin", "layout");
+    return { ok: `${rows.length} data absensi dihapus.` };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Gagal menghapus absensi." };
+  }
 }

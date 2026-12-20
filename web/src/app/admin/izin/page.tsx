@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Paperclip } from "lucide-react";
+import { BilahPilih, PilihBaris, PilihProvider, PilihSemua } from "@/components/admin/pilih";
 import { PageHead, Table, td, th } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/badge";
 import { hariIzin, listIzin } from "@/lib/repo/izin";
 import { formatTanggal } from "@/lib/time";
 import { fileUrl, labelJenis } from "@/lib/ui";
+import { requireStaff } from "@/lib/session";
+import { hapusIzin } from "./actions";
 import { ProsesIzin } from "./proses";
 
 export const metadata: Metadata = { title: "Izin" };
@@ -12,6 +15,8 @@ export const metadata: Metadata = { title: "Izin" };
 const range = (a: string, b: string) => (b && b !== a ? `${formatTanggal(a)} – ${formatTanggal(b)}` : formatTanggal(a));
 
 export default async function AdminIzin() {
+  const me = await requireStaff();
+  const bisaHapus = me.role === "yayasan";
   const all = await listIzin();
   const wait = all.filter((i) => i.status === "Menunggu");
   const done = all.filter((i) => i.status !== "Menunggu");
@@ -50,9 +55,16 @@ export default async function AdminIzin() {
       )}
 
       <h2 className="mb-3 font-semibold">Riwayat</h2>
+      <PilihProvider ids={bisaHapus ? done.map((i) => i.id) : []}>
+      {bisaHapus && <BilahPilih aksi={hapusIzin} satuan="data izin" />}
       <Table empty={done.length === 0}>
         <thead>
           <tr>
+            {bisaHapus && (
+              <th className={`${th} w-12`}>
+                <PilihSemua />
+              </th>
+            )}
             <th className={th}>Nama</th>
             <th className={th}>Jenis</th>
             <th className={th}>Tanggal</th>
@@ -64,6 +76,11 @@ export default async function AdminIzin() {
         <tbody>
           {done.map((i) => (
             <tr key={i.id}>
+              {bisaHapus && (
+                <td className={`${td} w-12`}>
+                  <PilihBaris id={i.id} label={`izin ${i.nama} ${i.tgl_mulai}`} />
+                </td>
+              )}
               <td className={`${td} font-medium`}>{i.nama}</td>
               <td className={td}>{labelJenis(i.jenis)}</td>
               <td className={`${td} whitespace-nowrap`}>{range(i.tgl_mulai, i.tgl_selesai)}</td>
@@ -87,6 +104,7 @@ export default async function AdminIzin() {
           ))}
         </tbody>
       </Table>
+      </PilihProvider>
     </>
   );
 }

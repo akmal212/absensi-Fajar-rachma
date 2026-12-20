@@ -30,7 +30,7 @@ export function LiburPanel({ libur, today }: { libur: L[]; today: string }) {
       <button
         disabled={del}
         onClick={() => confirm(`Hapus libur ${l.keterangan} (${l.tanggal})?`) && start(async () => void (await hapusLibur(l.tanggal)))}
-        className="grid size-8 shrink-0 place-items-center rounded-lg text-red-600 dark:text-red-300 hover:bg-red-50 disabled:opacity-50"
+        className="grid size-8 shrink-0 place-items-center rounded-lg text-red-600 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/15 disabled:opacity-50"
         aria-label={`Hapus libur ${l.keterangan}`}
       >
         <Trash2 className="size-4" />
