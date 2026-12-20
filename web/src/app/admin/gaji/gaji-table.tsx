@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
-import { Check, Copy, FileDown, Pencil, Undo2 } from "lucide-react";
+import { Check, Copy, FileDown, Pencil, Search, Undo2, X } from "lucide-react";
 import { Modal } from "@/components/admin/dialog";
 import { btnGhost, btnPrimary, td, th } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/badge";
@@ -34,10 +34,18 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [edit, setEdit] = useState<GajiRow | null>(null);
   const [pay, setPay] = useState<string[] | null>(null);
-  const belum = rows.filter((r) => r.status !== "Sudah Ditransfer");
+  const [q, setQ] = useState("");
+  const kunci = q.trim().toLowerCase().replace(/\s+/g, " ");
+  const tampil = useMemo(
+    () => (kunci ? rows.filter((r) => `${r.nama} ${r.jabatan} ${r.unit} ${r.bank} ${r.no_rekening}`.toLowerCase().includes(kunci)) : rows),
+    [rows, kunci],
+  );
+  const belum = tampil.filter((r) => r.status !== "Sudah Ditransfer");
   const allSel = belum.length > 0 && belum.every((r) => sel.has(r.id));
   const selRows = useMemo(() => rows.filter((r) => sel.has(r.id)), [rows, sel]);
   const totalSel = selRows.reduce((a, r) => a + r.total, 0);
+  const tampilIds = new Set(tampil.map((r) => r.id));
+  const tersembunyi = selRows.filter((r) => !tampilIds.has(r.id)).length;
   const subtotal = useMemo(() => {
     const m = new Map<string, { n: number; total: number }>();
     for (const r of rows) {
@@ -55,7 +63,16 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
       else n.add(id);
       return n;
     });
-  const toggleAll = () => setSel(allSel ? new Set() : new Set(belum.map((r) => r.id)));
+  // Hanya menyentuh baris yang sedang tampil; pilihan lain (tersembunyi oleh pencarian) tidak berubah.
+  const toggleAll = () =>
+    setSel((s) => {
+      const n = new Set(s);
+      for (const r of belum) {
+        if (allSel) n.delete(r.id);
+        else n.add(r.id);
+      }
+      return n;
+    });
 
   return (
     <>
@@ -70,6 +87,30 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
         </ul>
       )}
 
+      <div className="relative mb-2">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Cari nama, jabatan, atau unit"
+          aria-label="Cari pegawai"
+          enterKeyHint="search"
+          autoComplete="off"
+          className={`${inputCls} h-12 pl-10 pr-11 md:h-10 [&::-webkit-search-cancel-button]:hidden`}
+        />
+        {q && (
+          <button type="button" onClick={() => setQ("")} aria-label="Hapus pencarian" className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-muted hover:bg-brand-50 md:size-8">
+            <X className="size-4" />
+          </button>
+        )}
+      </div>
+      {kunci && (
+        <p className="mb-2 text-xs text-muted" role="status">
+          Menampilkan {tampil.length} dari {rows.length}
+        </p>
+      )}
+
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <button onClick={toggleAll} disabled={!belum.length} className={`${btnGhost} h-12 md:h-10`}>
           {allSel ? "Batal pilih semua" : `Pilih semua belum dibayar (${belum.length})`}
@@ -77,12 +118,26 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
         <button disabled={!sel.size} onClick={() => setPay([...sel])} className={`${btnPrimary} hidden md:inline-flex`}>
           <Check className="size-4" /> Tandai sudah dibayar ({sel.size})
         </button>
-        {sel.size > 0 && <span className="hidden text-sm text-muted md:inline">Total dipilih: {rp(totalSel)}</span>}
+        {sel.size > 0 && (
+          <span className="hidden text-sm text-muted md:inline">
+            Total dipilih: {rp(totalSel)}
+            {tersembunyi > 0 && ` (${tersembunyi} tersembunyi oleh pencarian)`}
+          </span>
+        )}
       </div>
+
+      {kunci && tampil.length === 0 && (
+        <div className="card p-6 text-center text-sm text-muted">
+          Tidak ada hasil untuk “{q.trim()}”.{" "}
+          <button type="button" onClick={() => setQ("")} className="font-semibold text-brand-700 underline">
+            Hapus pencarian
+          </button>
+        </div>
+      )}
 
       {/* HP: kartu besar, mudah disentuh */}
       <ul className={`space-y-3 md:hidden ${sel.size ? "pb-32" : ""}`}>
-        {rows.map((r) => {
+        {tampil.map((r) => {
           const done = r.status === "Sudah Ditransfer";
           const dipilih = sel.has(r.id);
           return (
@@ -138,6 +193,7 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:hidden">
           <p className="mb-2 text-center text-sm">
             <b>{sel.size}</b> dipilih · Total <b className="tabular-nums">{rp(totalSel)}</b>
+            {tersembunyi > 0 && <span className="block text-xs text-muted">{tersembunyi} tersembunyi oleh pencarian</span>}
           </p>
           <button onClick={() => setPay([...sel])} className={`${btnPrimary} h-14 w-full text-base`}>
             <Check className="size-5" /> Tandai sudah dibayar
@@ -146,7 +202,7 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
       )}
 
       {/* PC: tabel */}
-      <div className="card hidden overflow-x-auto md:block">
+      <div className={`card hidden overflow-x-auto ${tampil.length ? "md:block" : ""}`}>
         <table className="w-full min-w-[900px] text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-line">
           <thead>
             <tr>
@@ -164,7 +220,7 @@ export function GajiTable({ rows }: { rows: GajiRow[] }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {tampil.map((r) => {
               const done = r.status === "Sudah Ditransfer";
               return (
                 <tr key={r.id} className={sel.has(r.id) ? "bg-brand-50" : ""}>
