@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uji Beban Absensi</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mut:#667085;--line:#e3e6ec;--acc:#2563eb;--ok:#16a34a;--bad:#dc2626;--warn:#d97706}
+@media(prefers-color-scheme:dark){:root{--bg:#10131a;--card:#181c26;--ink:#e8ebf2;--mut:#98a2b3;--line:#2a3040;--acc:#60a5fa;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:17px;margin:0}header span{color:var(--mut)}
+main{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px 20px;max-width:1500px;margin:auto}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.card h2{font-size:13px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.stop{background:var(--bad);border-color:var(--bad);color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+.scen{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.scen .top{display:flex;gap:8px;align-items:center}.scen .top b{flex:1}.scen small{color:var(--mut);display:block;margin:2px 0 0 24px}
+.scen .ps{margin:6px 0 0 24px;display:none}.scen.on .ps{display:block}
+.tag{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid}.tag.read{color:var(--ok)}.tag.write{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.kpi{background:var(--bg);border-radius:8px;padding:9px 11px}.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.kpi span{font-size:11px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+th{font-size:11px;color:var(--mut);font-weight:600}.bad{color:var(--bad)}.ok{color:var(--ok)}
+canvas{width:100%;height:210px;display:block}
+pre{margin:0;max-height:200px;overflow:auto;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--card));font-size:13px}
+.legend{font-size:12px;color:var(--mut);margin-top:4px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px}
+</style>
+</head>
+<body>
+<header><h1>Uji Beban Absensi</h1><span>Virtual user berjalan di komputer ini (Node), dashboard hanya menampilkan.</span></header>
+<main>
+<div>
+  <div class="card"><h2>Target & akun</h2>
+    <label>Base URL situs</label><input type="text" id="base" placeholder="https://nama-situs.vercel.app">
+    <label>File CSV akun (id jadi password default)</label>
+    <input type="file" id="csvFile" accept=".csv,.txt">
+    <label>atau path CSV (relatif ke folder tempat server dijalankan)</label>
+    <div class="row"><input type="text" id="csvPath" value="scripts/loadtest/akun.csv"><button id="loadPath" style="flex:0 0 auto">Muat</button></div>
+    <div id="users" class="legend">Belum ada akun dimuat.</div>
+    <label>Peran yang ikut</label>
+    <div><label style="display:inline"><input type="checkbox" id="roleGuru" checked> guru</label> &nbsp; <label style="display:inline"><input type="checkbox" id="roleAdmin"> admin (halaman guru berbeda)</label></div>
+    <label>Pakai berapa akun (0 = semua)</label><input type="number" id="nUsers" value="0" min="0">
+  </div>
+  <div class="card"><h2>Laju kedatangan</h2>
+    <div class="row"><div><label>Orang</label><input type="number" id="rate" value="10" min="0.01" step="any"></div>
+    <div><label>per</label><select id="mode"><option value="min">menit</option><option value="sec">detik</option></select></div></div>
+    <div class="row"><div><label>Durasi (detik)</label><input type="number" id="dur" value="60" min="1"></div>
+    <div><label>Ramp-up (detik)</label><input type="number" id="ramp" value="0" min="0"></div></div>
+    <div class="row"><div><label>Maks bersamaan</label><input type="number" id="maxc" value="50" min="1"></div>
+    <div><label>Maks total user (0 = bebas)</label><input type="number" id="maxu" value="0" min="0"></div></div>
+    <div class="legend">Akun dipakai bergiliran. Absen: tiap akun hanya bisa 2x per hari.</div>
+  </div>
+  <div class="card"><h2>Skenario</h2><div id="scens">Memuat…</div>
+    <div class="legend">Tambah skenario: taruh file .mjs di folder scenarios/ lalu <a href="#" id="reload">muat ulang daftar</a>.</div>
+  </div>
+  <div class="card warn" id="writeWarn" style="display:none">
+    <b>Skenario menulis data asli.</b> Absen membuat baris di Sheet “Absensi”, foto di Google Drive, dan data di Neon, lalu bisa memicu sync.
+    <label style="display:block;color:var(--ink)"><input type="checkbox" id="confirmWrite"> Saya paham dan data dummy ini boleh masuk.</label>
+  </div>
+  <div class="row"><button class="pri" id="start">Mulai</button><button id="dry">Dry run 1 user</button><button class="stop" id="stop" disabled>Stop</button></div>
+  <div id="msg" class="legend"></div>
+</div>
+
+<div>
+  <div class="card"><h2>Ringkasan <span id="state" style="float:right;text-transform:none;letter-spacing:0"></span></h2>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="card"><h2>Grafik per detik</h2><canvas id="cv" width="1000" height="210"></canvas>
+    <div class="legend"><i style="background:#2563eb"></i>p95 latensi (ms)<i style="background:#16a34a"></i>user aktif<i style="background:#dc2626"></i>request gagal</div>
+  </div>
+  <div class="card"><h2>Per langkah</h2>
+    <table><thead><tr><th>Langkah</th><th>Jumlah</th><th>Gagal</th><th>p50</th><th>p95</th><th>p99</th><th>maks</th><th>Status</th></tr></thead><tbody id="steps"></tbody></table>
+  </div>
+  <div class="card"><h2>Perkiraan pemakaian dari sisi tes</h2>
+    <div class="kpis" id="usage"></div>
+    <div class="legend">Angka resmi Vercel dan Neon tidak tersedia dari sini. Catat dulu halaman Usage Vercel (Function Invocations, Fast Data Transfer, Active CPU) dan Neon (Compute hours, Data transfer, Storage) sebelum tes, lalu catat lagi sesudahnya. Selisihnya = pemakaian tes. Dashboard Vercel/Neon biasanya telat beberapa menit.</div>
+  </div>
+  <div class="card"><h2>Error terbaru</h2><table><thead><tr><th>Jam</th><th>Akun</th><th>Skenario</th><th>Langkah</th><th>Status</th><th>ms</th></tr></thead><tbody id="errs"></tbody></table><pre id="errnote" class="legend"></pre></div>
+  <div class="card"><h2>Log</h2><pre id="log"></pre></div>
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let allUsers = [], scenarios = [], running = false;
+const store = JSON.parse(localStorage.getItem("lt") || "{}");
+if (store.base) $("base").value = store.base;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", body: JSON.stringify(body) } : {});
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+}
+function setUsers(list) {
+  allUsers = list;
+  const g = list.filter((u) => u.role === "guru").length;
+  $("users").textContent = `${list.length} akun dimuat (${g} guru, ${list.length - g} lainnya).`;
+}
+$("csvFile").onchange = async (e) => { try { setUsers(await api("/api/users", { csv: await e.target.files[0].text() })); } catch (x) { $("msg").textContent = x.message; } };
+$("loadPath").onclick = async () => { try { setUsers(await api("/api/users", { path: $("csvPath").value })); } catch (x) { $("msg").textContent = x.message; } };
+
+async function loadScens() {
+  scenarios = await api("/api/scenarios");
+  $("scens").innerHTML = "";
+  for (const s of scenarios) {
+    const d = document.createElement("div"); d.className = "scen"; d.dataset.id = s.id;
+    d.innerHTML = `<div class="top"><input type="checkbox" class="chk"><b>${s.label}</b><span class="tag ${s.risk}">${s.risk === "write" ? "menulis" : "baca"}</span>
+      <input type="number" class="w" value="1" min="1" style="width:56px" title="bobot"></div><small>${s.description}</small>
+      <div class="ps">${(s.params || []).map((p) => `<label>${p.label}${p.required ? " *" : ""}</label><input type="${p.type === "number" ? "number" : "text"}" step="any" data-k="${p.key}" value="${store.params?.[p.key] ?? p.default ?? ""}">`).join("")}</div>`;
+    d.querySelector(".chk").onchange = (e) => { d.classList.toggle("on", e.target.checked); warn(); };
+    if (store.sel?.includes(s.id)) { d.querySelector(".chk").checked = true; d.classList.add("on"); }
+    $("scens").appendChild(d);
+  }
+  warn();
+}
+function selected() { return [...document.querySelectorAll(".scen.on")].map((d) => ({ id: d.dataset.id, weight: +d.querySelector(".w").value })); }
+function warn() { $("writeWarn").style.display = selected().some((s) => scenarios.find((x) => x.id === s.id)?.risk === "write") ? "" : "none"; }
+$("reload").onclick = (e) => { e.preventDefault(); loadScens(); };
+
+function build(dry) {
+  const roles = [$("roleGuru").checked && "guru", $("roleAdmin").checked && "admin"].filter(Boolean);
+  let users = allUsers.filter((u) => roles.includes(u.role));
+  const n = +$("nUsers").value; if (n > 0) users = users.slice(0, n);
+  const params = {}; document.querySelectorAll(".scen.on [data-k]").forEach((i) => (params[i.dataset.k] = i.value));
+  const sel = selected();
+  localStorage.setItem("lt", JSON.stringify({ base: $("base").value, params, sel: sel.map((s) => s.id) }));
+  return { baseUrl: $("base").value.trim(), users, params, scenarios: sel, mode: $("mode").value, rate: +$("rate").value, durationSec: +$("dur").value, rampSec: +$("ramp").value, maxConcurrent: +$("maxc").value, maxUsers: +$("maxu").value, dryRun: dry };
+}
+async function start(dry) {
+  $("msg").textContent = "";
+  const cfg = build(dry);
+  const writes = cfg.scenarios.some((s) => scenarios.find((x) => x.id === s.id)?.risk === "write");
+  if (writes && !$("confirmWrite").checked) { $("msg").textContent = "Centang konfirmasi menulis data dulu."; return; }
+  if (!dry && /vercel\.app|\.com|\.id/.test(cfg.baseUrl) && !confirm(`Mulai tes ke ${cfg.baseUrl}?`)) return;
+  try { await api("/api/start", cfg); } catch (x) { $("msg").textContent = x.message; }
+}
+$("start").onclick = () => start(false);
+$("dry").onclick = () => start(true);
+$("stop").onclick = () => api("/api/stop", {});
+
+const fmt = (n) => (n ?? 0).toLocaleString("id-ID");
+const kb = (b) => b > 1048576 ? (b / 1048576).toFixed(2) + " MB" : (b / 1024).toFixed(1) + " KB";
+function render(s) {
+  if (!s) return;
+  const t = s.totals;
+  const k = (l, v, c = "") => `<div class="kpi"><b class="${c}">${v}</b><span>${l}</span></div>`;
+  $("kpis").innerHTML = k("Waktu berjalan", s.elapsed + " dtk") + k("User mulai", fmt(t.started)) + k("Aktif", fmt(t.active)) + k("Selesai", fmt(t.finished)) +
+    k("User sukses", fmt(t.okUsers), "ok") + k("User ada gagal", fmt(t.failUsers), t.failUsers ? "bad" : "") + k("Dilewati (penuh)", fmt(t.dropped), t.dropped ? "bad" : "") + k("Request", fmt(t.reqs));
+  $("usage").innerHTML = k("Request ke situs", fmt(t.reqs)) + k("Data diterima", kb(t.bytesIn)) + k("Data dikirim", kb(t.bytesOut)) +
+    k("Total waktu respon", (t.ms / 1000).toFixed(1) + " dtk") + k("Rata-rata / request", t.reqs ? Math.round(t.ms / t.reqs) + " ms" : "-");
+  $("steps").innerHTML = Object.entries(s.steps).map(([n, v]) => `<tr><td>${n}</td><td>${fmt(v.n)}</td><td class="${v.fail ? "bad" : ""}">${v.fail}</td><td>${v.p50}</td><td>${v.p95}</td><td>${v.p99}</td><td>${v.max}</td><td>${Object.entries(v.status).map(([a, b]) => `${a}×${b}`).join(" ")}</td></tr>`).join("");
+  $("errs").innerHTML = s.errors.slice(0, 25).map((e) => `<tr><td>${e.at}</td><td>${e.user}</td><td>${e.scen}</td><td>${e.step}</td><td class="bad">${e.status}</td><td>${e.ms}</td></tr>`).join("");
+  $("errnote").textContent = s.errors[0]?.note ? "Catatan terbaru: " + s.errors[0].note : "";
+  chart(s.timeline);
+}
+function chart(tl) {
+  const cv = $("cv"), c = cv.getContext("2d"), W = (cv.width = cv.clientWidth * devicePixelRatio), H = (cv.height = 210 * devicePixelRatio);
+  c.clearRect(0, 0, W, H); if (tl.length < 2) return;
+  const css = getComputedStyle(document.body), line = css.getPropertyValue("--line"), mut = css.getPropertyValue("--mut");
+  const P = 34 * devicePixelRatio, w = W - P - 8, h = H - 22 * devicePixelRatio;
+  const mx1 = Math.max(100, ...tl.map((p) => p.p95)), mx2 = Math.max(5, ...tl.map((p) => p.active), ...tl.map((p) => p.errs));
+  const X = (i) => P + (i / (tl.length - 1)) * w;
+  c.font = `${11 * devicePixelRatio}px system-ui`; c.fillStyle = mut; c.strokeStyle = line; c.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const y = 6 + (h - 6) * (i / 4); c.beginPath(); c.moveTo(P, y); c.lineTo(W - 8, y); c.stroke(); c.fillText(Math.round(mx1 * (1 - i / 4)), 2, y + 4); }
+  const bw = Math.max(2, w / tl.length * 0.6); c.fillStyle = "#dc2626";
+  tl.forEach((p, i) => { const bh = (p.errs / mx2) * (h - 6); c.fillRect(X(i) - bw / 2, h - bh, bw, bh); });
+  const path = (key, mx, col) => { c.strokeStyle = col; c.lineWidth = 2 * devicePixelRatio; c.beginPath(); tl.forEach((p, i) => { const y = h - (p[key] / mx) * (h - 6); i ? c.lineTo(X(i), y) : c.moveTo(X(i), y); }); c.stroke(); };
+  path("active", mx2, "#16a34a"); path("p95", mx1, "#2563eb");
+}
+function setRun(r) { running = r; $("start").disabled = $("dry").disabled = r; $("stop").disabled = !r; $("state").textContent = r ? "● berjalan" : "○ diam"; }
+
+const es = new EventSource("/api/events");
+es.addEventListener("state", (e) => { const d = JSON.parse(e.data); setRun(d.running); render(d.snap); $("log").textContent = d.logs.join("\n"); });
+es.addEventListener("snapshot", (e) => { setRun(true); render(JSON.parse(e.data)); });
+es.addEventListener("log", (e) => { const l = $("log"); l.textContent += (l.textContent ? "\n" : "") + JSON.parse(e.data); l.scrollTop = l.scrollHeight; });
+es.addEventListener("done", () => setRun(false));
+loadScens();
+$("loadPath").click();
+</script>
+</body>
+</html>
