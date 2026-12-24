@@ -330,6 +330,30 @@ export async function simpanKas(form: FormData): Promise<Hasil> {
   });
 }
 
+const zUbahKas = z
+  .array(zKas.pick({ id: true, jenis: true, keterangan: true, nominal: true }).extend({ tanggal: zTanggal.optional() }))
+  .min(1)
+  .max(500);
+
+/** Simpan hasil edit tabel kas (mirip Excel). Semua baris diperiksa dulu sebelum ada yang ditulis. */
+export async function ubahKas(input: z.input<typeof zUbahKas>): Promise<Hasil> {
+  return jalankan(async (me) => {
+    const v = zUbahKas.parse(input);
+    const semua = new Map((await listKas({}, { fresh: true })).map((k) => [k.id, k]));
+    const siap = v.map((p) => {
+      const lama = semua.get(p.id);
+      if (!lama) throw new Error("Transaksi berubah. Muat ulang halaman.");
+      if (lama.pasangan_id) throw new Error("Pindah saldo tidak bisa diubah. Hapus lalu buat lagi.");
+      return { lama, baru: { tanggal: p.tanggal ?? lama.tanggal, jenis: p.jenis, keterangan: p.keterangan, nominal: p.nominal } };
+    });
+    for (const { lama, baru } of siap) {
+      await db.update("KasPmb", lama._row, baru);
+      await audit(me, "Ubah kas", `${NAMA_POS[lama.pos]} ${labelTahun(lama.tahun)}`, `${lama.tanggal} ${lama.jenis} ${lama.keterangan} ${rupiah(lama.nominal)}`, `${baru.tanggal} ${baru.jenis} ${baru.keterangan} ${rupiah(baru.nominal)}`);
+    }
+    return { ok: `${siap.length} transaksi diperbarui.` };
+  });
+}
+
 const zPindah = z.object({ tahun: zTahun, ke_tahun: zTahun, tanggal: zTanggal, dari: zPosKas, ke: zPosKas, nominal: z.number().int().positive("Nominal harus lebih dari 0").max(10_000_000_000), keterangan: z.string().trim().max(200) });
 
 export async function pindahSaldo(input: z.input<typeof zPindah>): Promise<Hasil> {

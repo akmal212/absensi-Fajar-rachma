@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Banknote, Search } from "lucide-react";
 import { Modal } from "@/components/admin/dialog";
 import { BilahPilih, PilihBaris, PilihProvider } from "@/components/admin/pilih";
@@ -10,6 +10,7 @@ import { jumlah, KATEGORI, NAMA_KATEGORI, NAMA_POS, POS, type Kategori, type Nom
 import { formatTanggal, rupiah } from "@/lib/time";
 import { batalkanBayar, catatBayar, hapusMurid, statusMurid, ubahMurid } from "../actions";
 import { Galat, InputRp, useAksi } from "../bantu";
+import { InputSel, KepalaKolom, useLebarKolom, useLembar, type Kolom } from "../lembar";
 
 export type MuridBaris = {
   id: string;
@@ -27,53 +28,48 @@ export type MuridBaris = {
   status: "Aktif" | "Mundur";
   bayar: { id: string; no: string; tanggal: string; total: number; metode: string; status: string; alasan: string }[];
 };
-type Ubahan = { nama?: string; nominal?: Partial<Nominal> };
 
-const sel = "h-9 w-full min-w-0 bg-transparent px-1.5 text-[13px] outline-none focus:bg-brand-50 focus:ring-2 focus:ring-inset focus:ring-brand";
+const KOLOM: Kolom[] = [{ kunci: "nama", jenis: "teks" }, ...POS.map((p) => ({ kunci: p, jenis: "angka" as const }))];
 const kotak = "border border-line p-0";
 const kepala = `border border-line bg-surface-2 px-1.5 py-2 text-xs font-semibold whitespace-nowrap`;
 
 export function MuridGrid({ rows, hariIni }: { rows: MuridBaris[]; hariIni: string }) {
   const [cari, setCari] = useState("");
   const [belum, setBelum] = useState(false);
-  const [ubah, setUbah] = useState<Record<string, Ubahan>>({});
   const [alasan, setAlasan] = useState("");
   const [buka, setBuka] = useState("");
-  const wadah = useRef<HTMLDivElement>(null);
   const { pending, error, jalan, setError } = useAksi();
 
   const tampil = useMemo(() => rows.filter((m) => m.nama.toLowerCase().includes(cari.toLowerCase().trim()) && (!belum || (m.status === "Aktif" && m.dibayar < m.total))), [rows, cari, belum]);
   const detail = rows.find((m) => m.id === buka);
-  const n = Object.keys(ubah).length;
-  const adaNominal = Object.values(ubah).some((u) => u.nominal);
+  const perId = useMemo(() => new Map(rows.map((m) => [m.id, m])), [rows]);
+  const l = useLembar({
+    baris: useMemo(() => KATEGORI.flatMap((k) => tampil.filter((m) => m.kategori === k).map((m) => m.id)), [tampil]),
+    kolom: KOLOM,
+    asli: (id, kol) => {
+      const m = perId.get(id);
+      return m && (kol === "nama" ? m.nama : String(m.tagihan[kol as Pos]));
+    },
+  });
+  // Lebar awal kolom nama mengikuti nama terpanjang (kira-kira 7px per huruf).
+  const k = useLebarKolom("lebar-murid-pmb", { pilih: 36, no: 32, nama: Math.min(340, Math.max(120, 22 + 7 * Math.max(...rows.map((m) => m.nama.length)))), ...Object.fromEntries(POS.map((p) => [p, 84])), jumlah: 90, sisa: 84, aksi: 60 }, l.wadah);
+  const ubahan = Object.entries(l.ubah).filter(([id]) => perId.has(id));
+  const n = ubahan.length;
+  const adaNominal = ubahan.some(([, u]) => POS.some((p) => u[p] !== undefined));
+  const tagihan = (m: MuridBaris) => Object.fromEntries(POS.map((p) => [p, Number(l.nilai(m.id, p))])) as Nominal;
 
-  function set(m: MuridBaris, u: Ubahan) {
-    setUbah((s) => {
-      const x: Ubahan = { ...s[m.id], ...u, nominal: { ...s[m.id]?.nominal, ...u.nominal } };
-      for (const p of POS) if (x.nominal![p] === m.tagihan[p]) delete x.nominal![p];
-      if (!Object.keys(x.nominal!).length) delete x.nominal;
-      if (x.nama === m.nama) delete x.nama;
-      const out = { ...s, [m.id]: x };
-      if (!Object.keys(x).length) delete out[m.id];
-      return out;
-    });
-  }
-  /** Enter / panah pindah baris, seperti Excel. */
-  function tombol(e: React.KeyboardEvent<HTMLInputElement>) {
-    const arah = e.key === "Enter" || e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-    if (!arah) return;
-    e.preventDefault();
-    const kol = e.currentTarget.dataset.kol;
-    const semua = [...(wadah.current?.querySelectorAll<HTMLInputElement>(`input[data-kol="${kol}"]`) ?? [])];
-    const t = semua[semua.indexOf(e.currentTarget) + arah];
-    t?.focus();
-    t?.select();
-  }
+
   const simpan = () =>
     jalan(
-      () => ubahMurid({ perubahan: Object.entries(ubah).map(([id, u]) => ({ id, ...u })), alasan }),
+      () => ubahMurid({
+          perubahan: ubahan.map(([id, u]) => {
+            const nominal = Object.fromEntries(POS.filter((p) => u[p] !== undefined).map((p) => [p, Number(u[p])])) as Partial<Nominal>;
+            return { id, nama: u.nama, nominal: Object.keys(nominal).length ? nominal : undefined };
+          }),
+          alasan,
+        }),
       () => {
-        setUbah({});
+        l.kosongkan();
         setAlasan("");
       },
     );
@@ -94,37 +90,48 @@ export function MuridGrid({ rows, hariIni }: { rows: MuridBaris[]; hariIni: stri
       <BilahPilih aksi={hapusMurid} satuan="murid" />
 
       {/* Layar lebar: tabel mirip Excel */}
-      <div ref={wadah} className="hidden space-y-6 lg:block">
-        {KATEGORI.map((k) => {
-          const isi = tampil.filter((m) => m.kategori === k);
+      <div ref={l.wadah} {...l.acara} className="hidden space-y-6 lg:block">
+        {KATEGORI.map((kat) => {
+          const isi = tampil.filter((m) => m.kategori === kat);
           if (!isi.length) return null;
           const aktif = isi.filter((m) => m.status === "Aktif");
           return (
-            <section key={k}>
+            <section key={kat}>
               <h2 className="mb-2 font-semibold">
-                {NAMA_KATEGORI[k]} <span className="font-normal text-muted">({aktif.length} anak)</span>
+                {NAMA_KATEGORI[kat]} <span className="font-normal text-muted">({aktif.length} anak)</span>
               </h2>
-              <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-                <table className="w-full min-w-[1040px] table-fixed border-collapse text-[13px]">
+              <div className="w-fit max-w-full overflow-x-auto rounded-xl border border-line bg-surface">
+                <table className="table-fixed border-collapse text-[13px]" style={{ width: k.total }}>
+                  <colgroup>
+                    {["pilih", "no", "nama", ...POS, "jumlah", "sisa", "aksi"].map((x) => (
+                      <col key={x} style={{ width: k.lebar(x) }} />
+                    ))}
+                  </colgroup>
                   <thead>
                     <tr>
-                      <th className={`${kepala} w-9`} aria-label="Pilih" />
-                      <th className={`${kepala} w-8`}>No</th>
-                      <th className={`${kepala} text-left`}>Nama</th>
+                      <th className={kepala} aria-label="Pilih" />
+                      <th className={kepala}>No</th>
+                      <KepalaKolom k={k} kol="nama" className={`${kepala} text-left`}>
+                        Nama
+                      </KepalaKolom>
                       {POS.map((p) => (
-                        <th key={p} className={`${kepala} w-[77px] text-right`}>
+                        <KepalaKolom key={p} k={k} kol={p} className={`${kepala} text-right`}>
                           {NAMA_POS[p].replace("Administrasi", "Adm").replace("Pengembangan", "Pengemb.")}
-                        </th>
+                        </KepalaKolom>
                       ))}
-                      <th className={`${kepala} w-[86px] text-right`}>Jumlah</th>
-                      <th className={`${kepala} w-[77px] text-right`}>Sisa</th>
-                      <th className={`${kepala} sticky right-0 w-16`}>Bayar</th>
+                      <KepalaKolom k={k} kol="jumlah" className={`${kepala} text-right`}>
+                        Jumlah
+                      </KepalaKolom>
+                      <KepalaKolom k={k} kol="sisa" className={`${kepala} text-right`}>
+                        Sisa
+                      </KepalaKolom>
+                      <th className={`${kepala} sticky right-0 z-20`}>Bayar</th>
                     </tr>
                   </thead>
                   <tbody>
                     {isi.map((m, i) => {
-                      const u = ubah[m.id];
-                      const t = { ...m.tagihan, ...u?.nominal };
+                      const t = tagihan(m);
+                      const nama = l.sel(m.id, "nama");
                       const sisa = jumlah(t) - m.dibayar;
                       return (
                         <tr key={m.id} className={m.status === "Mundur" ? "opacity-50" : ""}>
@@ -134,17 +141,20 @@ export function MuridGrid({ rows, hariIni }: { rows: MuridBaris[]; hariIni: stri
                             </div>
                           </td>
                           <td className={`${kotak} text-center text-muted tabular-nums`}>{i + 1}</td>
-                          <td className={kotak} title={[m.gelombang, m.keringanan, m.alasan, m.catatan].filter(Boolean).join(" · ")}>
-                            <input data-kol="nama" aria-label={`Nama ${m.nama}`} value={u?.nama ?? m.nama} onChange={(e) => set(m, { nama: e.target.value })} onKeyDown={tombol} className={`${sel} font-medium ${u?.nama !== undefined ? "bg-amber-50 dark:bg-amber-500/15" : ""}`} />
+                          <td {...nama} className={`${kotak} ${nama.className}`} title={[m.gelombang, m.keringanan, m.alasan, m.catatan].filter(Boolean).join(" · ")}>
+                            <InputSel l={l} id={m.id} kol="nama" label={`Nama ${m.nama}`} className="font-medium" />
                           </td>
-                          {POS.map((p) => (
-                            <td key={p} className={kotak}>
-                              <InputRp data-kol={p} aria-label={`${NAMA_POS[p]} ${m.nama}`} nilai={t[p]} kosong="-" onUbah={(v) => set(m, { nominal: { [p]: v } as Partial<Record<Pos, number>> })} onKeyDown={tombol} className={`${sel} ${u?.nominal?.[p] !== undefined ? "bg-amber-50 dark:bg-amber-500/15" : ""}`} />
-                            </td>
-                          ))}
-                          <td className={`${kotak} px-1.5 text-right font-semibold tabular-nums`}>{jumlah(t).toLocaleString("id-ID")}</td>
-                          <td className={`${kotak} px-1.5 text-right tabular-nums ${sisa > 0 ? "text-amber-700 dark:text-amber-300" : "text-muted"}`}>{sisa > 0 ? sisa.toLocaleString("id-ID") : "Lunas"}</td>
-                          <td className={`${kotak} sticky right-0 bg-surface text-center`}>
+                          {POS.map((p) => {
+                            const x = l.sel(m.id, p);
+                            return (
+                              <td key={p} {...x} className={`${kotak} ${x.className}`}>
+                                <InputSel l={l} id={m.id} kol={p} label={`${NAMA_POS[p]} ${m.nama}`} kosong="-" />
+                              </td>
+                            );
+                          })}
+                          <td className={`${kotak} px-1.5 text-right font-semibold tabular-nums`} data-ukur="jumlah">{jumlah(t).toLocaleString("id-ID")}</td>
+                          <td className={`${kotak} px-1.5 text-right tabular-nums ${sisa > 0 ? "text-amber-700 dark:text-amber-300" : "text-muted"}`} data-ukur="sisa">{sisa > 0 ? sisa.toLocaleString("id-ID") : "Lunas"}</td>
+                          <td className={`${kotak} sticky right-0 z-20 bg-surface text-center`}>
                             <button type="button" onClick={() => setBuka(m.id)} className="h-9 px-2 text-sm font-semibold text-brand-700 hover:underline" aria-label={`Pembayaran ${m.nama}`}>
                               {sisa > 0 && m.status === "Aktif" ? "Bayar" : "Lihat"}
                             </button>
@@ -157,12 +167,12 @@ export function MuridGrid({ rows, hariIni }: { rows: MuridBaris[]; hariIni: stri
                       <td className={kotak} />
                       <td className={`${kotak} px-2 py-2`}>Jumlah</td>
                       {POS.map((p) => (
-                        <td key={p} className={`${kotak} px-1.5 text-right tabular-nums`}>
-                          {aktif.reduce((a, m) => a + (ubah[m.id]?.nominal?.[p] ?? m.tagihan[p]), 0).toLocaleString("id-ID")}
+                        <td key={p} data-ukur={p} className={`${kotak} px-1.5 text-right tabular-nums`}>
+                          {aktif.reduce((a, m) => a + Number(l.nilai(m.id, p)), 0).toLocaleString("id-ID")}
                         </td>
                       ))}
-                      <td className={`${kotak} px-1.5 text-right tabular-nums`}>{aktif.reduce((a, m) => a + jumlah({ ...m.tagihan, ...ubah[m.id]?.nominal }), 0).toLocaleString("id-ID")}</td>
-                      <td className={`${kotak} px-1.5 text-right tabular-nums`}>{aktif.reduce((a, m) => a + Math.max(0, jumlah({ ...m.tagihan, ...ubah[m.id]?.nominal }) - m.dibayar), 0).toLocaleString("id-ID")}</td>
+                      <td className={`${kotak} px-1.5 text-right tabular-nums`} data-ukur="jumlah">{aktif.reduce((a, m) => a + jumlah(tagihan(m)), 0).toLocaleString("id-ID")}</td>
+                      <td className={`${kotak} px-1.5 text-right tabular-nums`} data-ukur="sisa">{aktif.reduce((a, m) => a + Math.max(0, jumlah(tagihan(m)) - m.dibayar), 0).toLocaleString("id-ID")}</td>
                       <td className={kotak} />
                     </tr>
                   </tbody>
@@ -202,7 +212,7 @@ export function MuridGrid({ rows, hariIni }: { rows: MuridBaris[]; hariIni: stri
             <button
               type="button"
               onClick={() => {
-                setUbah({});
+                l.kosongkan();
                 setError("");
               }}
               className={btnGhost}

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowRightLeft, Paperclip, Pencil, Plus } from "lucide-react";
 import { Modal } from "@/components/admin/dialog";
 import { BilahPilih, PilihBaris, PilihProvider, PilihSemua } from "@/components/admin/pilih";
@@ -9,22 +9,65 @@ import { compressImage } from "@/lib/image";
 import { labelTahun, NAMA_POS, POS } from "@/lib/pmb/aturan";
 import type { PosKas } from "@/lib/repo/keuangan";
 import { formatTanggal, rupiah } from "@/lib/time";
-import { hapusKas, pindahSaldo, simpanKas } from "../actions";
+import { hapusKas, pindahSaldo, simpanKas, ubahKas } from "../actions";
 import { Galat, InputRp, useAksi } from "../bantu";
+import { InputSel, KepalaKolom, useLebarKolom, useLembar, type Kolom } from "../lembar";
+import { bacaTanggal, tulisTanggal } from "../lembar-util";
 
 type Baris = { id: string; tanggal: string; jenis: "Masuk" | "Keluar"; kategori: string; keterangan: string; nominal: number; nota: string; pasangan: boolean };
 const KATEGORI_KAS = ["Umum", "Daftar ulang", "Penjualan seragam", "Perbaikan & sarpras", "Kegiatan", "Bonus / SHU / THR", "Setoran bendahara"];
 const k = "border border-line px-2 py-2";
+const KOLOM: Kolom[] = [
+  { kunci: "tanggal", jenis: "tanggal" },
+  { kunci: "keterangan", jenis: "teks" },
+  { kunci: "masuk", jenis: "angka" },
+  { kunci: "keluar", jenis: "angka" },
+];
+const LEBAR = { pilih: 40, no: 40, tanggal: 100, keterangan: 420, masuk: 116, keluar: 116, saldo: 120, aksi: 84 };
+/** Mengisi Masuk mengosongkan Keluar, dan sebaliknya. */
+const gandeng = (kol: string, nilai: string) => (Number(nilai) && kol === "masuk" ? { kol: "keluar", nilai: "0" } : Number(nilai) && kol === "keluar" ? { kol: "masuk", nilai: "0" } : null);
 const kep = `${k} bg-surface-2 text-xs font-semibold whitespace-nowrap`;
 
 export function KasTabel({ tahun, daftarTahun, pos, hariIni, dariMurid, rows }: { tahun: string; daftarTahun: string[]; pos: PosKas; hariIni: string; dariMurid: { nama: string; nominal: number }[]; rows: Baris[] }) {
   const [edit, setEdit] = useState<Baris | "baru" | null>(null);
   const [pindah, setPindah] = useState(false);
   const titipan = pos === "spp" || pos === "adm";
+  const { pending, error, jalan, setError } = useAksi();
+  const perId = useMemo(() => new Map(rows.map((x) => [x.id, x])), [rows]);
+  const l = useLembar({
+    baris: useMemo(() => rows.map((x) => x.id), [rows]),
+    kolom: KOLOM,
+    terkunci: (id) => Boolean(perId.get(id)?.pasangan),
+    gandeng,
+    asli: (id, kol) => {
+      const x = perId.get(id);
+      if (!x) return undefined;
+      return kol === "tanggal" ? tulisTanggal(x.tanggal) : kol === "keterangan" ? x.keterangan : String((kol === "masuk") === (x.jenis === "Masuk") ? x.nominal : 0);
+    },
+  });
+  const lb = useLebarKolom("lebar-kas-pmb", LEBAR, l.wadah);
+  const angka = (id: string, kol: "masuk" | "keluar") => Number(l.nilai(id, kol));
+  const ubahan = Object.entries(l.ubah).filter(([id]) => perId.has(id));
+
+  function simpan() {
+    const perubahan: Parameters<typeof ubahKas>[0] = [];
+    for (const [id, u] of ubahan) {
+      const ket = l.nilai(id, "keterangan").trim();
+      const nama = ket || perId.get(id)!.keterangan;
+      const [m, x] = [angka(id, "masuk"), angka(id, "keluar")];
+      const tanggal = u.tanggal === undefined ? undefined : bacaTanggal(u.tanggal);
+      if (tanggal === "") return setError(`${nama}: tanggal "${u.tanggal}" tidak valid. Tulis seperti 05/07/2026.`);
+      if (ket.length < 2) return setError(`${nama}: keterangan tidak boleh kosong.`);
+      if (!m && !x) return setError(`${nama}: isi Masuk atau Keluar. Untuk menghapus transaksi, centang barisnya lalu Hapus.`);
+      perubahan.push({ id, tanggal, keterangan: ket, jenis: m ? "Masuk" : "Keluar", nominal: m || x });
+    }
+    jalan(() => ubahKas(perubahan), l.kosongkan);
+  }
+
   let saldo = 0;
   const awal = dariMurid.map((x) => ({ ...x, saldo: (saldo += x.nominal) }));
-  const isi = rows.map((x) => ({ ...x, saldo: (saldo += x.jenis === "Masuk" ? x.nominal : -x.nominal) }));
-  const masuk = dariMurid.reduce((a, x) => a + x.nominal, 0) + rows.reduce((a, x) => a + (x.jenis === "Masuk" ? x.nominal : 0), 0);
+  const isi = rows.map((x) => ({ ...x, saldo: (saldo += angka(x.id, "masuk") - angka(x.id, "keluar")) }));
+  const masuk = dariMurid.reduce((a, x) => a + x.nominal, 0) + rows.reduce((a, x) => a + angka(x.id, "masuk"), 0);
 
   return (
     <PilihProvider ids={rows.map((r) => r.id)}>
@@ -43,19 +86,34 @@ export function KasTabel({ tahun, daftarTahun, pos, hariIni, dariMurid, rows }: 
         </div>
       </div>
       <BilahPilih aksi={hapusKas} satuan="transaksi" />
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-        <table className="w-full min-w-[760px] border-collapse text-sm">
+      <div ref={l.wadah} {...l.acara} className="max-w-full overflow-x-auto rounded-xl border border-line bg-surface lg:w-fit">
+        <table className="border-collapse text-sm max-lg:w-full! max-lg:min-w-[760px] lg:table-fixed" style={{ width: lb.total }}>
+          <colgroup className="max-lg:hidden">
+            {Object.keys(LEBAR).map((x) => (
+              <col key={x} style={{ width: lb.lebar(x) }} />
+            ))}
+          </colgroup>
           <thead>
             <tr>
               <th className={`${kep} w-10`}>
                 <PilihSemua />
               </th>
               <th className={`${kep} w-10`}>No</th>
-              <th className={`${kep} w-40 text-left`}>Tgl</th>
-              <th className={`${kep} text-left`}>Keterangan</th>
-              <th className={`${kep} w-32 text-right`}>Masuk</th>
-              <th className={`${kep} w-32 text-right`}>Keluar</th>
-              <th className={`${kep} w-32 text-right`}>Saldo</th>
+              <KepalaKolom k={lb} kol="tanggal" className={`${kep} w-40 text-left`}>
+                Tgl
+              </KepalaKolom>
+              <KepalaKolom k={lb} kol="keterangan" className={`${kep} text-left`}>
+                Keterangan
+              </KepalaKolom>
+              <KepalaKolom k={lb} kol="masuk" className={`${kep} w-32 text-right`}>
+                Masuk
+              </KepalaKolom>
+              <KepalaKolom k={lb} kol="keluar" className={`${kep} w-32 text-right`}>
+                Keluar
+              </KepalaKolom>
+              <KepalaKolom k={lb} kol="saldo" className={`${kep} w-32 text-right`}>
+                Saldo
+              </KepalaKolom>
               <th className={`${kep} w-20`} aria-label="Aksi" />
             </tr>
           </thead>
@@ -65,8 +123,10 @@ export function KasTabel({ tahun, daftarTahun, pos, hariIni, dariMurid, rows }: 
                 <td className={k} />
                 <td className={`${k} text-center text-muted`}>{i + 1}</td>
                 <td className={`${k} text-muted`}>otomatis</td>
-                <td className={k}>{x.nama}</td>
-                <td className={`${k} text-right tabular-nums`}>{x.nominal.toLocaleString("id-ID")}</td>
+                <td data-ukur="keterangan" className={k}>
+                  {x.nama}
+                </td>
+                <td data-ukur="masuk" className={`${k} text-right tabular-nums`}>{x.nominal.toLocaleString("id-ID")}</td>
                 <td className={k} />
                 <td className={`${k} text-right tabular-nums`}>{x.saldo.toLocaleString("id-ID")}</td>
                 <td className={k} />
@@ -78,14 +138,29 @@ export function KasTabel({ tahun, daftarTahun, pos, hariIni, dariMurid, rows }: 
                   <PilihBaris id={x.id} label={x.keterangan} />
                 </td>
                 <td className={`${k} text-center text-muted tabular-nums`}>{awal.length + i + 1}</td>
-                <td className={`${k} whitespace-nowrap`}>{x.tanggal ? formatTanggal(x.tanggal) : "-"}</td>
-                <td className={k}>
-                  {x.keterangan}
-                  {x.kategori && x.kategori !== "Umum" && <span className="block text-xs text-muted">{x.kategori}</span>}
-                </td>
-                <td className={`${k} text-right tabular-nums`}>{x.jenis === "Masuk" && x.nominal.toLocaleString("id-ID")}</td>
-                <td className={`${k} text-right tabular-nums`}>{x.jenis === "Keluar" && x.nominal.toLocaleString("id-ID")}</td>
-                <td className={`${k} text-right tabular-nums ${x.saldo < 0 ? "text-red-600 dark:text-red-300" : ""}`}>{x.saldo.toLocaleString("id-ID")}</td>
+                {(
+                  [
+                    ["tanggal", x.tanggal ? formatTanggal(x.tanggal) : "-"],
+                    ["keterangan", x.keterangan],
+                    ["masuk", x.jenis === "Masuk" && x.nominal.toLocaleString("id-ID")],
+                    ["keluar", x.jenis === "Keluar" && x.nominal.toLocaleString("id-ID")],
+                  ] as const
+                ).map(([kol, teks]) => {
+                  const s = l.sel(x.id, kol);
+                  const rata = kol === "masuk" || kol === "keluar" ? "text-right tabular-nums" : kol === "tanggal" ? "whitespace-nowrap" : "";
+                  return (
+                    <td key={kol} {...s} className={`${k} ${rata} ${s.className} ${x.pasangan ? "" : "lg:p-0"}`}>
+                      <span className={x.pasangan ? "text-[13px]" : "lg:hidden"}>{teks}</span>
+                      {!x.pasangan && (
+                        <div className="hidden lg:block">
+                          <InputSel l={l} id={x.id} kol={kol} label={`${kol} ${x.keterangan}`} kosong={kol === "tanggal" ? "-" : ""} />
+                        </div>
+                      )}
+                      {kol === "keterangan" && x.kategori && x.kategori !== "Umum" && <span className={`block text-xs text-muted ${x.pasangan ? "" : "lg:px-1.5 lg:pb-1"}`}>{x.kategori}</span>}
+                    </td>
+                  );
+                })}
+                <td data-ukur="saldo" className={`${k} text-right tabular-nums ${x.saldo < 0 ? "text-red-600 dark:text-red-300" : ""}`}>{x.saldo.toLocaleString("id-ID")}</td>
                 <td className={`${k} py-0`}>
                   <div className="flex justify-center">
                     {x.nota && (
@@ -106,14 +181,35 @@ export function KasTabel({ tahun, daftarTahun, pos, hariIni, dariMurid, rows }: 
               <td className={k} colSpan={4}>
                 Jumlah
               </td>
-              <td className={`${k} text-right tabular-nums`}>{masuk.toLocaleString("id-ID")}</td>
-              <td className={`${k} text-right tabular-nums`}>{(masuk - saldo).toLocaleString("id-ID")}</td>
-              <td className={`${k} text-right tabular-nums`}>{saldo.toLocaleString("id-ID")}</td>
+              <td data-ukur="masuk" className={`${k} text-right tabular-nums`}>{masuk.toLocaleString("id-ID")}</td>
+              <td data-ukur="keluar" className={`${k} text-right tabular-nums`}>{(masuk - saldo).toLocaleString("id-ID")}</td>
+              <td data-ukur="saldo" className={`${k} text-right tabular-nums`}>{saldo.toLocaleString("id-ID")}</td>
               <td className={k} />
             </tr>
           </tbody>
         </table>
       </div>
+      {ubahan.length > 0 && (
+        <div className="sticky bottom-3 z-20 mt-4 rounded-2xl border border-line bg-surface p-3 shadow-lg">
+          <Galat>{error}</Galat>
+          <div className="mt-1 flex flex-wrap items-center justify-end gap-2">
+            <b className="mr-auto text-sm">{ubahan.length} transaksi diubah</b>
+            <button
+              type="button"
+              onClick={() => {
+                l.kosongkan();
+                setError("");
+              }}
+              className={btnGhost}
+            >
+              Batal
+            </button>
+            <button type="button" disabled={pending} onClick={simpan} className={btnPrimary}>
+              {pending ? "Menyimpan…" : "Simpan"}
+            </button>
+          </div>
+        </div>
+      )}
       {edit && <FormKas tahun={tahun} pos={pos} hariIni={hariIni} lama={edit === "baru" ? null : edit} onTutup={() => setEdit(null)} />}
       {pindah && <Pindah tahun={tahun} daftarTahun={daftarTahun} pos={pos} saldo={saldo} hariIni={hariIni} onTutup={() => setPindah(false)} />}
     </PilihProvider>
