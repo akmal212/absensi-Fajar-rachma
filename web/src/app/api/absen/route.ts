@@ -34,11 +34,12 @@ export const POST = handle(async (req: Request) => {
   if (!g.accuracyOk) throw new HttpError(422, `Akurasi GPS terlalu rendah (±${Math.round(b.accuracy)} m).`);
   if (!g.inside && s.di_luar_radius === "tolak") throw new HttpError(422, `Kamu di luar area sekolah (${g.distance} m).`);
 
-  const foto = await fileFromForm(form, "foto", 400);
+  // Browser mengompres ke <= 25 KB. Batas server lebih longgar supaya HP yang masih memuat versi lama tetap bisa absen.
+  const foto = await fileFromForm(form, "foto", 150);
   if (!foto || !foto.mime.startsWith("image/")) throw new HttpError(400, "Foto wajib diisi.");
   const fileId = await saveFile({
     ...foto,
-    name: `${n.date}_${me.id_login}_${b.mode}.jpg`,
+    name: `${n.date}_${me.id_login}_${b.mode}.${foto.mime === "image/webp" ? "webp" : foto.mime === "image/png" ? "png" : "jpg"}`,
     folder: ["Foto Absensi", n.period],
   });
 

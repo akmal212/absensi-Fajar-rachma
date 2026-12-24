@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CheckCircle2, ImageUp, Loader2, LocateFixed, MapPin, RefreshCcw, XCircle } from "lucide-react";
 import { checkGeofence } from "@/lib/geo";
-import { compressImage } from "@/lib/image";
+import { compressFotoAbsen } from "@/lib/image";
 
 const SchoolMap = dynamic(() => import("@/components/map/school-map"), {
   ssr: false,
@@ -242,7 +242,7 @@ export function PhotoPicker({ photo, onChange }: { photo: { blob: Blob; url: str
   }
 
   async function set(blob: Blob) {
-    const small = await compressImage(blob);
+    const small = await compressFotoAbsen(blob);
     if (photo) URL.revokeObjectURL(photo.url);
     onChange({ blob: small, url: URL.createObjectURL(small) });
   }
@@ -259,10 +259,12 @@ export function PhotoPicker({ photo, onChange }: { photo: { blob: Blob; url: str
       ctx.translate(c.width, 0); // cermin seperti preview
       ctx.scale(-1, 1);
       ctx.drawImage(v, 0, 0);
-      const blob = await compressImage(c);
+      const blob = await compressFotoAbsen(c);
       if (photo) URL.revokeObjectURL(photo.url);
       onChange({ blob, url: URL.createObjectURL(blob) });
       stop();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Foto gagal diproses. Coba lagi.");
     } finally {
       setBusy(false);
     }

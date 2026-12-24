@@ -2,3 +2,10 @@
 .impeccable/
 *.log
 *.tmp
+
+# dokumen asli yayasan (nama anak, gaji, keuangan): JANGAN pernah di-commit, repo ini publik
+Contoh Data PMB/
+*.xls
+*.xlsx
+*.doc
+*.docx
