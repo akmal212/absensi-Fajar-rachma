@@ -27,23 +27,26 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     </Link>
   );
   const footer = (
-    <div className="space-y-2 border-t border-line pt-3">
+    <div className="space-y-0.5 border-t border-line pt-2">
+      <AdminNav bawah role={me.role} gajiTerbuka={gajiTerbuka} />
       {me.role === "admin" && gajiTerbuka && <KunciKembali />}
-      <Link href="/beranda" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
-        <Smartphone className="size-4" /> Tampilan guru (absen saya)
+      <Link href="/beranda" className="flex items-center gap-3 rounded-xl px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50">
+        <Smartphone className="size-[18px]" /> Tampilan guru
       </Link>
-      <DisplayIcons tone="plain" className="px-3" />
-      <Link href="/profil" className="flex items-center gap-2.5 px-3 py-1">
-        <Avatar name={me.nama} src={fileUrl(me.foto_profil)} size={32} />
-        <span className="truncate text-sm font-medium">{me.nama}</span>
-      </Link>
+      <div className="!mt-2 flex items-center gap-2 border-t border-line pt-2">
+        <Link href="/profil" className="flex min-w-0 flex-1 items-center gap-2 rounded-xl p-1 hover:bg-brand-50">
+          <Avatar name={me.nama} src={fileUrl(me.foto_profil)} size={32} />
+          <span className="truncate text-sm font-medium">{me.nama}</span>
+        </Link>
+        <DisplayIcons tone="plain" className="shrink-0 [&>button]:size-9" />
+      </div>
     </div>
   );
 
   return (
     <div className="min-h-dvh lg:flex">
       {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-5 border-r border-line bg-surface p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-3 border-r border-line bg-surface p-4 lg:flex">
         {brand}
         <nav className="flex-1 overflow-y-auto" aria-label="Menu admin">
           <AdminNav badges={badges} role={me.role} gajiTerbuka={gajiTerbuka} />
