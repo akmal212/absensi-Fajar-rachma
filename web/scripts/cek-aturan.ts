@@ -25,6 +25,7 @@ cek("KB alumni: gedung 112.500, total 2.787.500", [ka.nominal.gedung, ka.total],
 cek("Toddler Gel I: total 2.360.000", h("TODDLER", "2026-02-10", "tunai").total, 2_360_000);
 cek("TK alumni sesuai docs: 3.600.000 + formulir", h("TK_ALUMNI", "2026-02-10", "tunai").total, 3_675_000);
 cek("Tanggal 31 Maret di luar gelombang", h("TK_BARU", "2026-03-31", "tunai").gelombang, "");
+cek("Daftar ulang: TK, KB, Toddler", (["DU_TK", "DU_KB", "DU_TODDLER"] as const).map((k) => h(k, "2026-05-10", "tunai").total), [1_575_000, 1_475_000, 985_000]);
 // Tahun 2025/2026
 const lalu = (o: Partial<Nominal>) => ({ ...NOL, ...o });
 cek("2025 KB Juli 10%: pangkal 525.000", terapkanPotongan(lalu({ formulir: 150_000, pangkal: 1_000_000, gedung: 1_225_000, seragam: 700_000, paket: 450_000, pengembangan: 600_000, spp: 375_000, adm: 400_000 }), { tipe: "persen", nilai: 10 }).nominal.pangkal, 525_000);
