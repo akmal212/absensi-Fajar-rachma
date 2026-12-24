@@ -209,7 +209,9 @@ export function bagiPembayaran(a: Aturan | null, tagihan: Nominal, sudah: Nomina
 /** Hal yang perlu dicek yayasan sebelum aturan diaktifkan. */
 export function periksaAturan(a: Aturan): string[] {
   const out: string[] = [];
-  const g = [...a.gelombang].sort((x, y) => x.mulai.localeCompare(y.mulai));
+  // Gelombang yang tanggalnya belum lengkap (baru ditambah / dikosongkan) tidak ikut dicek celahnya.
+  for (const x of a.gelombang) if (!x.mulai || !x.selesai) out.push(`${x.nama}: tanggal mulai dan selesai belum diisi.`);
+  const g = a.gelombang.filter((x) => x.mulai && x.selesai).sort((x, y) => x.mulai.localeCompare(y.mulai));
   g.forEach((x, i) => {
     if (x.mulai > x.selesai) out.push(`${x.nama}: tanggal mulai setelah tanggal selesai.`);
     const y = g[i + 1];
@@ -218,7 +220,7 @@ export function periksaAturan(a: Aturan): string[] {
     if (y.mulai <= x.selesai) out.push(`${x.nama} dan ${y.nama} tanggalnya bertumpuk.`);
     else if (y.mulai > besok) out.push(`Ada celah antara ${x.nama} dan ${y.nama} (mulai ${besok}). Pendaftar di celah itu tidak mendapat potongan.`);
   });
-  if (!g.length) out.push("Belum ada gelombang pendaftaran.");
+  if (!a.gelombang.length) out.push("Belum ada gelombang pendaftaran.");
   for (const k of KATEGORI) if (!DAFTAR_ULANG.includes(k) && !jumlah(a.kategori[k].tarif)) out.push(`Tarif ${NAMA_KATEGORI[k]} masih nol.`);
   const spp = { tk: 0, kb: 0, toddler: 0 };
   for (const r of a.rincianSpp) for (const u of ["tk", "kb", "toddler"] as const) spp[u] += r[u];

@@ -41,5 +41,9 @@ cek("Cicilan 1 melunasi formulir, seragam, paket, SPP dulu", [b1.formulir, b1.se
 // Salin tahun
 cek("Salin tahun menggeser tanggal", salinAturan(A, 1).gelombang[0].mulai, "2027-01-01");
 cek("Terbilang", [terbilang(3_287_500), terbilang(1_111_000), terbilang(100_000)], ["Tiga juta dua ratus delapan puluh tujuh ribu lima ratus rupiah", "Satu juta seratus sebelas ribu rupiah", "Seratus ribu rupiah"]);
+// Tombol "Tambah gelombang" membuat gelombang tanpa tanggal: pengecekan tidak boleh crash.
+const kosong = structuredClone(A);
+kosong.gelombang.push({ ...structuredClone(A.gelombang[0]), nama: "Gelombang baru", mulai: "", selesai: "" });
+cek("Gelombang tanpa tanggal diberi peringatan", periksaAturan(kosong).filter((x) => x.startsWith("Gelombang baru")), ["Gelombang baru: tanggal mulai dan selesai belum diisi."]);
 console.log("\nPeringatan aturan bawaan:\n- " + periksaAturan(A).join("\n- "));
 if (gagal) process.exit(1);
