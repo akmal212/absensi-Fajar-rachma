@@ -15,7 +15,7 @@ function skala(maks: number) {
 }
 
 /** Batang berpasangan masuk vs keluar. Warna sudah divalidasi untuk buta warna di tema terang dan gelap. */
-export function GrafikBatang({ judul, data }: { judul: string; data: Titik[] }) {
+export function GrafikBatang({ judul, data, catatan }: { judul: string; data: Titik[]; catatan?: string }) {
   const [aktif, setAktif] = useState<number | null>(null);
   const [tabel, setTabel] = useState(false);
   const T = 190;
@@ -104,6 +104,7 @@ export function GrafikBatang({ judul, data }: { judul: string; data: Titik[] }) 
           </div>
         </>
       )}
+      {catatan && <p className="mt-3 text-xs text-muted">{catatan}</p>}
     </section>
   );
 }

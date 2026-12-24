@@ -152,6 +152,8 @@ export type Rekap = {
   terbayar: number;
   belumLunas: number;
   perBulan: { bulan: string; masuk: number; keluar: number }[];
+  /** Nominal yang tanggalnya tidak tercatat (data lama), jadi tidak ada di perBulan. */
+  tanpaTanggal: { masuk: number; keluar: number };
 };
 
 /**
@@ -169,13 +171,17 @@ export function rekapTahun(tahun: string, murid: Murid[], bayar: Bayar[], kas: K
   for (const p of POS) ambil(p);
   const bulan = new Map<string, { masuk: number; keluar: number }>();
   const total = { masuk: 0, keluar: 0 };
+  const tanpaTanggal = { masuk: 0, keluar: 0 };
   const catat = (p: PosKas, tanggal: string, arah: "masuk" | "keluar", n: number, pindah = false) => {
     if (!n) return;
     ambil(p)[arah] += n;
     if (pindah || (POS_TITIPAN as string[]).includes(p)) return;
     total[arah] += n;
     const k = /^\d{4}-\d{2}/.test(tanggal) ? tanggal.slice(0, 7) : "";
-    if (!k) return;
+    if (!k) {
+      tanpaTanggal[arah] += n;
+      return;
+    }
     const b = bulan.get(k) ?? { masuk: 0, keluar: 0 };
     b[arah] += n;
     bulan.set(k, b);
@@ -202,6 +208,7 @@ export function rekapTahun(tahun: string, murid: Murid[], bayar: Bayar[], kas: K
     terbayar: anak.reduce((a, m) => a + terbayarAnak(m), 0),
     belumLunas: anak.filter((m) => terbayarAnak(m) < m.total).length,
     perBulan: [...bulan].map(([b, v]) => ({ bulan: b, ...v })).sort((a, b) => a.bulan.localeCompare(b.bulan)),
+    tanpaTanggal,
   };
 }
 

@@ -56,7 +56,7 @@ export default async function Keuangan({ searchParams }: { searchParams: Promise
       </PageHead>
 
       <div className="stagger grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Pemasukan" value={<Uang n={r.masuk} />} sub={naik === null ? "Belum ada pembanding" : `${naik >= 0 ? "Naik" : "Turun"} ${Math.abs(naik)}% dari ${labelTahun(lalu!.tahun)}`} />
+        <Stat label="Pemasukan" value={<Uang n={r.masuk} />} sub={naik === null ? "Belum ada pembanding" : naik === 0 ? `Hampir sama dengan ${labelTahun(lalu!.tahun)}` : `${naik > 0 ? "Naik" : "Turun"} ${Math.abs(naik)}% dari ${labelTahun(lalu!.tahun)}`} />
         <Stat label="Pengeluaran" value={<Uang n={r.keluar} />} sub={r.masuk ? `${Math.round((r.keluar / r.masuk) * 100)}% dari pemasukan` : undefined} />
         <Stat label="Saldo 6 pos" value={<Uang n={r.saldo} />} tone={r.saldo < 0 ? minus : "text-brand-700"} sub="Tanpa SPP & administrasi" />
         <Link href={`/admin/keuangan/murid?t=${dipilih}`} className="contents">
@@ -65,7 +65,7 @@ export default async function Keuangan({ searchParams }: { searchParams: Promise
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <GrafikBatang judul={`Per bulan, ${labelTahun(dipilih)}`} data={r.perBulan.map((b) => ({ label: `${formatPeriode(b.bulan).slice(0, 3)} ${b.bulan.slice(2, 4)}`, panjang: formatPeriode(b.bulan), masuk: b.masuk, keluar: b.keluar }))} />
+        <GrafikBatang catatan={r.tanpaTanggal.masuk || r.tanpaTanggal.keluar ? `Belum termasuk transaksi tanpa tanggal: masuk ${rupiah(r.tanpaTanggal.masuk)}, keluar ${rupiah(r.tanpaTanggal.keluar)}.` : undefined} judul={`Per bulan, ${labelTahun(dipilih)}`} data={r.perBulan.map((b) => ({ label: `${formatPeriode(b.bulan).slice(0, 3)} ${b.bulan.slice(2, 4)}`, panjang: formatPeriode(b.bulan), masuk: b.masuk, keluar: b.keluar }))} />
         <GrafikBatang judul="Pertumbuhan antar tahun" data={[...semua].reverse().map((x) => ({ label: `${x.tahun.slice(2, 4)}/${x.tahun.slice(7)}`, panjang: labelTahun(x.tahun), masuk: x.masuk, keluar: x.keluar }))} />
       </div>
 
