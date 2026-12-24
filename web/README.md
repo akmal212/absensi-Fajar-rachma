@@ -40,3 +40,12 @@ Perangkat berbicara lewat HTTPS ke API (semua JSON, cocok di Vercel):
 `ts` = `"YYYY-MM-DD HH:mm:ss"` (WIB, dari RTC) atau epoch detik. Event yang sama tidak diproses dua kali, jadi aman dikirim ulang.
 Uji tanpa hardware: `node scripts/simulate-device.mjs pair | scan <finger_id> | batch <id@ts,...> | heartbeat`.
 Admin menghubungkan perangkat di **Admin → Hubungkan Perangkat** dengan memasukkan kode dari LCD.
+
+## Keuangan & PMB (khusus peran yayasan)
+
+Menu `/admin/keuangan`: ringkasan, murid PMB, kas per pos, aturan & docs PMB per tahun, dan notulen.
+
+- Tab Google Sheet: `PmbTahun`, `PmbMurid`, `PmbBayar`, `KasPmb`, `Notulen`. Dibuat otomatis saat pertama dibaca, jadi `setup:sheet` tidak wajib dijalankan ulang.
+- Tarif, gelombang, dan keringanan disimpan per tahun di `PmbTahun`. Rumusnya ada di `src/lib/pmb/aturan.ts`; cek dengan `npx tsx scripts/cek-aturan.ts`.
+- Tagihan murid adalah salinan saat mendaftar. Mengubah aturan tidak mengubah tagihan lama.
+- Saldo selalu dihitung dari `PmbBayar` + `KasPmb`, tidak pernah disimpan.

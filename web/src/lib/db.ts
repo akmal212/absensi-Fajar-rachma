@@ -70,25 +70,57 @@ export class SheetsBackend implements Backend {
   private api: sheets_v4.Sheets = retrying(sheetsApi({ version: "v4", auth: serviceAccount() }));
   private headers = new Map<TabName, { cols: string[]; at: number }>();
 
+  /**
+   * Jalankan `fn`; bila tab belum ada di spreadsheet (fitur baru, setup:sheet belum dijalankan ulang),
+   * buat tab + header-nya sekali lalu ulangi. Tab yang sudah ada tidak pernah disentuh.
+   */
+  private async denganTab<T>(tab: TabName, fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (e) {
+      if (!/Unable to parse range/i.test(e instanceof Error ? e.message : String(e))) throw e;
+      try {
+        await this.api.spreadsheets.batchUpdate({
+          spreadsheetId: env.spreadsheetId,
+          requestBody: { requests: [{ addSheet: { properties: { title: tab, gridProperties: { frozenRowCount: 1 } } } }] },
+        });
+      } catch (x) {
+        // Dibuat bersamaan oleh permintaan lain: lanjut saja.
+        if (!/already exists/i.test(x instanceof Error ? x.message : String(x))) throw x;
+      }
+      await this.api.spreadsheets.values.update({
+        spreadsheetId: env.spreadsheetId,
+        range: `${tab}!A1`,
+        valueInputOption: "RAW",
+        requestBody: { values: [[...TABS[tab]]] },
+      });
+      return fn();
+    }
+  }
+
   private async header(tab: TabName): Promise<string[]> {
     const c = this.headers.get(tab);
     if (c && Date.now() - c.at < 5 * 60_000) return c.cols;
-    const res = await this.api.spreadsheets.values.get({
-      spreadsheetId: env.spreadsheetId,
-      range: `${tab}!1:1`,
-    });
+    const res = await this.denganTab(tab, () =>
+      this.api.spreadsheets.values.get({
+        spreadsheetId: env.spreadsheetId,
+        range: `${tab}!1:1`,
+      }),
+    );
     const cols = (res.data.values?.[0] ?? []).map((h) => String(h).trim());
     this.headers.set(tab, { cols, at: Date.now() });
     return cols;
   }
 
   async read(tab: TabName): Promise<Row[]> {
-    const res = await this.api.spreadsheets.values.get({
-      spreadsheetId: env.spreadsheetId,
-      range: tab,
-      valueRenderOption: "UNFORMATTED_VALUE",
-      dateTimeRenderOption: "FORMATTED_STRING",
-    });
+    const res = await this.denganTab(tab, () =>
+      this.api.spreadsheets.values.get({
+        spreadsheetId: env.spreadsheetId,
+        range: tab,
+        valueRenderOption: "UNFORMATTED_VALUE",
+        dateTimeRenderOption: "FORMATTED_STRING",
+      }),
+    );
     const [head = [], ...body] = res.data.values ?? [];
     const cols = head.map((h) => String(h).trim());
     this.headers.set(tab, { cols, at: Date.now() });

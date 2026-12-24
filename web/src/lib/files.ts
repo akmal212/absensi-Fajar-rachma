@@ -10,6 +10,7 @@ import { env, schoolAccount, hasOAuth } from "./google";
  * Produksi: Google Drive akun sekolah. Development tanpa kredensial: folder .data/files.
  */
 
+const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const LOCAL_DIR = path.join(process.cwd(), ".data", "files");
 let api: drive_v3.Drive | null = null;
 const drive = () => (api ??= driveApi({ version: "v3", auth: schoolAccount() }));
@@ -48,7 +49,7 @@ export async function saveFile(opts: { data: Buffer; mime: string; name: string;
     if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_DB !== "1")
       throw new Error("Penyimpanan foto (Google Drive) belum dikonfigurasi. Hubungi admin.");
     await fs.mkdir(LOCAL_DIR, { recursive: true });
-    const ext = opts.mime.split("/")[1]?.replace("jpeg", "jpg") ?? "bin";
+    const ext = opts.mime === DOCX ? "docx" : (opts.mime.split("/")[1]?.replace("jpeg", "jpg") ?? "bin");
     const id = `local_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
     await fs.writeFile(path.join(LOCAL_DIR, id), opts.data);
     return id;
@@ -68,7 +69,7 @@ export async function readFile(id: string): Promise<{ data: Buffer; mime: string
       const safe = path.basename(id);
       const data = await fs.readFile(path.join(LOCAL_DIR, safe));
       const ext = safe.split(".").pop();
-      const mime = ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+      const mime = ext === "docx" ? DOCX : ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
       return { data, mime };
     }
     if (!hasOAuth()) return null;

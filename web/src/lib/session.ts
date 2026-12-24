@@ -84,6 +84,12 @@ export async function apiAdmin() {
   return p;
 }
 
+export async function apiYayasan() {
+  const p = await apiUser();
+  if (p.role !== "yayasan") throw new HttpError(403, "Khusus yayasan");
+  return p;
+}
+
 /** Bungkus handler API: ubah error jadi JSON yang rapi. */
 export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response>) {
   return async (...args: A) => {

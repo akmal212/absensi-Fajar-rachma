@@ -13,6 +13,11 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
   if (!/^[\w.-]+$/.test(id)) throw new HttpError(400, "ID tidak valid");
 
   if (isStaff(me)) {
+    // Nota kas dan lampiran notulen khusus yayasan.
+    if (me.role !== "yayasan") {
+      const [kas, notulen] = await Promise.all([db.all("KasPmb"), db.all("Notulen")]);
+      if (kas.some((r) => photoId(r.nota ?? "") === id) || notulen.some((r) => photoId(r.lampiran ?? "") === id)) throw new HttpError(403, "Khusus yayasan");
+    }
     // Staf boleh melihat semua file, kecuali bukti transfer gaji (butuh akses gaji).
     if (!(await hasGajiAccess(me))) {
       const bukti = (await db.all("Gaji")).some((r) => photoId(r.bukti_transfer ?? "") === id);

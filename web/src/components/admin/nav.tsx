@@ -3,7 +3,7 @@ import { useId } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { m } from "motion/react";
-import { CalendarCheck2, ClipboardList, Cpu, DatabaseZap, FileSpreadsheet, LayoutDashboard, Lock, ScrollText, Settings, Users, Wallet } from "lucide-react";
+import { CalendarCheck2, ClipboardList, Cpu, DatabaseZap, FileSpreadsheet, Landmark, LayoutDashboard, Lock, ScrollText, Settings, Users, Wallet } from "lucide-react";
 
 type Item = { href: string; label: string; icon: typeof Wallet; yayasanOnly?: boolean; gaji?: boolean };
 
@@ -13,6 +13,7 @@ export const ADMIN_MENU: Item[] = [
   { href: "/admin/izin", label: "Izin", icon: ClipboardList },
   { href: "/admin/pegawai", label: "Pegawai", icon: Users },
   { href: "/admin/gaji", label: "Gaji", icon: Wallet, gaji: true },
+  { href: "/admin/keuangan", label: "Keuangan & PMB", icon: Landmark, yayasanOnly: true },
   { href: "/admin/rekap", label: "Rekap & Export", icon: FileSpreadsheet },
   { href: "/admin/perangkat", label: "Hubungkan Perangkat", icon: Cpu },
   { href: "/admin/sinkron", label: "Sinkron Database", icon: DatabaseZap },
