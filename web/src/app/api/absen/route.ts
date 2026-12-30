@@ -14,6 +14,21 @@ const Body = z.object({
   accuracy: z.coerce.number().min(0).max(100000),
 });
 
+/** Absen hari ini milik yang login; dipakai HP untuk memastikan kiriman yang balasannya hilang. */
+export const GET = handle(async () => {
+  const me = await apiUser();
+  const sg = await getSettings();
+  const n = nowParts(new Date(), settingsFor(sg, await listUnit(sg), me.unit).zona_waktu);
+  const a = await getAbsensiHari(me.id, n.date, { fresh: true });
+  return Response.json(
+    {
+      masuk: a?.jam_masuk ? { time: a.jam_masuk, status: a.status_masuk } : null,
+      pulang: a?.jam_pulang ? { time: a.jam_pulang, status: a.status_pulang } : null,
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+});
+
 export const POST = handle(async (req: Request) => {
   // Waktu absen = saat request DITERIMA, sebelum ada panggilan Sheets/Drive. Retry atau antrean tidak boleh membuat orang tercatat telat.
   const t0 = new Date();
@@ -50,6 +65,7 @@ export const POST = handle(async (req: Request) => {
     time: n.time,
     method: "Web",
     mode: "web",
+    intent: b.mode,
     geo: { lat: +b.lat.toFixed(6), lng: +b.lng.toFixed(6), distance: g.distance },
     photo: driveLink(fileId),
     review: !g.inside,

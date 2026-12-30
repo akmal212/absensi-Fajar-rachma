@@ -13,6 +13,8 @@ export type PunchInput = {
   method: "Web" | "Fingerprint" | "Manual";
   /** web: tombol eksplisit; device: otomatis */
   mode: "web" | "device";
+  /** web: tombol yang ditekan. "masuk" tidak boleh berubah jadi pulang (mis. terkirim dari 2 HP). */
+  intent?: "masuk" | "pulang";
   geo?: { lat: number; lng: number; distance: number };
   photo?: string;
   review?: boolean;
@@ -43,6 +45,9 @@ export async function punch(i: PunchInput): Promise<PunchResult> {
   const { pegawai: p, settings: s } = i;
   // Jalur tulis selalu membaca data terbaru (cache bisa basi dan nomor baris bisa bergeser).
   const today = await getAbsensiHari(p.id, i.date, { fresh: true });
+
+  if (i.intent === "masuk" && today) return { action: "sudah", record: today, message: "Check in hari ini sudah tercatat." };
+  if (i.intent === "pulang" && !today) return { action: "sudah", record: null, message: "Belum ada check in hari ini. Muat ulang halaman." };
 
   if (!today) {
     const status = i.review ? "Perlu Review" : statusMasuk(i.time, s);

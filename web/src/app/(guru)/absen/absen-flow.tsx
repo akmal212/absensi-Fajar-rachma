@@ -14,7 +14,35 @@ const SchoolMap = dynamic(() => import("@/components/map/school-map"), {
 
 type School = { lat: number; lng: number; radius: number; maxAccuracy: number; outside: "tolak" | "review" };
 type Pos = { lat: number; lng: number; accuracy: number };
-type Result = { ok: true; action: string; status: string; time: string; message: string } | { ok: false; message: string };
+type Mode = "masuk" | "pulang";
+type Result = { ok: true; mode: Mode; status: string; time: string; message: string } | { ok: false; message: string };
+
+const BATAS_KIRIM_MS = 45_000;
+
+/** fetch dengan batas waktu (AbortController, supaya jalan juga di HP lama). */
+async function ambil(url: string, init: RequestInit = {}, ms = BATAS_KIRIM_MS) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    const res = await fetch(url, { ...init, signal: c.signal, cache: "no-store" });
+    // Balasan bukan JSON (mis. halaman error 504) menjadi objek kosong.
+    return { res, data: await res.json().catch(() => (res.ok ? Promise.reject(new Error("terputus")) : {})) };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+/** Kiriman gagal atau tidak jelas: tanya server apakah absennya sudah tersimpan. */
+async function pastikan(mode: Mode, alasan: string): Promise<Result> {
+  try {
+    const { res, data } = await ambil("/api/absen", {}, 15_000);
+    if (!res.ok) throw new Error();
+    if (data[mode]) return { ok: true, mode, ...data[mode], message: "Absen sudah tersimpan." };
+    return { ok: false, message: `${alasan} Absen belum tercatat, coba kirim lagi (tidak akan tercatat dobel).` };
+  } catch {
+    return { ok: false, message: `${alasan} Belum bisa dipastikan tersimpan. Periksa Riwayat, atau coba kirim lagi (tidak akan tercatat dobel).` };
+  }
+}
 
 export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: School }) {
   const router = useRouter();
@@ -25,6 +53,15 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const terkirim = useRef(false);
+
+  // Halaman disegarkan saat layar sukses DITINGGALKAN. Kalau langsung, judulnya berubah atau tertimpa halaman baru.
+  useEffect(
+    () => () => {
+      if (terkirim.current) router.refresh();
+    },
+    [router],
+  );
 
   useEffect(() => {
     setShowMap(document.documentElement.dataset.lite !== "1");
@@ -62,23 +99,32 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
 
   async function submit() {
     if (!photo || !pos) return;
+    if (!navigator.onLine) return setResult({ ok: false, message: "Tidak ada internet. Absen belum terkirim." });
     setSending(true);
+    setResult(null);
     const fd = new FormData();
     fd.set("mode", mode);
     fd.set("lat", String(pos.lat));
     fd.set("lng", String(pos.lng));
     fd.set("accuracy", String(pos.accuracy));
     fd.set("foto", photo.blob, "foto.jpg");
+    let hasil: Result;
     try {
-      const res = await fetch("/api/absen", { method: "POST", body: fd });
-      const j = await res.json();
-      setResult(res.ok ? { ok: true, ...j } : { ok: false, message: j.error ?? "Gagal mengirim" });
-      if (res.ok) router.refresh();
-    } catch {
-      setResult({ ok: false, message: "Koneksi terputus. Coba lagi." });
-    } finally {
-      setSending(false);
+      const { res, data } = await ambil("/api/absen", { method: "POST", body: fd });
+      if (res.ok) hasil = { ok: true, mode, status: data.status, time: data.time, message: data.message };
+      else if (res.status >= 500) hasil = await pastikan(mode, "Server sedang bermasalah.");
+      else {
+        const pesan = data.error ?? "Gagal mengirim";
+        // 409 = hari ini sudah tercatat (mis. kiriman sebelumnya ternyata masuk).
+        const cek = res.status === 409 ? await pastikan(mode, pesan) : null;
+        hasil = cek?.ok ? cek : { ok: false, message: pesan };
+      }
+    } catch (e) {
+      hasil = await pastikan(mode, e instanceof Error && e.name === "AbortError" ? "Sinyal terlalu lambat." : "Koneksi terputus.");
     }
+    terkirim.current = hasil.ok;
+    setResult(hasil);
+    setSending(false);
   }
 
   if (result?.ok) {
@@ -88,7 +134,7 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
           <span aria-hidden className="lite-hide pulse-ring absolute inset-0 rounded-full bg-brand/25" />
           <CheckCircle2 className="pop-in relative size-16 text-brand" />
         </div>
-        <h2 className="mt-3 text-xl font-bold">{mode === "masuk" ? "Check in berhasil" : "Check out berhasil"}</h2>
+        <h2 className="mt-3 text-xl font-bold">{result.mode === "masuk" ? "Check in berhasil" : "Check out berhasil"}</h2>
         <p className="mt-1 text-muted">{result.message}</p>
         <p className="mt-4 text-4xl font-bold tabular-nums text-brand-700">{result.time.slice(0, 5)}</p>
         <p className="mt-1 inline-block rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700">{result.status}</p>
