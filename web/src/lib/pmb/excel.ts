@@ -1,9 +1,9 @@
 import "server-only";
 import ExcelJS from "exceljs";
-import type { BarisKas, BarisMurid, Pratinjau } from "@/app/admin/keuangan/actions";
-import { formatTanggal } from "../time";
+import type { BarisKas, Pratinjau } from "@/app/admin/keuangan/actions";
+import { formatTanggal, rupiah } from "../time";
 import type { Bayar, Kas, Murid } from "../repo/keuangan";
-import { KATEGORI, labelTahun, NAMA_KATEGORI, NAMA_POS, POS, type Aturan, type Kategori, type Pos } from "./aturan";
+import { DAFTAR_ULANG, hitungTagihan, jumlah, KATEGORI, labelTahun, NAMA_KATEGORI, NAMA_POS, NOL, POS, type Aturan, type Kategori, type Nominal, type Pos } from "./aturan";
 import { sudahBayar } from "../repo/keuangan";
 
 const HEAD = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0F5EB" } } as const;
@@ -17,41 +17,111 @@ const kepala = (r: ExcelJS.Row) => {
 };
 const keBuffer = async (wb: ExcelJS.Workbook) => Buffer.from(await wb.xlsx.writeBuffer());
 
-/* ---------------- Template cadangan ---------------- */
+/* ---------------- Template unggah, susunannya mengikuti Excel PMB yayasan ---------------- */
 
-const KOL_MURID = ["Nama", "Kategori", "Tanggal daftar", "Tunai/Cicil", "Keringanan", "Sudah lunas"];
-const KOL_KAS = ["Tanggal", "Pos", "Masuk/Keluar", "Keterangan", "Nominal"];
+const KOL_POS: Record<Pos, string> = { formulir: "Form", pangkal: "Pangkal", gedung: "Gedung", seragam: "Seragam", paket: "Paket", pengembangan: "Pengemb", spp: "SPP", adm: "Adm" };
+const KEPALA_MURID = ["NO", "NAMA", ...POS.map((p) => KOL_POS[p]), "JUMLAH", "Status siswa", "Cara bayar", "Tanggal daftar", "Sudah lunas"];
+const KEPALA_KAS = ["NO", "TGL", "KETERANGAN", "Masuk", "Keluar", "Saldo"];
+const BARIS_MURID = 25;
+const BARIS_KAS = 20;
+const TIPIS = { style: "thin" } as const;
+
+/** Garis tabel di semua sel baris itu. */
+function garis(r: ExcelJS.Row, lebar: number, tebal = false) {
+  for (let i = 1; i <= lebar; i++) {
+    const c = r.getCell(i);
+    c.border = { top: TIPIS, bottom: TIPIS, left: TIPIS, right: TIPIS };
+    if (tebal) c.font = { bold: true };
+  }
+}
+const barisKepala = (r: ExcelJS.Row) => {
+  garis(r, r.cellCount, true);
+  r.eachCell((c) => {
+    c.fill = HEAD;
+    c.alignment = { horizontal: "center" };
+  });
+};
+const huruf = (n: number) => String.fromCharCode(64 + n);
+const halamanCetak = (ws: ExcelJS.Worksheet) => (ws.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 });
 
 export async function buatTemplate(tahun: string, a: Aturan | null) {
   const wb = new ExcelJS.Workbook();
   const m = wb.addWorksheet("Murid");
   const k = wb.addWorksheet("Kas");
-  kepala(m.addRow(KOL_MURID));
-  kepala(k.addRow(KOL_KAS));
-  m.columns.forEach((c, i) => (c.width = [32, 24, 16, 14, 28, 14][i]));
-  k.columns.forEach((c, i) => (c.width = [16, 18, 16, 48, 16][i]));
   const p = wb.addWorksheet("Petunjuk");
-  [`Template keuangan PMB ${labelTahun(tahun)}`, "Isi sheet Murid dan/atau Kas, lalu unggah di menu Keuangan & PMB.", "Tanggal ditulis hari/bulan/tahun, contoh 25/2/2026.", "Tagihan murid dihitung otomatis dari aturan, tidak perlu diisi.", "Kolom Sudah lunas: Ya bila sudah dibayar penuh, kosongkan bila belum."].forEach((x) => p.addRow([x]));
-  p.getColumn(1).width = 80;
   // Daftar pilihan disimpan di sheet tersendiri karena rumus daftar langsung dibatasi 255 huruf.
-  const d = wb.addWorksheet("Pilihan");
-  const daftar = [KATEGORI.map((x) => NAMA_KATEGORI[x]), POS.map((x) => NAMA_POS[x]), (a?.keringanan ?? []).map((x) => x.nama)];
-  daftar.forEach((isi, i) => isi.forEach((x, j) => (d.getCell(j + 1, i + 1).value = x)));
-  const pilih = (ws: ExcelJS.Worksheet, kol: string, rumus: string) => {
-    for (let i = 2; i <= 300; i++) ws.getCell(`${kol}${i}`).dataValidation = { type: "list", allowBlank: true, formulae: [rumus] };
-  };
-  pilih(m, "B", `Pilihan!$A$1:$A$${daftar[0].length}`);
-  pilih(m, "D", '"Tunai,Cicil"');
-  if (daftar[2].length) pilih(m, "E", `Pilihan!$C$1:$C$${daftar[2].length}`);
-  pilih(m, "F", '"Ya,Tidak"');
-  pilih(k, "B", `Pilihan!$B$1:$B$${daftar[1].length}`);
-  pilih(k, "C", '"Masuk,Keluar"');
-  // Tanggal sebagai teks supaya Excel tidak menukar hari dan bulan.
-  for (let i = 2; i <= 300; i++) {
-    m.getCell(`C${i}`).numFmt = "@";
-    k.getCell(`A${i}`).numFmt = "@";
-    k.getCell(`E${i}`).numFmt = RP;
+  const d = wb.addWorksheet("Pilihan", { state: "hidden" });
+  const status = (a?.keringanan ?? []).map((x) => x.nama);
+  status.forEach((x, i) => (d.getCell(i + 1, 1).value = x));
+
+  m.addRow([`Data Murid PMB ${labelTahun(tahun)}`]).font = { bold: true, size: 13 };
+  m.addRow(["Isi murid baru saja. Judul tabel dan judul kolom jangan diubah."]).font = { italic: true };
+  for (const kat of KATEGORI) {
+    m.addRow([]);
+    m.addRow(["", NAMA_KATEGORI[kat]]).font = { bold: true };
+    barisKepala(m.addRow(KEPALA_MURID));
+    const awal = m.rowCount + 1;
+    for (let i = 1; i <= BARIS_MURID; i++) {
+      const n = m.rowCount + 1;
+      const r = m.addRow([i]);
+      r.getCell(11).value = { formula: `IF(SUM(C${n}:J${n})=0,"",SUM(C${n}:J${n}))`, result: "" };
+      garis(r, KEPALA_MURID.length);
+      if (status.length) r.getCell(12).dataValidation = { type: "list", allowBlank: true, formulae: [`Pilihan!$A$1:$A$${status.length}`] };
+      r.getCell(13).dataValidation = { type: "list", allowBlank: true, formulae: ['"Tunai,Cicil"'] };
+      // Tanggal sebagai teks supaya Excel tidak menukar hari dan bulan.
+      r.getCell(14).numFmt = "@";
+      r.getCell(15).dataValidation = { type: "list", allowBlank: true, formulae: ['"Ya,Tidak"'] };
+    }
+    const akhir = m.rowCount;
+    const total = m.addRow(["", "Jumlah"]);
+    for (let c = 3; c <= 11; c++) total.getCell(c).value = { formula: `SUM(${huruf(c)}${awal}:${huruf(c)}${akhir})`, result: 0 };
+    garis(total, KEPALA_MURID.length, true);
   }
+  m.columns.forEach((c, i) => {
+    c.width = [6, 30, 12, 12, 12, 12, 12, 12, 12, 12, 14, 26, 12, 16, 13][i];
+    if (i >= 2 && i <= 10) c.numFmt = RP;
+  });
+  halamanCetak(m);
+
+  k.addRow([`Kas PMB ${labelTahun(tahun)}`]).font = { bold: true, size: 13 };
+  k.addRow(["Isi transaksi baru saja. Saldo di file ini hanya dari baris yang diisi."]).font = { italic: true };
+  for (const pos of POS) {
+    k.addRow([]);
+    k.addRow(["", "", `Uang ${NAMA_POS[pos]}`]).font = { bold: true };
+    barisKepala(k.addRow(KEPALA_KAS));
+    const awal = k.rowCount + 1;
+    for (let i = 1; i <= BARIS_KAS; i++) {
+      const n = k.rowCount + 1;
+      const r = k.addRow([i]);
+      r.getCell(2).numFmt = "@";
+      r.getCell(6).value = { formula: `IF(AND(D${n}="",E${n}=""),"",SUM(D$${awal}:D${n})-SUM(E$${awal}:E${n}))`, result: "" };
+      garis(r, KEPALA_KAS.length);
+    }
+    const akhir = k.rowCount;
+    const total = k.addRow(["", "", "Jumlah"]);
+    for (const c of [4, 5]) total.getCell(c).value = { formula: `SUM(${huruf(c)}${awal}:${huruf(c)}${akhir})`, result: 0 };
+    total.getCell(6).value = { formula: `D${akhir + 1}-E${akhir + 1}`, result: 0 };
+    garis(total, KEPALA_KAS.length, true);
+  }
+  k.columns.forEach((c, i) => {
+    c.width = [6, 16, 55, 15, 15, 15][i];
+    if (i >= 3) c.numFmt = RP;
+  });
+  halamanCetak(k);
+
+  [
+    `Template keuangan PMB ${labelTahun(tahun)}`,
+    "Isi murid dan transaksi yang BARU, lalu unggah di Keuangan & PMB > Murid PMB > Unggah Excel.",
+    "Sheet Murid: satu tabel per jenjang. Angka per pos diketik apa adanya.",
+    "Kalau semua kolom angka dikosongkan, tagihan dihitung dari aturan: isi Tanggal daftar dan Cara bayar (daftar ulang tidak perlu).",
+    "Status siswa: pilih dari daftar, misalnya Yatim / duafa. Kosongkan bila tidak ada.",
+    "Sudah lunas: Ya bila sudah dibayar penuh.",
+    "Sheet Kas: satu tabel per pos. Tiap baris isi salah satu, Masuk atau Keluar.",
+    "Tanggal ditulis hari/bulan/tahun, contoh 25/2/2026.",
+    "Baris boleh ditambah di dalam tabel, di atas baris Jumlah.",
+    "Murid (nama dan jenjang sama) atau transaksi yang sudah ada di web akan dilewati.",
+  ].forEach((x) => p.addRow([x]));
+  p.getColumn(1).width = 110;
   return keBuffer(wb);
 }
 
@@ -79,50 +149,175 @@ export function bacaTanggal(s: string) {
   const d = new Date(Date.UTC(y, b - 1, h));
   return d.getUTCMonth() === b - 1 && d.getUTCDate() === h ? d.toISOString().slice(0, 10) : "";
 }
-const sama = (a: string, b: string) => a.toLowerCase().replace(/\s+/g, " ").trim() === b.toLowerCase();
+const sama = (a: string, b: string) => a.toLowerCase().replace(/\s+/g, " ").trim() === b.toLowerCase().replace(/\s+/g, " ").trim();
+
+/** Nominal satu sel: kosong = 0, tidak terbaca = NaN. */
+function angka(v: ExcelJS.CellValue): number {
+  if (v && typeof v === "object" && ("formula" in v || "sharedFormula" in v)) {
+    if (v.result === undefined) return NaN;
+    v = v.result as ExcelJS.CellValue;
+  }
+  if (typeof v === "number") return v >= 0 ? Math.round(v) : NaN;
+  const s = teks(v).replace(/^rp\.?/i, "").replace(/\s/g, "").replace(/(,00|,-|\.-)$/, "");
+  if (!s || s === "-") return 0;
+  return /^(\d+|\d{1,3}([.,]\d{3})+)$/.test(s) ? Number(s.replace(/[.,]/g, "")) : NaN;
+}
+
+type KolMurid = "nama" | "keringanan" | "cara" | "tanggal" | "lunas" | Pos;
+const JUDUL_MURID: [RegExp, KolMurid][] = [
+  [/^nama/i, "nama"], [/^form/i, "formulir"], [/^pangkal/i, "pangkal"], [/^gedung/i, "gedung"], [/^seragam/i, "seragam"], [/^paket/i, "paket"], [/^(ape|pengemb)/i, "pengembangan"], [/^spp/i, "spp"], [/^adm/i, "adm"],
+  [/^(status|keringanan)/i, "keringanan"], [/^cara/i, "cara"], [/^(tanggal|tgl)/i, "tanggal"], [/lunas/i, "lunas"],
+];
+type KolKas = "tanggal" | "keterangan" | "masuk" | "keluar";
+const JUDUL_KAS: [RegExp, KolKas][] = [[/^(tanggal|tgl)/i, "tanggal"], [/^keterangan/i, "keterangan"], [/^masuk/i, "masuk"], [/^keluar/i, "keluar"]];
+
+/** Baris judul kolom: sel pertama "NO". Kolom dikenali dari namanya, bukan urutannya. */
+function petaKolom<T extends string>(r: ExcelJS.Row, judul: [RegExp, T][]) {
+  const peta = new Map<T, number>();
+  r.eachCell((c, i) => {
+    const t = teks(c.value);
+    const k = judul.find(([re]) => re.test(t))?.[1];
+    if (k && !peta.has(k)) peta.set(k, i);
+  });
+  return peta;
+}
+/** Isi sel yang tidak kosong di satu baris. */
+function isiBaris(r: ExcelJS.Row) {
+  const out: { kolom: number; teks: string }[] = [];
+  r.eachCell((c, i) => {
+    const t = teks(c.value);
+    if (t) out.push({ kolom: i, teks: t });
+  });
+  return out;
+}
+
+function bacaMurid(ws: ExcelJS.Worksheet, a: Aturan, out: Pratinjau) {
+  let kat: Kategori | null = null;
+  let kol: Map<KolMurid, number> | null = null;
+  let judul = "";
+  let adaTabel = false;
+  ws.eachRow((r, no) => {
+    const isi = isiBaris(r);
+    if (!isi.length) return;
+    if (/^no\.?$/i.test(teks(r.getCell(1).value))) {
+      adaTabel = true;
+      kol = petaKolom(r, JUDUL_MURID);
+      const kurang = (["nama", ...POS] as KolMurid[]).filter((x) => !kol!.has(x));
+      if (kurang.length) {
+        out.masalah.push(`Murid baris ${no}: kolom ${kurang.map((x) => (x === "nama" ? "NAMA" : KOL_POS[x as Pos])).join(", ")} tidak ditemukan, tabel ini dilewati.`);
+        kol = null;
+        kat = null;
+      }
+      return;
+    }
+    const tunggal = isi.length === 1 && isi[0].kolom === 2 ? isi[0].teks : "";
+    const jenjang = tunggal ? KATEGORI.find((x) => sama(tunggal, NAMA_KATEGORI[x])) : undefined;
+    if (jenjang) return void (kat = jenjang);
+    if (!kol) {
+      if (tunggal) judul = tunggal;
+      else if (isi.some((x) => x.kolom === 2) && isi.some((x) => x.kolom > 2)) out.masalah.push(`Murid baris ${no}: berada di luar tabel, dilewati.`);
+      return;
+    }
+    const k = kol;
+    const sel = (x: KolMurid) => (k.has(x) ? r.getCell(k.get(x)!).value : null);
+    const nama = teks(sel("nama"));
+    if (/^(jumlah|total)$/i.test(nama) && !teks(r.getCell(1).value)) {
+      kol = null;
+      kat = null;
+      judul = "";
+      return;
+    }
+    const diketik = POS.some((p) => teks(sel(p)) !== "");
+    const [status, caraTeks, tgl, lunas] = (["keringanan", "cara", "tanggal", "lunas"] as const).map((x) => teks(sel(x)));
+    if (!nama && !diketik && !status && !caraTeks && !tgl && !lunas) return;
+    if (!kat) return void out.masalah.push(`Murid baris ${no}: judul tabel${judul ? ` "${judul}"` : ""} tidak dikenal, dilewati.`);
+
+    const n = Object.fromEntries(POS.map((p) => [p, angka(sel(p))])) as Nominal;
+    const ker = status && !/^(-|tanpa.*)$/i.test(status) ? a.keringanan.find((x) => sama(status, x.nama)) : undefined;
+    const statusSalah = Boolean(status && !/^(-|tanpa.*)$/i.test(status) && !ker);
+    const cara = /^tunai$/i.test(caraTeks) ? "tunai" : /^(di)?cicil$/i.test(caraTeks) ? "cicil" : "";
+    const tanggal = bacaTanggal(tgl);
+    const salah = [
+      nama.length < 2 && "nama",
+      ...POS.map((p) => Number.isNaN(n[p]) && `angka ${KOL_POS[p]}`),
+      statusSalah && "status siswa",
+      caraTeks && !cara && "cara bayar",
+      tgl && !tanggal && "tanggal daftar",
+      lunas && !/^(ya|tidak)$/i.test(lunas) && "sudah lunas",
+    ].filter(Boolean);
+    if (salah.length) return void out.masalah.push(`Murid baris ${no}: ${salah.join(", ")} belum benar.`);
+
+    // Tagihan menurut aturan hanya bisa dihitung bila datanya cukup.
+    const cukup = (DAFTAR_ULANG.includes(kat) || Boolean(ker) || Boolean(tanggal && cara)) && (!ker?.persenTunai || Boolean(cara));
+    const h = cukup ? hitungTagihan(a, { kategori: kat, tanggal, cara: cara || "tunai", keringanan: ker?.kode }) : null;
+    if (!diketik && !h) return void out.masalah.push(`Murid baris ${no}: isi angka per pos, atau isi tanggal daftar dan cara bayar supaya dihitung otomatis.`);
+    const nominal = diketik ? n : h!.nominal;
+    const beda = diketik && h && POS.some((p) => h.nominal[p] !== n[p]) ? (h.total === jumlah(n) ? "rincian per pos beda dari aturan" : `beda dari aturan (${rupiah(h.total)})`) : "";
+    out.murid.push({ nama, kategori: kat, tanggal, cara, keringanan: ker?.kode ?? "", lunas: /^ya$/i.test(lunas), nominal: { ...NOL, ...nominal }, status: ker?.nama ?? "", beda, ada: false });
+  });
+  if (!adaTabel) out.masalah.push("Sheet Murid: tidak ada tabel yang dikenali. Unduh template terbaru dari web.");
+}
+
+function bacaKas(ws: ExcelJS.Worksheet, out: Pratinjau) {
+  let pos: Pos | null = null;
+  let kol: Map<KolKas, number> | null = null;
+  let judul = "";
+  let adaTabel = false;
+  ws.eachRow((r, no) => {
+    const isi = isiBaris(r);
+    if (!isi.length) return;
+    if (/^no\.?$/i.test(teks(r.getCell(1).value))) {
+      adaTabel = true;
+      kol = petaKolom(r, JUDUL_KAS);
+      if (JUDUL_KAS.some(([, x]) => !kol!.has(x))) {
+        out.masalah.push(`Kas baris ${no}: judul kolom berbeda dari template, tabel ini dilewati.`);
+        kol = null;
+        pos = null;
+      }
+      return;
+    }
+    const tunggal = isi.length === 1 ? isi[0].teks : "";
+    const uang = POS.find((p) => sama(tunggal, `Uang ${NAMA_POS[p]}`));
+    if (uang) return void (pos = uang);
+    if (!kol) {
+      if (tunggal) judul = tunggal;
+      else if (isi.length > 2) out.masalah.push(`Kas baris ${no}: berada di luar tabel, dilewati.`);
+      return;
+    }
+    const k = kol;
+    const sel = (x: KolKas) => r.getCell(k.get(x)!).value;
+    const tgl = teks(sel("tanggal"));
+    const ket = teks(sel("keterangan"));
+    if (/^(jumlah|total)$/i.test(ket) && !tgl) {
+      kol = null;
+      pos = null;
+      judul = "";
+      return;
+    }
+    const masuk = angka(sel("masuk"));
+    const keluar = angka(sel("keluar"));
+    if (!tgl && !ket && masuk === 0 && keluar === 0) return;
+    if (!pos) return void out.masalah.push(`Kas baris ${no}: judul tabel${judul ? ` "${judul}"` : ""} tidak dikenal, dilewati.`);
+    const tanggal = bacaTanggal(tgl);
+    const salah = [!tanggal && "tanggal", ket.length < 2 && "keterangan", (Number.isNaN(masuk) || Number.isNaN(keluar) || masuk > 0 === keluar > 0) && "isi salah satu Masuk atau Keluar"].filter(Boolean);
+    if (salah.length) return void out.masalah.push(`Kas baris ${no}: ${salah.join(", ")} belum benar.`);
+    out.kas.push({ tanggal, pos, jenis: masuk > 0 ? "Masuk" : "Keluar", keterangan: ket, nominal: masuk || keluar, ada: false } satisfies BarisKas & { ada: boolean });
+  });
+  if (!adaTabel) out.masalah.push("Sheet Kas: tidak ada tabel yang dikenali. Unduh template terbaru dari web.");
+}
 
 export async function bacaTemplate(data: Buffer, a: Aturan | null): Promise<Pratinjau> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(data as unknown as ArrayBuffer);
   const out: Pratinjau = { murid: [], kas: [], masalah: [] };
-  const sheet = (nama: string, kol: string[]) => {
-    const ws = wb.getWorksheet(nama);
-    if (!ws) return [];
-    const head = kol.map((_, i) => teks(ws.getCell(1, i + 1).value));
-    if (!kol.every((k, i) => sama(head[i], k.toLowerCase()))) {
-      out.masalah.push(`Sheet ${nama}: judul kolom berbeda dari template, sheet ini dilewati.`);
-      return [];
-    }
-    const rows: { no: number; c: string[] }[] = [];
-    ws.eachRow((r, no) => {
-      if (no === 1) return;
-      const c = kol.map((_, i) => teks(r.getCell(i + 1).value));
-      if (c.some(Boolean)) rows.push({ no, c });
-    });
-    return rows;
-  };
-  if (!wb.getWorksheet("Murid") && !wb.getWorksheet("Kas")) out.masalah.push("Sheet Murid dan Kas tidak ditemukan.");
-  const murid = sheet("Murid", KOL_MURID);
-  if (murid.length && !a) out.masalah.push("Aturan PMB tahun ini belum dibuat, jadi data murid dilewati.");
-  else
-    for (const { no, c } of murid) {
-      const kategori = KATEGORI.find((k) => sama(c[1], NAMA_KATEGORI[k]));
-      const tanggal = bacaTanggal(c[2]);
-      const cara = c[3].toLowerCase();
-      const ker = c[4] ? a!.keringanan.find((k) => sama(c[4], k.nama)) : undefined;
-      const salah = [c[0].length < 2 && "nama", !kategori && "kategori", !tanggal && "tanggal", !["tunai", "cicil"].includes(cara) && "tunai/cicil", c[4] && !ker && "keringanan"].filter(Boolean);
-      if (salah.length) out.masalah.push(`Murid baris ${no}: ${salah.join(", ")} belum benar.`);
-      else out.murid.push({ nama: c[0], kategori: kategori!, tanggal, cara: cara as BarisMurid["cara"], keringanan: ker?.kode ?? "", lunas: c[5].toLowerCase() === "ya" });
-    }
-  for (const { no, c } of sheet("Kas", KOL_KAS)) {
-    const tanggal = bacaTanggal(c[0]);
-    const pos = POS.find((p) => sama(c[1], NAMA_POS[p]));
-    const jenis = (["Masuk", "Keluar"] as const).find((j) => sama(c[2], j));
-    const nominal = Math.round(Number(/^\d+(\.\d+)?$/.test(c[4]) && !/^\d{1,3}(\.\d{3})+$/.test(c[4]) ? c[4] : c[4].replace(/[^\d]/g, "")));
-    const salah = [!tanggal && "tanggal", !pos && "pos", !jenis && "masuk/keluar", c[3].length < 2 && "keterangan", !(nominal > 0) && "nominal"].filter(Boolean);
-    if (salah.length) out.masalah.push(`Kas baris ${no}: ${salah.join(", ")} belum benar.`);
-    else out.kas.push({ tanggal, pos: pos!, jenis: jenis!, keterangan: c[3], nominal } satisfies BarisKas);
+  const murid = wb.getWorksheet("Murid");
+  const kas = wb.getWorksheet("Kas");
+  if (!murid && !kas) out.masalah.push("Sheet Murid dan Kas tidak ditemukan.");
+  if (murid) {
+    if (a) bacaMurid(murid, a, out);
+    else out.masalah.push("Aturan PMB tahun ini belum dibuat, jadi data murid dilewati.");
   }
+  if (kas) bacaKas(kas, out);
   return out;
 }
 

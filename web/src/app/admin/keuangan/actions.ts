@@ -6,6 +6,8 @@ import { driveLink, fileFromForm, saveFile } from "@/lib/files";
 import {
   ASAL_KATEGORI,
   bagiPembayaran,
+  cariGelombang,
+  DAFTAR_ULANG,
   geserTahun,
   hitungTagihan,
   jumlah,
@@ -439,52 +441,100 @@ export async function hapusNotulen(id: string): Promise<Hasil> {
 
 /* ---------------- Unggah Excel (cadangan) ---------------- */
 
-export type BarisMurid = { nama: string; kategori: Kategori; tanggal: string; cara: "tunai" | "cicil"; keringanan: string; lunas: boolean };
+export type BarisMurid = { nama: string; kategori: Kategori; tanggal: string; cara: "" | "tunai" | "cicil"; keringanan: string; lunas: boolean; nominal: Nominal };
 export type BarisKas = { tanggal: string; pos: (typeof POS)[number]; jenis: "Masuk" | "Keluar"; keterangan: string; nominal: number };
-export type Pratinjau = { error?: string; murid: BarisMurid[]; kas: BarisKas[]; masalah: string[] };
+/** `ada` = sudah tercatat di web, jadi dilewati saat disimpan. */
+export type Pratinjau = { error?: string; murid: (BarisMurid & { status: string; beda: string; ada: boolean })[]; kas: (BarisKas & { ada: boolean })[]; masalah: string[] };
+
+const kunciMurid = (m: { nama: string; kategori: string }) => `${kunciNama(m.nama)}|${m.kategori}`;
+function tandaiMurid<T extends { nama: string; kategori: string }>(baru: T[], tercatat: { nama: string; kategori: string }[]) {
+  const ada = new Set(tercatat.map(kunciMurid));
+  return baru.map((m) => {
+    const k = kunciMurid(m);
+    const sudah = ada.has(k);
+    ada.add(k); // nama yang sama dua kali di satu file hanya disimpan sekali
+    return { ...m, ada: sudah };
+  });
+}
+type KunciKas = { tanggal: string; pos: string; jenis: string; keterangan: string; nominal: number };
+function tandaiKas<T extends KunciKas>(baru: T[], tercatat: KunciKas[]) {
+  const kunci = (k: KunciKas) => [k.tanggal, k.pos, k.jenis, k.keterangan.toLowerCase(), k.nominal].join("|");
+  // Dihitung per jumlah: dua transaksi kembar di file, satu sudah tercatat, berarti satu lagi baru.
+  const sisa = new Map<string, number>();
+  for (const k of tercatat) sisa.set(kunci(k), (sisa.get(kunci(k)) ?? 0) + 1);
+  return baru.map((k) => {
+    const n = sisa.get(kunci(k)) ?? 0;
+    if (n) sisa.set(kunci(k), n - 1);
+    return { ...k, ada: n > 0 };
+  });
+}
 
 /** Baca template Excel dan tampilkan dulu isinya. Belum menyimpan apa pun. */
 export async function bacaExcel(tahun: string, form: FormData): Promise<Pratinjau> {
   const kosong: Pratinjau = { murid: [], kas: [], masalah: [] };
   try {
     await actionYayasan();
+    zTahun.parse(tahun);
     const f = form.get("file");
     if (!(f instanceof File) || !f.size) return { ...kosong, error: "Pilih file Excel dulu." };
     if (f.size > 2 * 1024 * 1024) return { ...kosong, error: "File terlalu besar (maks 2 MB)." };
     const { bacaTemplate } = await import("@/lib/pmb/excel");
-    return await bacaTemplate(Buffer.from(await f.arrayBuffer()), (await getTahun(zTahun.parse(tahun)))?.aturan ?? null);
+    const p = await bacaTemplate(Buffer.from(await f.arrayBuffer()), (await getTahun(tahun))?.aturan ?? null);
+    const [murid, kas] = await Promise.all([listMurid({ tahun }, { fresh: true }), listKas({ tahun }, { fresh: true })]);
+    return { ...p, murid: tandaiMurid(p.murid, murid), kas: tandaiKas(p.kas, kas) };
   } catch (e) {
     return { ...kosong, error: e instanceof Error && /Khusus/.test(e.message) ? e.message : "File tidak bisa dibaca. Pakai template .xlsx dari sistem." };
   }
 }
 
 const zImpor = z.object({
-  murid: z.array(z.object({ nama: z.string().trim().min(2).max(80), kategori: z.enum(KATEGORI), tanggal: zTanggal, cara: z.enum(["tunai", "cicil"]), keringanan: z.string().max(20), lunas: z.boolean() })).max(300),
+  murid: z
+    .array(z.object({ nama: z.string().trim().min(2).max(80), kategori: z.enum(KATEGORI), tanggal: z.union([z.literal(""), zTanggal]), cara: z.enum(["", "tunai", "cicil"]), keringanan: z.string().max(20), lunas: z.boolean(), nominal: zNominal }))
+    .max(300, "Maksimal 300 murid sekali unggah"),
   kas: z.array(z.object({ tanggal: zTanggal, pos: z.enum(POS), jenis: z.enum(["Masuk", "Keluar"]), keterangan: z.string().trim().min(2).max(300), nominal: z.number().int().positive().max(10_000_000_000) })).max(1000),
 });
 
 export async function simpanExcel(tahun: string, input: z.input<typeof zImpor>): Promise<Hasil> {
-  const pesan: string[] = [];
   return jalankan(async (me) => {
     zTahun.parse(tahun);
     const v = zImpor.parse(input);
-    // Murid dengan aturan yang sama disimpan sekali jalan, lewat jalur yang sama dengan form web.
-    const grup = new Map<string, BarisMurid[]>();
-    for (const m of v.murid) {
-      const k = JSON.stringify([m.kategori, m.tanggal, m.cara, m.keringanan, m.lunas]);
-      grup.set(k, [...(grup.get(k) ?? []), m]);
-    }
-    for (const g of grup.values()) {
-      for (let i = 0; i < g.length; i += 100) {
-        const h = await tambahMurid({ tahun, kategori: g[0].kategori, tanggal: g[0].tanggal, cara: g[0].cara, kuotaPenuh: false, keringanan: g[0].keringanan, murid: g.slice(i, i + 100).map((m) => ({ nama: m.nama, asal_id: "" })), lunas: g[0].lunas, metode: "Tunai" });
-        pesan.push(h.ok ?? h.error ?? "");
+    const pesan: string[] = [];
+    if (v.murid.length) {
+      const t = await getTahun(tahun, { fresh: true });
+      if (!t) return { error: `Aturan PMB ${labelTahun(tahun)} belum dibuat.` };
+      if (v.murid.some((m) => m.keringanan && !t.aturan.keringanan.some((k) => k.kode === m.keringanan))) return { error: "Keringanan tidak dikenal. Unggah ulang filenya." };
+      const baru = tandaiMurid(v.murid, await listMurid({ tahun }, { fresh: true })).filter((m) => !m.ada);
+      // Angka per pos dipakai apa adanya dari file, bukan dihitung ulang.
+      const baris = baru.map((m) => ({
+        id: newId("M"),
+        tahun,
+        nama: m.nama,
+        kategori: m.kategori,
+        tgl_daftar: m.tanggal,
+        gelombang: m.tanggal && !DAFTAR_ULANG.includes(m.kategori) ? (cariGelombang(t.aturan, m.tanggal)?.nama ?? "") : "",
+        cara_bayar: m.cara,
+        keringanan: m.keringanan,
+        ...m.nominal,
+        total: jumlah(m.nominal),
+        alasan: "",
+        catatan: "",
+        status: "Aktif",
+        asal_id: "",
+        dibuat_oleh: me.nama,
+        dibuat: stempel(),
+      }));
+      if (baris.length) await db.append("PmbMurid", ...baris);
+      const lunas = baru.map((m, i) => ({ m, id: baris[i].id })).filter(({ m }) => m.lunas && jumlah(m.nominal) > 0);
+      if (lunas.length) {
+        const no = await nomorKuitansi(tahun);
+        await db.append("PmbBayar", ...lunas.map(({ m, id }) => barisBayar({ id, nama: m.nama, tahun }, m.nominal, no(), m.tanggal, "Tunai", "", me.nama)));
       }
+      const lewat = v.murid.length - baru.length;
+      pesan.push(`${baris.length} murid ditambahkan${lunas.length ? `, ${lunas.length} langsung lunas` : ""}${lewat ? `, ${lewat} dilewati karena sudah ada` : ""}.`);
     }
     if (v.kas.length) {
-      const kunci = (k: { tanggal: string; pos: string; jenis: string; keterangan: string; nominal: number }) => [k.tanggal, k.pos, k.jenis, k.keterangan.toLowerCase(), k.nominal].join("|");
-      const ada = new Set((await listKas({ tahun }, { fresh: true })).map(kunci));
-      const baru = v.kas.filter((k) => !ada.has(kunci(k)));
-      if (baru.length) await db.append("KasPmb", ...baru.map((k) => ({ ...k, id: newId("K"), tahun, kategori: "Umum", nota: "", pasangan_id: "", sumber: "Excel", dicatat_oleh: me.nama, dibuat: stempel() })));
+      const baru = tandaiKas(v.kas, await listKas({ tahun }, { fresh: true })).filter((k) => !k.ada);
+      if (baru.length) await db.append("KasPmb", ...baru.map(({ tanggal, pos, jenis, keterangan, nominal }) => ({ tanggal, pos, jenis, keterangan, nominal, id: newId("K"), tahun, kategori: "Umum", nota: "", pasangan_id: "", sumber: "Excel", dicatat_oleh: me.nama, dibuat: stempel() })));
       pesan.push(`${baru.length} transaksi kas ditambahkan${baru.length < v.kas.length ? `, ${v.kas.length - baru.length} dilewati karena sudah ada` : ""}.`);
     }
     await audit(me, "Unggah Excel keuangan", labelTahun(tahun), null, pesan.join(" "));

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { FileUp } from "lucide-react";
 import { Modal } from "@/components/admin/dialog";
 import { btnGhost, btnPrimary } from "@/components/admin/ui";
-import { labelTahun, NAMA_KATEGORI, NAMA_POS } from "@/lib/pmb/aturan";
+import { jumlah, labelTahun, NAMA_KATEGORI, NAMA_POS } from "@/lib/pmb/aturan";
 import { formatTanggal, rupiah } from "@/lib/time";
 import { bacaExcel, simpanExcel, type Pratinjau } from "./actions";
 import { Galat, useAksi } from "./bantu";
@@ -18,7 +18,8 @@ export function UnggahExcel({ tahun }: { tahun: string }) {
     setOpen(false);
     setData(null);
   };
-  const n = data ? data.murid.length + data.kas.length : 0;
+  const total = data ? data.murid.length + data.kas.length : 0;
+  const n = data ? [...data.murid, ...data.kas].filter((x) => !x.ada).length : 0;
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={btnGhost}>
@@ -60,24 +61,28 @@ export function UnggahExcel({ tahun }: { tahun: string }) {
               </ul>
             </div>
           )}
-          {n > 0 && (
+          {total > 0 && (
             <ul className="max-h-64 divide-y divide-line overflow-y-auto rounded-xl border border-line">
               {data!.murid.map((m, i) => (
-                <li key={`m${i}`} className="flex justify-between gap-3 px-3 py-2">
-                  <span>{m.nama}</span>
-                  <span className="text-right text-muted">
-                    {NAMA_KATEGORI[m.kategori]}, {m.cara}
-                    {m.lunas ? ", lunas" : ""}, {formatTanggal(m.tanggal)}
+                <li key={`m${i}`} className={`flex justify-between gap-3 px-3 py-2 ${m.ada ? "opacity-60" : ""}`}>
+                  <span>
+                    {m.nama}
+                    <span className="block text-xs text-muted">
+                      {[NAMA_KATEGORI[m.kategori], m.status, m.cara === "cicil" ? "dicicil" : m.cara, m.lunas && "lunas", m.tanggal ? formatTanggal(m.tanggal) : "tanpa tanggal"].filter(Boolean).join(", ")}
+                    </span>
+                    {m.ada ? <span className="block text-xs font-semibold">Sudah ada, dilewati</span> : m.beda && <span className="block text-xs font-semibold text-amber-700 dark:text-amber-300">{m.beda}</span>}
                   </span>
+                  <span className="shrink-0 tabular-nums">{rupiah(jumlah(m.nominal))}</span>
                 </li>
               ))}
               {data!.kas.map((k, i) => (
-                <li key={`k${i}`} className="flex justify-between gap-3 px-3 py-2">
+                <li key={`k${i}`} className={`flex justify-between gap-3 px-3 py-2 ${k.ada ? "opacity-60" : ""}`}>
                   <span>
                     {k.keterangan}
                     <span className="block text-xs text-muted">
                       {NAMA_POS[k.pos]}, {formatTanggal(k.tanggal)}
                     </span>
+                    {k.ada && <span className="block text-xs font-semibold">Sudah ada, dilewati</span>}
                   </span>
                   <span className="shrink-0 tabular-nums">
                     {k.jenis} {rupiah(k.nominal)}
