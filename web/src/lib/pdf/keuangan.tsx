@@ -169,10 +169,6 @@ export async function renderKuitansi(b: Bayar, m: Murid | undefined, o: { school
             <Text>Cara bayar: {b.metode}</Text>
             <Text style={st.bold}>{o.sisa > 0 ? `Sisa tagihan: ${rupiah(o.sisa)}` : "LUNAS"}</Text>
           </View>
-          <View style={{ width: 160 }}>
-            <Text>Penerima,</Text>
-            <Text style={{ marginTop: 26 }}>( {aman(b.dicatat_oleh) || "................................"} )</Text>
-          </View>
         </View>
       </Page>
     </Document>,
