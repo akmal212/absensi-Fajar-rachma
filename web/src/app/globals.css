@@ -297,6 +297,17 @@ body {
   animation: pulseRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+/* Garis SVG (pathLength=1) yang tergambar sekali. Tanpa animasi, garisnya tampil utuh. */
+.gambar {
+  stroke-dasharray: 1;
+  animation: gambar 0.5s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+.gambar-2 { animation-duration: 0.3s; animation-delay: 0.45s; }
+@keyframes gambar {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  10% { opacity: 1; }
+}
+
 /* ============ MODE RINGAN ============
  * Untuk HP spek rendah: tanpa gradient, shadow tebal, blur, ilustrasi & animasi.
  */

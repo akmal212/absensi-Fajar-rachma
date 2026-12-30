@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import { CountUp } from "@/components/ui/count-up";
 import { BackHeader } from "@/components/guru/back-header";
 import { KalenderBulan } from "@/components/guru/kalender-bulan";
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +42,9 @@ export default async function Riwayat({ searchParams }: { searchParams: Promise<
         <section className="card grid grid-cols-4 divide-x divide-line py-3 text-center">
           {stats.map((x) => (
             <div key={x.label} className="px-1">
-              <p className={`text-2xl font-bold tabular-nums ${x.c}`}>{x.value}</p>
+              <p className={`text-2xl font-bold tabular-nums ${x.c}`}>
+                <CountUp to={x.value} />
+              </p>
               <p className="text-[11px]/4 text-muted">{x.label}</p>
             </div>
           ))}

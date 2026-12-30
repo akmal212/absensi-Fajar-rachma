@@ -132,7 +132,7 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
       <div className="card rise mx-4 mt-6 p-6 text-center">
         <div className="relative mx-auto flex size-20 items-center justify-center">
           <span aria-hidden className="lite-hide pulse-ring absolute inset-0 rounded-full bg-brand/25" />
-          <CheckCircle2 className="pop-in relative size-16 text-brand" />
+          <CentangBerhasil />
         </div>
         <h2 className="mt-3 text-xl font-bold">{result.mode === "masuk" ? "Check in berhasil" : "Check out berhasil"}</h2>
         <p className="mt-1 text-muted">{result.message}</p>
@@ -238,6 +238,16 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
         </p>
       )}
     </div>
+  );
+}
+
+/** Lingkaran menutup lalu centang tergambar. Di Mode Ringan / gerak dikurangi langsung tampil utuh. */
+function CentangBerhasil() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="relative size-16 text-brand">
+      <circle cx="12" cy="12" r="10" pathLength={1} className="gambar -rotate-90 origin-center" />
+      <path d="m8 12.5 2.8 2.8L16.5 9.5" pathLength={1} className="gambar gambar-2" />
+    </svg>
   );
 }
 
