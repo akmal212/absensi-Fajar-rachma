@@ -1,5 +1,6 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { catat, hapusBatas, ipDari, penuh } from "@/lib/batas";
 import { findByLoginId, verifyPassword } from "@/lib/repo/pegawai";
 import { maybeSync } from "@/lib/sync";
 
@@ -12,11 +13,11 @@ class LoginDibatasi extends CredentialsSignin {
 }
 
 /**
- * Pembatas login best-effort: 5 kali gagal per ID dalam 10 menit. Disimpan di memori instance,
- * jadi hanya memperlambat tebak-tebakan (bukan jaminan penuh di lingkungan serverless).
+ * Pembatas login: 5 kali gagal per ID, dan 30 per IP (longgar, karena satu WiFi sekolah dipakai banyak guru),
+ * dalam 10 menit. Lihat lib/batas.ts.
  */
-const gagal = new Map<string, { n: number; sampai: number }>();
-const MAKS_GAGAL = 5;
+const MAKS_GAGAL_ID = 5;
+const MAKS_GAGAL_IP = 30;
 const JENDELA_MS = 10 * 60_000;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -26,19 +27,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
       credentials: { id: {}, password: {} },
-      async authorize(c) {
+      async authorize(c, req) {
         const loginId = String(c?.id ?? "").trim();
         const password = String(c?.password ?? "");
         if (!loginId || !password) throw new LoginGagal();
-        const g = gagal.get(loginId);
-        if (g && g.sampai > Date.now() && g.n >= MAKS_GAGAL) throw new LoginDibatasi();
+        const kunciId = `login:${loginId}`;
+        const kunciIp = `login-ip:${ipDari(req)}`;
+        if (penuh(kunciId, MAKS_GAGAL_ID) || penuh(kunciIp, MAKS_GAGAL_IP)) throw new LoginDibatasi();
         const p = await findByLoginId(loginId);
         if (!p || !p.aktif || !(await verifyPassword(p, password))) {
-          const aktif = g && g.sampai > Date.now();
-          gagal.set(loginId, { n: (aktif ? g.n : 0) + 1, sampai: aktif ? g.sampai : Date.now() + JENDELA_MS });
+          catat(kunciId, JENDELA_MS);
+          catat(kunciIp, JENDELA_MS);
           throw new LoginGagal();
         }
-        gagal.delete(loginId);
+        hapusBatas(kunciId);
         maybeSync("login"); // sinkron Neon↔Sheets di belakang layar, dibatasi satu kali per jeda
         return { id: p.id, name: p.nama, email: p.email_google || null };
       },

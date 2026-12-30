@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { ipDari, lewatBatas } from "@/lib/batas";
 import { db } from "@/lib/db";
-import { handle } from "@/lib/session";
+import { handle, HttpError } from "@/lib/session";
 
 const Body = z.object({ serial: z.string().trim().min(4).max(40), code: z.string().regex(/^\d{6}$/) });
 
@@ -9,6 +10,7 @@ const Body = z.object({ serial: z.string().trim().min(4).max(40), code: z.string
  * device_id + token SEKALI SAJA; setelah dibaca, token dihapus dari sheet.
  */
 export const POST = handle(async (req: Request) => {
+  if (lewatBatas(`alat:${ipDari(req)}`, 120, 60_000)) throw new HttpError(429, "Terlalu sering. Coba lagi beberapa saat lagi.");
   const { serial, code } = Body.parse(await req.json().catch(() => ({})));
   const row = (await db.all("Pairing", { fresh: true })).find((r) => r.kode === code && r.serial === serial);
   if (!row) return Response.json({ status: "unknown" }, { status: 404 });

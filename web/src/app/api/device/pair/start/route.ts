@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ipDari, lewatBatas } from "@/lib/batas";
 import { db } from "@/lib/db";
 import { pairCode } from "@/lib/repo/perangkat";
 import { handle, HttpError } from "@/lib/session";
@@ -12,6 +13,7 @@ const TTL_MS = 10 * 60_000;
  * Respons: kode 6 digit yang ditampilkan di LCD dan dimasukkan admin di web.
  */
 export const POST = handle(async (req: Request) => {
+  if (lewatBatas(`pairing:${ipDari(req)}`, 10, 10 * 60_000)) throw new HttpError(429, "Terlalu sering. Coba lagi beberapa saat lagi.");
   const { serial } = Body.parse(await req.json().catch(() => ({})));
   const rows = await db.all("Pairing", { fresh: true });
   const now = Date.now();

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { punch } from "@/lib/attendance";
+import { lewatBatas } from "@/lib/batas";
 import { driveLink, fileFromForm, saveFile } from "@/lib/files";
 import { checkGeofence } from "@/lib/geo";
 import { getAbsensiHari } from "@/lib/repo/absensi";
@@ -17,6 +18,7 @@ const Body = z.object({
 /** Absen hari ini milik yang login; dipakai HP untuk memastikan kiriman yang balasannya hilang. */
 export const GET = handle(async () => {
   const me = await apiUser();
+  if (lewatBatas(`cek-absen:${me.id}`, 30, 60_000)) throw new HttpError(429, "Terlalu sering. Tunggu sebentar.");
   const sg = await getSettings();
   const n = nowParts(new Date(), settingsFor(sg, await listUnit(sg), me.unit).zona_waktu);
   const a = await getAbsensiHari(me.id, n.date, { fresh: true });
@@ -33,6 +35,7 @@ export const POST = handle(async (req: Request) => {
   // Waktu absen = saat request DITERIMA, sebelum ada panggilan Sheets/Drive. Retry atau antrean tidak boleh membuat orang tercatat telat.
   const t0 = new Date();
   const me = await apiUser();
+  if (lewatBatas(`absen:${me.id}`, 10, 60_000)) throw new HttpError(429, "Terlalu sering mengirim. Tunggu 1 menit lalu coba lagi.");
   const form = await req.formData();
   const b = Body.parse(Object.fromEntries(form));
   const sg = await getSettings();

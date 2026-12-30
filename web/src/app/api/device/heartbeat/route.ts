@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ipDari, lewatBatas } from "@/lib/batas";
 import { db } from "@/lib/db";
 import { updatePegawai } from "@/lib/repo/pegawai";
 import { commands, deviceFromRequest } from "@/lib/repo/perangkat";
@@ -13,6 +14,7 @@ const Body = z.object({ firmware: z.string().max(30).optional(), done: z.array(z
  * untuk sinkron RTC, dan antrean perintah (mis. enroll sidik jari).
  */
 export const POST = handle(async (req: Request) => {
+  if (lewatBatas(`alat:${ipDari(req)}`, 120, 60_000)) throw new HttpError(429, "Terlalu sering. Coba lagi beberapa saat lagi.");
   const d = await deviceFromRequest(req);
   if (!d) throw new HttpError(401, "Perangkat tidak dikenal / dinonaktifkan");
   const body = Body.parse(await req.json().catch(() => ({})));

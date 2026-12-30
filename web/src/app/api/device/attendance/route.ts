@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ipDari, lewatBatas } from "@/lib/batas";
 import { punch } from "@/lib/attendance";
 import { db } from "@/lib/db";
 import { listPegawai } from "@/lib/repo/pegawai";
@@ -27,6 +28,7 @@ function parseTs(ts: string | number, tz: string) {
  * sehingga aman dikirim ulang jika respons sebelumnya terputus.
  */
 export const POST = handle(async (req: Request) => {
+  if (lewatBatas(`alat:${ipDari(req)}`, 120, 60_000)) throw new HttpError(429, "Terlalu sering. Coba lagi beberapa saat lagi.");
   const d = await deviceFromRequest(req);
   if (!d) throw new HttpError(401, "Perangkat tidak dikenal / dinonaktifkan");
   const { events } = Body.parse(await req.json().catch(() => ({})));
