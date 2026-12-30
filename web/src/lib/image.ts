@@ -17,6 +17,14 @@ export async function compressImage(src: Sumber, max = 720, quality = 0.6): Prom
   return blob;
 }
 
+/** Logo kop surat: PNG supaya latar transparan tidak menjadi hitam, sisi terpanjang maks 400px. */
+export async function compressLogo(src: Blob): Promise<{ blob: Blob; rasio: number }> {
+  const { draw, w, h } = await muat(src);
+  const c = gambar(draw, w, h, Math.min(1, 400 / Math.max(w, h)));
+  lepas(draw);
+  return { blob: await toBlob(c, 1, "image/png"), rasio: c.width / c.height };
+}
+
 /** Batas foto absensi: 25 KB, lebar 400px. */
 export const FOTO_ABSEN = { maxBytes: 25 * 1024, lebar: 400, kualitas: 0.7 };
 

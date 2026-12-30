@@ -9,6 +9,7 @@ const MENU = [
   ["/admin/keuangan/murid", "Murid PMB"],
   ["/admin/keuangan/kas", "Kas"],
   ["/admin/keuangan/pmb", "Aturan & Docs"],
+  ["/admin/keuangan/kop", "Kop Surat"],
   ["/admin/keuangan/notulen", "Notulen"],
 ];
 

@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileDown, Plus, Trash2, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+import { KopSurat } from "@/components/admin/kop-surat";
 import { btnGhost, btnPrimary, inputSm } from "@/components/admin/ui";
 import { DAFTAR_ULANG, isiPenanda, jumlah, KATEGORI, NAMA_KATEGORI, NAMA_POS, periksaAturan, POS, type Aturan, type Dokumen, type Kategori, type Pos, type Potongan } from "@/lib/pmb/aturan";
 import { BAGIAN, susunDokumen, totalRincian, type Bagian, type Blok } from "@/lib/pmb/dokumen";
+import type { Kop } from "@/lib/pmb/kop";
 import { simpanTahun } from "../../actions";
 import { Galat, InputRp, useAksi } from "../../bantu";
 
@@ -13,7 +16,7 @@ const kep = "border border-line bg-surface-2 px-2 py-2 text-xs font-semibold whi
 const sel = "h-10 w-full bg-transparent px-2 text-sm outline-none focus:bg-brand-50 focus:ring-2 focus:ring-inset focus:ring-brand";
 const PMB = KATEGORI.filter((x) => !DAFTAR_ULANG.includes(x));
 
-export function EditorPmb({ tahun, aturanAwal, dokumenAwal }: { tahun: string; aturanAwal: Aturan; dokumenAwal: Dokumen }) {
+export function EditorPmb({ tahun, aturanAwal, dokumenAwal, kop }: { tahun: string; aturanAwal: Aturan; dokumenAwal: Dokumen; kop: Kop }) {
   const [a, setA] = useState(aturanAwal);
   const [d, setD] = useState(dokumenAwal);
   const [simpanan, setSimpanan] = useState(() => JSON.stringify([aturanAwal, dokumenAwal]));
@@ -249,7 +252,7 @@ export function EditorPmb({ tahun, aturanAwal, dokumenAwal }: { tahun: string; a
         </>
       )}
 
-      {tab === "Pratinjau & unduh" && <PratinjauDokumen tahun={tahun} a={a} d={d} berubah={berubah} />}
+      {tab === "Pratinjau & unduh" && <PratinjauDokumen tahun={tahun} a={a} d={d} kop={kop} berubah={berubah} />}
 
       {(berubah || error) && (
         <div className="sticky bottom-3 z-20 mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-lg">
@@ -345,7 +348,7 @@ function Teks({ judul, v, on }: { judul: string; v: string; on: (v: string) => v
   );
 }
 
-function PratinjauDokumen({ tahun, a, d, berubah }: { tahun: string; a: Aturan; d: Dokumen; berubah: boolean }) {
+function PratinjauDokumen({ tahun, a, d, kop, berubah }: { tahun: string; a: Aturan; d: Dokumen; kop: Kop; berubah: boolean }) {
   const [bagian, setBagian] = useState<Bagian>("semua");
   const halaman = useMemo(() => {
     const out: Blok[][] = [[]];
@@ -380,10 +383,14 @@ function PratinjauDokumen({ tahun, a, d, berubah }: { tahun: string; a: Aturan; 
           <FileDown className="size-4" /> Unduh Word
         </a>
         {berubah && <span className="text-sm text-muted">Simpan dulu sebelum mengunduh.</span>}
+        <Link href="/admin/keuangan/kop" className="ml-auto text-sm font-semibold text-brand-700">
+          Atur kop surat
+        </Link>
       </div>
       <div className="space-y-6">
         {halaman.map((h, i) => (
           <Kertas key={i}>
+            {kop.tampil && <KopSurat kop={kop} />}
             {h.map((b, j) => (
               <BlokWeb key={j} b={b} />
             ))}

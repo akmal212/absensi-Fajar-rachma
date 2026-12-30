@@ -2,12 +2,15 @@ import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@
 import { registerStdFonts } from "pdfkit";
 import Helvetica from "pdfkit/standard-fonts/Helvetica";
 import HelveticaBold from "pdfkit/standard-fonts/HelveticaBold";
+import TimesBold from "pdfkit/standard-fonts/TimesBold";
 import { POS, NAMA_POS, NAMA_KATEGORI, labelTahun, terbilang } from "../pmb/aturan";
 import { totalRincian, type Blok } from "../pmb/dokumen";
+import { barisKop, ukuranLogo } from "../pmb/kop";
+import type { KopCetak } from "../repo/kop";
 import type { Bayar, Murid } from "../repo/keuangan";
 import { formatTanggal, rupiah } from "../time";
 
-registerStdFonts(Helvetica, HelveticaBold);
+registerStdFonts(Helvetica, HelveticaBold, TimesBold);
 
 /** Font standar PDF hanya mengenal Latin-1; huruf lain diganti supaya tidak menjadi kotak. */
 const aman = (s: string) =>
@@ -20,6 +23,8 @@ const aman = (s: string) =>
 
 const st = StyleSheet.create({
   page: { paddingVertical: 36, paddingHorizontal: 52, fontSize: 10.5, lineHeight: 1.45, fontFamily: "Helvetica", color: "#111" },
+  // Kop memakan tempat, jadi teksnya dirapatkan supaya surat daftar ulang tetap satu halaman.
+  pageKop: { paddingTop: 28, fontSize: 10, lineHeight: 1.25 },
   bold: { fontFamily: "Helvetica-Bold" },
   judul: { fontSize: 13, fontFamily: "Helvetica-Bold", textAlign: "center" },
   sel: { padding: 4, borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: "#666" },
@@ -107,7 +112,35 @@ function BlokPdf({ b, lanjut }: { b: Blok; lanjut?: Blok }) {
   }
 }
 
-export async function renderDokumenPmb(judul: string, blok: Blok[]) {
+const CM = 28.35; // titik PDF per sentimeter
+
+/** `fixed` membuat kop terulang di setiap halaman, termasuk halaman lanjutan. */
+function KopPdf({ k: { kop, logo } }: { k: KopCetak }) {
+  const u = ukuranLogo(kop);
+  const lebar = u.lebar * CM;
+  return (
+    <View fixed style={{ marginBottom: 12, color: kop.warna, fontFamily: "Helvetica-Bold" }}>
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
+        <Image src={logo} style={{ width: lebar, height: u.tinggi * CM }} />
+        <View style={{ flex: 1, textAlign: "center", paddingHorizontal: 8 }}>
+          {kop.nama ? <Text style={{ fontFamily: "Times-Bold", fontSize: 17, lineHeight: 1.2 }}>{kop.nama}</Text> : null}
+          {kop.sub ? <Text style={{ fontSize: 11, lineHeight: 1.2 }}>{aman(kop.sub)}</Text> : null}
+          {barisKop(kop).map((x, i) => (
+            <Text key={i} style={{ fontSize: 8, lineHeight: 1.2 }}>
+              {aman(x)}
+            </Text>
+          ))}
+        </View>
+        <View style={{ width: lebar }} />
+      </View>
+      <View style={{ height: 2.5, backgroundColor: kop.warna, marginTop: 6 }} />
+      <View style={{ height: 0.6, backgroundColor: kop.warna, marginTop: 1 }} />
+    </View>
+  );
+}
+
+export async function renderDokumenPmb(judul: string, blok: Blok[], kop: KopCetak | null = null) {
   const halaman: Blok[][] = [[]];
   for (const b of blok) {
     if (b.t === "halaman") halaman.push([]);
@@ -118,7 +151,8 @@ export async function renderDokumenPmb(judul: string, blok: Blok[]) {
       {halaman
         .filter((h) => h.length)
         .map((h, i) => (
-          <Page key={i} size="A4" style={st.page}>
+          <Page key={i} size="A4" style={kop ? [st.page, st.pageKop] : st.page}>
+            {kop && <KopPdf k={kop} />}
             {h.map((b, j) => (
               <BlokPdf key={j} b={b} lanjut={h[j + 1]} />
             ))}

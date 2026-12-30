@@ -6,6 +6,7 @@ import { PageHead } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/badge";
 import { labelTahun } from "@/lib/pmb/aturan";
 import { getTahun } from "@/lib/repo/keuangan";
+import { getKop } from "@/lib/repo/kop";
 import { requireYayasan } from "@/lib/session";
 import { AksiTahun } from "../aksi";
 import { EditorPmb } from "./editor";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ tahun: st
 
 export default async function EditPmb({ params }: { params: Promise<{ tahun: string }> }) {
   await requireYayasan();
-  const t = await getTahun((await params).tahun, { fresh: true });
+  const [t, kop] = await Promise.all([getTahun((await params).tahun, { fresh: true }), getKop({ fresh: true })]);
   if (!t) notFound();
   return (
     <>
@@ -27,7 +28,7 @@ export default async function EditPmb({ params }: { params: Promise<{ tahun: str
         <Badge tone={t.status === "Aktif" ? "Disetujui" : t.status === "Draf" ? "Telat" : ""}>{t.status}</Badge>
         <AksiTahun id={t.id} status={t.status} bisaHapus={false} />
       </PageHead>
-      <EditorPmb key={t.id} tahun={t.id} aturanAwal={t.aturan} dokumenAwal={t.dokumen} />
+      <EditorPmb key={t.id} tahun={t.id} aturanAwal={t.aturan} dokumenAwal={t.dokumen} kop={kop} />
     </>
   );
 }

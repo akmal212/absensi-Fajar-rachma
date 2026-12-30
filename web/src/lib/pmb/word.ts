@@ -1,13 +1,49 @@
 import "server-only";
-import { AlignmentType, BorderStyle, Document, Packer, PageBreak, Paragraph, Table, TableCell, TableRow, TabStopType, TextRun, WidthType } from "docx";
+import { AlignmentType, BorderStyle, Document, Header, ImageRun, LineRuleType, Packer, PageBreak, Paragraph, Table, TableCell, TableRow, TabStopType, TextRun, VerticalAlign, WidthType } from "docx";
+import type { KopCetak } from "../repo/kop";
 import { totalRincian, type Blok } from "./dokumen";
+import { barisKop, ukuranLogo } from "./kop";
 
 const LEBAR = 9354; // lebar isi A4 (twip) dengan margin 2,2 cm
 const FONT = "Arial";
 const NONE = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
 const POLOS = { top: NONE, bottom: NONE, left: NONE, right: NONE, insideHorizontal: NONE, insideVertical: NONE };
 
-export async function buatWord(judul: string, blok: Blok[]) {
+/** Header Word meniru file kop asli: logo, teks di tengah, lalu garis tebal-tipis. */
+function headerKop({ kop, logo }: KopCetak) {
+  const u = ukuranLogo(kop);
+  const warna = kop.warna.slice(1);
+  const kolLogo = Math.round(u.lebar * 567) + 240; // twip; 567 twip = 1 cm
+  const lebar = [kolLogo, LEBAR - kolLogo * 2, kolLogo];
+  const baris = (text: string, size: number, font = FONT, scale = 100) => new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text, bold: true, size, font, scale, color: warna })] });
+  const sel = (i: number, children: Paragraph[]) => new TableCell({ width: { size: lebar[i], type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, margins: { top: 0, bottom: 0, left: 0, right: 0 }, borders: { top: NONE, bottom: NONE, left: NONE, right: NONE }, children });
+  const gambar = new ImageRun({ type: logo.format, data: logo.data, transformation: { width: Math.round(u.lebar * 37.8), height: Math.round(u.tinggi * 37.8) } });
+  return new Header({
+    children: [
+      new Table({
+        width: { size: LEBAR, type: WidthType.DXA },
+        columnWidths: lebar,
+        borders: POLOS,
+        rows: [
+          new TableRow({
+            children: [
+              sel(0, [new Paragraph({ alignment: AlignmentType.CENTER, children: [gambar] })]),
+              sel(1, [
+                ...(kop.nama ? [baris(kop.nama, 31, "Times New Roman", 113)] : []),
+                ...(kop.sub ? [baris(kop.sub, 22, FONT, 109)] : []),
+                ...barisKop(kop).map((x) => baris(x, 16, FONT, 90)),
+              ]),
+              sel(2, [new Paragraph({})]),
+            ],
+          }),
+        ],
+      }),
+      new Paragraph({ border: { bottom: { style: BorderStyle.THICK_THIN_SMALL_GAP, size: 12, color: warna, space: 1 } }, spacing: { before: 40, line: 120, lineRule: LineRuleType.EXACT } }),
+    ],
+  });
+}
+
+export async function buatWord(judul: string, blok: Blok[], kop: KopCetak | null = null) {
   const isi: (Paragraph | Table)[] = [];
   const p = (teks: string, o: { bold?: boolean; size?: number; tengah?: boolean; before?: number; after?: number } = {}) =>
     new Paragraph({ alignment: o.tengah ? AlignmentType.CENTER : undefined, spacing: { before: o.before ?? 0, after: o.after ?? 80 }, children: [new TextRun({ text: teks, bold: o.bold, size: o.size })] });
@@ -57,7 +93,13 @@ export async function buatWord(judul: string, blok: Blok[]) {
     title: judul,
     creator: "Yayasan Fajar Rachma",
     styles: { default: { document: { run: { font: FONT, size: 21 } } } },
-    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1100, bottom: 1100, left: 1276, right: 1276 } } }, children: isi }],
+    sections: [
+      {
+        properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: kop ? 2268 : 1100, bottom: 1100, left: 1276, right: 1276, header: 567 } } },
+        headers: kop ? { default: headerKop(kop) } : undefined,
+        children: isi,
+      },
+    ],
   });
   return Packer.toBuffer(doc);
 }
