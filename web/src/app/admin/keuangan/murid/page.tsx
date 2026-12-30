@@ -30,6 +30,7 @@ export default async function MuridPmb({ searchParams }: { searchParams: Promise
     gelombang: m.gelombang,
     cara: m.cara_bayar,
     keringanan: aturan?.keringanan.find((k) => k.kode === m.keringanan)?.nama ?? m.keringanan,
+    kodeKeringanan: m.keringanan,
     tagihan: m.tagihan,
     total: m.total,
     dibayar: jumlah(lunas.get(m.id) ?? NOL),
@@ -57,7 +58,7 @@ export default async function MuridPmb({ searchParams }: { searchParams: Promise
           </Link>
         </div>
       )}
-      <MuridGrid key={dipilih} rows={rows} hariIni={nowParts().date} />
+      <MuridGrid key={dipilih} rows={rows} hariIni={nowParts().date} opsiKeringanan={aturan?.keringanan.map((k) => ({ kode: k.kode, nama: k.nama })) ?? []} />
     </>
   );
 }

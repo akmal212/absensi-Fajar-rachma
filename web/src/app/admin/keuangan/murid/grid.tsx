@@ -20,6 +20,7 @@ export type MuridBaris = {
   gelombang: string;
   cara: string;
   keringanan: string;
+  kodeKeringanan: string;
   tagihan: Nominal;
   total: number;
   dibayar: number;
@@ -33,7 +34,9 @@ const KOLOM: Kolom[] = [{ kunci: "nama", jenis: "teks" }, ...POS.map((p) => ({ k
 const kotak = "border border-line p-0";
 const kepala = `border border-line bg-surface-2 px-1.5 py-2 text-xs font-semibold whitespace-nowrap`;
 
-export function MuridGrid({ rows, hariIni }: { rows: MuridBaris[]; hariIni: string }) {
+type Opsi = { kode: string; nama: string }[];
+
+export function MuridGrid({ rows, hariIni, opsiKeringanan }: { rows: MuridBaris[]; hariIni: string; opsiKeringanan: Opsi }) {
   const [cari, setCari] = useState("");
   const [belum, setBelum] = useState(false);
   const [alasan, setAlasan] = useState("");
@@ -225,12 +228,12 @@ export function MuridGrid({ rows, hariIni }: { rows: MuridBaris[]; hariIni: stri
           </div>
         </div>
       )}
-      {detail && <Detail key={detail.id} m={detail} hariIni={hariIni} onTutup={() => setBuka("")} />}
+      {detail && <Detail key={detail.id} m={detail} hariIni={hariIni} opsiKeringanan={opsiKeringanan} onTutup={() => setBuka("")} />}
     </PilihProvider>
   );
 }
 
-function Detail({ m, hariIni, onTutup }: { m: MuridBaris; hariIni: string; onTutup: () => void }) {
+function Detail({ m, hariIni, opsiKeringanan, onTutup }: { m: MuridBaris; hariIni: string; opsiKeringanan: Opsi; onTutup: () => void }) {
   const sisa = m.total - m.dibayar;
   // Bawaan mengikuti sisa terbaru, tetapi angka yang sudah diketik tidak boleh ikut berubah.
   const [ketik, setUang] = useState<number | null>(null);
@@ -247,6 +250,26 @@ function Detail({ m, hariIni, onTutup }: { m: MuridBaris; hariIni: string; onTut
     <Modal open onClose={onTutup} title={m.nama} wide>
       <div className="space-y-4">
         <p className="text-sm text-muted">{[NAMA_KATEGORI[m.kategori], m.tgl && `daftar ${formatTanggal(m.tgl)}`, m.gelombang, m.cara && (m.cara === "cicil" ? "dicicil" : "tunai"), m.keringanan].filter(Boolean).join(" · ")}</p>
+        {opsiKeringanan.length > 0 && (
+          <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
+            Status siswa (keringanan)
+            <select
+              value={m.kodeKeringanan}
+              disabled={pending}
+              onChange={(e) => jalan(() => ubahMurid({ perubahan: [{ id: m.id, keringanan: e.target.value }], alasan: "" }))}
+              className={inputSm}
+            >
+              <option value="">Tanpa keringanan</option>
+              {opsiKeringanan.map((k) => (
+                <option key={k.kode} value={k.kode}>
+                  {k.nama}
+                </option>
+              ))}
+              {m.kodeKeringanan && !opsiKeringanan.some((k) => k.kode === m.kodeKeringanan) && <option value={m.kodeKeringanan}>{m.kodeKeringanan}</option>}
+            </select>
+            <span className="text-xs font-normal text-muted">Nominal tagihan tidak ikut berubah.</span>
+          </label>
+        )}
         {(m.alasan || m.catatan) && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">{[m.alasan, m.catatan].filter(Boolean).join(". ")}</p>}
         <dl className="grid grid-cols-1 gap-x-6 min-[480px]:grid-cols-2 gap-y-1 text-sm">
           {POS.filter((p) => edit || m.tagihan[p]).map((p) => (

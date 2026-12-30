@@ -207,7 +207,7 @@ const barisBayar = (m: { id: string; nama: string; tahun: string }, n: Nominal, 
 });
 
 const zUbah = z.object({
-  perubahan: z.array(z.object({ id: z.string(), nama: z.string().trim().min(2, "Nama terlalu pendek").max(80).optional(), nominal: zNominal.partial().optional() })).min(1).max(200),
+  perubahan: z.array(z.object({ id: z.string(), nama: z.string().trim().min(2, "Nama terlalu pendek").max(80).optional(), nominal: zNominal.partial().optional(), keringanan: z.string().max(20).optional() })).min(1).max(200),
   alasan: z.string().trim().max(300),
 });
 
@@ -218,17 +218,22 @@ export async function ubahMurid(input: z.input<typeof zUbah>): Promise<Hasil> {
     if (v.perubahan.some((p) => p.nominal) && v.alasan.length < 3) return { error: "Isi alasan perubahan nominal." };
     const [semua, bayar] = await Promise.all([listMurid({}, { fresh: true }), listBayar({}, { fresh: true })]);
     const lunas = sudahBayar(bayar);
+    const tahun = v.perubahan.some((p) => p.keringanan !== undefined) ? await listTahun({ fresh: true }) : [];
+    const namaKeringanan = (t: string, kode: string) => (kode ? (tahun.find((x) => x.id === t)?.aturan.keringanan.find((k) => k.kode === kode)?.nama ?? kode) : "tanpa keringanan");
     const siap = v.perubahan.map((p) => {
       const m = semua.find((x) => x.id === p.id);
       if (!m) throw new Error("Data murid berubah. Muat ulang halaman.");
+      if (p.keringanan && !tahun.find((x) => x.id === m.tahun)?.aturan.keringanan.some((k) => k.kode === p.keringanan)) throw new Error("Keringanan tidak dikenal.");
       const n = { ...m.tagihan, ...p.nominal };
       for (const x of POS) if (n[x] < (lunas.get(m.id)?.[x] ?? 0)) throw new Error(`${m.nama}: ${NAMA_POS[x]} tidak boleh di bawah yang sudah dibayar (${rupiah(lunas.get(m.id)![x])}).`);
       return { m, n, p };
     });
     for (const { m, n, p } of siap) {
-      await db.update("PmbMurid", m._row, { ...(p.nama ? { nama: p.nama } : {}), ...(p.nominal ? { ...p.nominal, total: jumlah(n), alasan: v.alasan } : {}) });
+      // Ganti status keringanan tidak menghitung ulang tagihan.
+      await db.update("PmbMurid", m._row, { ...(p.nama ? { nama: p.nama } : {}), ...(p.keringanan !== undefined ? { keringanan: p.keringanan } : {}), ...(p.nominal ? { ...p.nominal, total: jumlah(n), alasan: v.alasan } : {}) });
       const ket = POS.filter((x) => n[x] !== m.tagihan[x]).map((x) => `${NAMA_POS[x]} ${rupiah(m.tagihan[x])} -> ${rupiah(n[x])}`);
       if (p.nama && p.nama !== m.nama) ket.push(`nama -> ${p.nama}`);
+      if (p.keringanan !== undefined && p.keringanan !== m.keringanan) ket.push(`keringanan ${namaKeringanan(m.tahun, m.keringanan)} -> ${namaKeringanan(m.tahun, p.keringanan)}`);
       await audit(me, "Ubah murid PMB", `${m.nama} ${labelTahun(m.tahun)}`, null, `${ket.join("; ")}${v.alasan ? ` (${v.alasan})` : ""}`);
     }
     return { ok: `${siap.length} murid diperbarui.` };
