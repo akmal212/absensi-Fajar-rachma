@@ -13,11 +13,11 @@ const POLOS = { top: NONE, bottom: NONE, left: NONE, right: NONE, insideHorizont
 function headerKop({ kop, logo }: KopCetak) {
   const u = ukuranLogo(kop);
   const warna = kop.warna.slice(1);
-  const kolLogo = Math.round(u.lebar * 567) + 240; // twip; 567 twip = 1 cm
+  const kolLogo = Math.round((logo ? u.lebar : 0) * 567) + 240; // twip; 567 twip = 1 cm
   const lebar = [kolLogo, LEBAR - kolLogo * 2, kolLogo];
   const baris = (text: string, size: number, font = FONT, scale = 100) => new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text, bold: true, size, font, scale, color: warna })] });
   const sel = (i: number, children: Paragraph[]) => new TableCell({ width: { size: lebar[i], type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER, margins: { top: 0, bottom: 0, left: 0, right: 0 }, borders: { top: NONE, bottom: NONE, left: NONE, right: NONE }, children });
-  const gambar = new ImageRun({ type: logo.format, data: logo.data, transformation: { width: Math.round(u.lebar * 37.8), height: Math.round(u.tinggi * 37.8) } });
+  const gambar = logo ? [new ImageRun({ type: logo.format, data: logo.data, transformation: { width: Math.round(u.lebar * 37.8), height: Math.round(u.tinggi * 37.8) } })] : [];
   return new Header({
     children: [
       new Table({
@@ -27,7 +27,7 @@ function headerKop({ kop, logo }: KopCetak) {
         rows: [
           new TableRow({
             children: [
-              sel(0, [new Paragraph({ alignment: AlignmentType.CENTER, children: [gambar] })]),
+              sel(0, [new Paragraph({ alignment: AlignmentType.CENTER, children: gambar })]),
               sel(1, [
                 ...(kop.nama ? [baris(kop.nama, 31, "Times New Roman", 113)] : []),
                 ...(kop.sub ? [baris(kop.sub, 22, FONT, 109)] : []),

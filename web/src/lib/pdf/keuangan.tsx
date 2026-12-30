@@ -117,12 +117,12 @@ const CM = 28.35; // titik PDF per sentimeter
 /** `fixed` membuat kop terulang di setiap halaman, termasuk halaman lanjutan. */
 function KopPdf({ k: { kop, logo } }: { k: KopCetak }) {
   const u = ukuranLogo(kop);
-  const lebar = u.lebar * CM;
+  const lebar = logo ? u.lebar * CM : 0;
   return (
     <View fixed style={{ marginBottom: 12, color: kop.warna, fontFamily: "Helvetica-Bold" }}>
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         {/* eslint-disable-next-line jsx-a11y/alt-text */}
-        <Image src={logo} style={{ width: lebar, height: u.tinggi * CM }} />
+        {logo && <Image src={logo} style={{ width: lebar, height: u.tinggi * CM }} />}
         <View style={{ flex: 1, textAlign: "center", paddingHorizontal: 8 }}>
           {kop.nama ? <Text style={{ fontFamily: "Times-Bold", fontSize: 17, lineHeight: 1.2 }}>{kop.nama}</Text> : null}
           {kop.sub ? <Text style={{ fontSize: 11, lineHeight: 1.2 }}>{aman(kop.sub)}</Text> : null}

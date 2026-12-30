@@ -15,15 +15,15 @@ export const zKop = z.object({
 });
 export type Kop = z.infer<typeof zKop>;
 
-/** Sesuai file "Kop Surat Yayasan Fajar Rachma A4.docx". */
+/** Sengaja kosong: identitas sekolah diisi lewat tab Kop Surat (tersimpan di Sheet dan Drive), tidak ditulis di repo. */
 export const KOP_BAWAAN: Kop = {
   tampil: true,
-  nama: "YAYASAN “FAJAR RACHMA”",
-  sub: "PERUM PADEPOKAN  GANESA II",
-  keterangan: "Jl. Padepokan Ganesa II  Blok A Pandean Lamper - Semarang\nTELP. (024)  6723683 - 6732686 - 6731254\nKelompok Bermain / Play Group, Taman Kanak - Kanak & Taman Pendidikan Al - Qur’an",
+  nama: "",
+  sub: "",
+  keterangan: "",
   warna: "#0C6418",
   logo: "",
-  rasio: 615087 / 756000,
+  rasio: 1,
   lebarCm: 1.7,
 };
 
@@ -36,4 +36,7 @@ export function ukuranLogo(k: Kop) {
   return { lebar: t * k.rasio, tinggi: t };
 }
 
-export const urlLogo = (k: Kop) => (k.logo ? `/api/files/${encodeURIComponent(k.logo)}` : "/kop-logo.png");
+export const urlLogo = (k: Kop) => (k.logo ? `/api/files/${encodeURIComponent(k.logo)}` : "");
+
+/** Kop yang belum diisi apa pun tidak dicetak (supaya tidak muncul garis saja). */
+export const adaKop = (k: Kop) => k.tampil && Boolean(k.nama || k.sub || k.logo || barisKop(k).length);

@@ -48,12 +48,16 @@ export function FormKop({ awal }: { awal: Kop }) {
         </label>
 
         <div className="flex flex-wrap items-center gap-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logo?.url ?? urlLogo(k)} alt="Logo kop saat ini" className="size-20 rounded-2xl border border-line bg-white object-contain p-1" />
+          {logo || k.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo?.url ?? urlLogo(k)} alt="Logo kop saat ini" className="size-20 rounded-2xl border border-line bg-white object-contain p-1" />
+          ) : (
+            <span className="grid size-20 place-items-center rounded-2xl border border-dashed border-line text-xs text-muted">Tanpa logo</span>
+          )}
           <div className="space-y-2">
             <div className="flex flex-wrap gap-2">
               <label className={`${btnGhost} cursor-pointer`}>
-                Ganti logo
+                {logo || k.logo ? "Ganti logo" : "Unggah logo"}
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -81,7 +85,7 @@ export function FormKop({ awal }: { awal: Kop }) {
                   ubah({ logo: "", rasio: KOP_BAWAAN.rasio });
                 }}
               >
-                Pakai logo bawaan
+                Hapus logo
               </button>
             </div>
             <label className="flex items-center gap-2 text-sm">
@@ -110,17 +114,7 @@ export function FormKop({ awal }: { awal: Kop }) {
         </label>
 
         <Galat>{error}</Galat>
-        <div className="flex flex-wrap justify-between gap-2">
-          <button
-            type="button"
-            className={btnGhost}
-            onClick={() => {
-              setLogo(null);
-              setK({ ...KOP_BAWAAN, tampil: k.tampil });
-            }}
-          >
-            Kembalikan ke bawaan
-          </button>
+        <div className="flex justify-end">
           <button type="submit" disabled={pending || !berubah} className={btnPrimary}>
             {pending ? "Menyimpan…" : "Simpan"}
           </button>
