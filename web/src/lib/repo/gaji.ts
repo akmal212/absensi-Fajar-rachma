@@ -46,6 +46,17 @@ export async function listGaji(f: { periode?: string; pegawaiId?: string } = {})
     .sort((a, b) => (a.periode === b.periode ? a.nama.localeCompare(b.nama) : b.periode.localeCompare(a.periode)));
 }
 
+type Rekening = Pick<Gaji, "bank" | "no_rekening" | "nama_pemilik_rekening">;
+
+/**
+ * Rekening yang berlaku untuk satu baris gaji. Belum dibayar = selalu ikut data pegawai terbaru (termasuk bila dikosongkan);
+ * sudah ditransfer = salinan di baris gaji, sebagai riwayat.
+ */
+export const rekeningGaji = (g: Gaji, p?: Rekening | null): Rekening => {
+  const { bank, no_rekening, nama_pemilik_rekening } = g.status !== "Sudah Ditransfer" && p ? p : g;
+  return { bank, no_rekening, nama_pemilik_rekening };
+};
+
 /**
  * Buat baris gaji "Belum Dibayar" untuk semua pegawai aktif yang belum punya baris di periode ini.
  * Aman dipanggil berulang (hanya menambah yang belum ada). Nominal disalin dari bulan sebelumnya.

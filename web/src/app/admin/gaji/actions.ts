@@ -5,7 +5,7 @@ import type { FormState } from "@/components/ui/form";
 import { db } from "@/lib/db";
 import { driveLink, fileFromForm, saveFile } from "@/lib/files";
 import { audit } from "@/lib/repo/audit";
-import { money, pastikanDaftarGaji, totalGaji } from "@/lib/repo/gaji";
+import { money, pastikanDaftarGaji, totalGaji, rekeningGaji, type Gaji } from "@/lib/repo/gaji";
 import { notify } from "@/lib/repo/notifikasi";
 import { listPegawai, maskRekening, verifyPassword } from "@/lib/repo/pegawai";
 import { clearGajiUnlock, setGajiUnlock } from "@/lib/gaji-unlock";
@@ -110,20 +110,21 @@ export async function tandaiTransfer(_: FormState, form: FormData): Promise<Form
     const row = rows.find((g) => g.id === id);
     if (!row || row.status === "Sudah Ditransfer") continue;
     const p = pegawai.find((x) => x.id === row.pegawai_id);
+    const rek = rekeningGaji(row as unknown as Gaji, p);
     const patch = {
       status: "Sudah Ditransfer",
       tgl_transfer: `${t.date} ${t.time}`,
       ditandai_oleh: me.nama,
       ...(bukti ? { bukti_transfer: bukti } : {}),
-      // Rekening dipastikan sesuai data terbaru jika sebelumnya kosong.
-      ...(!row.no_rekening && p?.no_rekening ? { bank: p.bank, no_rekening: p.no_rekening, nama_pemilik_rekening: p.nama_pemilik_rekening } : {}),
+      // Rekening saat ditransfer disimpan sebagai riwayat.
+      ...rek,
     };
     await db.update("Gaji", row._row, patch);
-    await audit(me, "Tandai gaji sudah ditransfer", `${row.nama} ${row.periode}`, "Belum Dibayar", `${rupiah(money(row.total))} ke ${row.bank || p?.bank} ${maskRekening(row.no_rekening || p?.no_rekening || "")}`);
+    await audit(me, "Tandai gaji sudah ditransfer", `${row.nama} ${row.periode}`, "Belum Dibayar", `${rupiah(money(row.total))} ke ${rek.bank} ${maskRekening(rek.no_rekening)}`);
     if (p)
       await notify(p, {
         judul: `Gaji ${formatPeriode(row.periode)} sudah ditransfer`,
-        isi: `Gaji ${formatPeriode(row.periode)} sebesar ${rupiah(money(row.total))} sudah ditransfer ke rekening ${row.bank || p.bank} ${maskRekening(row.no_rekening || p.no_rekening)}. Slip gaji bisa diunduh di aplikasi.`,
+        isi: `Gaji ${formatPeriode(row.periode)} sebesar ${rupiah(money(row.total))} sudah ditransfer${rek.no_rekening ? ` ke rekening ${rek.bank} ${maskRekening(rek.no_rekening)}` : ""}. Slip gaji bisa diunduh di aplikasi.`,
         link: "/gaji",
       });
     n++;

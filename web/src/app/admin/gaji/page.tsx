@@ -4,7 +4,7 @@ import { PageHead, Stat } from "@/components/admin/ui";
 import { UnitFilter, validUnit } from "@/components/admin/unit-filter";
 import { MonthNav, validPeriod } from "@/components/ui/month-nav";
 import { listAbsensi } from "@/lib/repo/absensi";
-import { listGaji, money, pastikanDaftarGaji } from "@/lib/repo/gaji";
+import { listGaji, money, pastikanDaftarGaji, rekeningGaji } from "@/lib/repo/gaji";
 import { listIzin } from "@/lib/repo/izin";
 import { listPegawai } from "@/lib/repo/pegawai";
 import { getSettings, listUnit } from "@/lib/repo/settings";
@@ -59,10 +59,7 @@ export default async function AdminGaji({ searchParams }: { searchParams: Promis
       potongan: money(g.potongan),
       keterangan_potongan: g.keterangan_potongan,
       total: money(g.total),
-      // Rekening: pakai snapshot di baris gaji; jika kosong, data terbaru pegawai.
-      bank: g.bank || p?.bank || "",
-      no_rekening: g.no_rekening || p?.no_rekening || "",
-      nama_pemilik_rekening: g.nama_pemilik_rekening || p?.nama_pemilik_rekening || "",
+      ...rekeningGaji(g, p),
       status: g.status,
       tgl_transfer: g.tgl_transfer,
       bukti: g.bukti_transfer ? fileUrl(g.bukti_transfer) : "",
