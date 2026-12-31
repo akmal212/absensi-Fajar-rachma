@@ -29,3 +29,6 @@ export const STATUS_TONE: Record<string, string> = {
 
 /** Nama jenis pengajuan untuk ditampilkan ("Acara" → "Izin Acara"; data lama "Izin"/"Cuti" tetap). */
 export const labelJenis = (j: string) => (j === "Acara" ? "Izin Acara" : j === "Sakit" ? "Izin Sakit" : j);
+
+/** Nama aplikasi; nama sekolah yang sudah diawali "Absensi" tidak diberi awalan lagi. */
+export const namaApp = (nama: string) => (/^absensi\b/i.test(nama) ? nama : `Absensi ${nama}`);

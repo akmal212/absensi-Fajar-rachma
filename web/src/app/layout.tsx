@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { getBranding } from "@/lib/repo/settings";
+import { namaApp } from "@/lib/ui";
 import "./globals.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
@@ -10,7 +11,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 export async function generateMetadata(): Promise<Metadata> {
   const b = await getBranding();
   return {
-    title: { default: `Absensi ${b.name}`, template: `%s · ${b.name}` },
+    title: { default: namaApp(b.name), template: `%s · ${b.name}` },
     description: `Sistem absensi & gaji ${b.name}`,
     manifest: "/manifest.webmanifest",
     icons: { icon: b.logo, apple: b.logo },

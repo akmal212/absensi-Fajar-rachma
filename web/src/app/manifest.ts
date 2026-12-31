@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { getBranding } from "@/lib/repo/settings";
+import { namaApp } from "@/lib/ui";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const b = await getBranding();
   return {
     id: "/",
-    name: `Absensi ${b.name}`,
+    name: namaApp(b.name),
     short_name: b.name,
     lang: "id",
     start_url: "/",
