@@ -144,6 +144,8 @@ export const TABS = {
   ],
   KasPmb: ["id", "tahun", "tanggal", "pos", "jenis", "kategori", "keterangan", "nominal", "nota", "pasangan_id", "sumber", "dicatat_oleh", "dibuat"],
   Notulen: ["id", "tahun", "tanggal", "judul", "tempat", "peserta", "isi", "keputusan", "lampiran", "dibuat_oleh", "dibuat"],
+  // Agenda kalender (bukan libur): satu baris per tanggal.
+  Agenda: ["id", "tanggal", "judul"],
 } as const;
 
 export type TabName = keyof typeof TABS;
@@ -155,6 +157,7 @@ export const TEXT_COLUMNS: Partial<Record<TabName, string[]>> = {
   Absensi: ["tanggal", "jam_masuk", "jam_pulang"],
   Izin: ["tgl_mulai", "tgl_selesai"],
   Libur: ["tanggal"],
+  Agenda: ["tanggal"],
   Pairing: ["kode"],
   Unit: ["jam_masuk", "jam_pulang", "hari_kerja"],
   PmbMurid: ["tahun", "tgl_daftar"],
@@ -209,7 +212,7 @@ export const DEFAULT_UNITS: { kode: string; nama: string; warna: string }[] = [
 ];
 
 /**
- * Libur nasional awal (tanggal merah). Bisa ditambah/dihapus di web (Pengaturan) atau langsung di sheet "Libur".
+ * Libur nasional awal (tanggal merah). Bisa ditambah/dihapus di web (menu Kalender) atau langsung di sheet "Libur".
  * Cuti bersama tidak dimasukkan. Tanggal hari raya berbasis kalender bulan perlu dicek ulang dengan SKB resmi tiap tahun.
  */
 export const LIBUR_AWAL: [string, string][] = [

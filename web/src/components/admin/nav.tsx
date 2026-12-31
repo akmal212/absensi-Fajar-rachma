@@ -3,7 +3,7 @@ import { useId } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { m } from "motion/react";
-import { CalendarCheck2, ClipboardList, Cpu, DatabaseZap, FileSpreadsheet, Landmark, LayoutDashboard, Lock, ScrollText, Settings, Users, Wallet } from "lucide-react";
+import { CalendarCheck2, CalendarDays, ClipboardList, Cpu, DatabaseZap, FileSpreadsheet, Landmark, LayoutDashboard, Lock, ScrollText, Settings, Users, Wallet } from "lucide-react";
 
 type Item = { href: string; label: string; icon: typeof Wallet; yayasanOnly?: boolean; gaji?: boolean };
 
@@ -15,6 +15,7 @@ const GRUP: { judul: string; menu: Item[] }[] = [
     menu: [
       { href: "/admin/absensi", label: "Absensi", icon: CalendarCheck2 },
       { href: "/admin/izin", label: "Izin", icon: ClipboardList },
+      { href: "/admin/kalender", label: "Kalender", icon: CalendarDays },
       { href: "/admin/rekap", label: "Rekap & Export", icon: FileSpreadsheet },
     ],
   },
