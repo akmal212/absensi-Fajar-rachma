@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useMemo, useState } from "react";
 import { LocateFixed } from "lucide-react";
 import { btnGhost } from "@/components/admin/ui";
 import { Field, FormMsg, inputCls, SubmitBtn } from "@/components/ui/form";
@@ -87,6 +87,7 @@ export function PengaturanForm({ s }: { s: S }) {
 export function LogoForm({ logo }: { logo: string }) {
   const [state, action, pending] = useActionState(gantiLogo, null);
   const [msg, setMsg] = useState<string | null>(null);
+  const pesan = useMemo(() => (msg ? { ok: msg } : null), [msg]);
   return (
     <section className="card mb-6 flex flex-wrap items-center gap-5 p-5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -118,7 +119,7 @@ export function LogoForm({ logo }: { logo: string }) {
           </button>
         </div>
         <div className="mt-2">
-          <FormMsg state={state ?? (msg ? { ok: msg } : null)} />
+          <FormMsg state={state ?? pesan} />
         </div>
       </div>
     </section>
@@ -128,6 +129,7 @@ export function LogoForm({ logo }: { logo: string }) {
 export function LatarLoginForm({ bg }: { bg: string | null }) {
   const [state, action, pending] = useActionState(gantiLatarLogin, null);
   const [msg, setMsg] = useState<string | null>(null);
+  const pesan = useMemo(() => (msg ? { ok: msg } : null), [msg]);
   return (
     <section className="card mb-6 flex flex-wrap items-center gap-5 p-5">
       {bg ? (
@@ -166,7 +168,7 @@ export function LatarLoginForm({ bg }: { bg: string | null }) {
           )}
         </div>
         <div className="mt-2">
-          <FormMsg state={state ?? (msg ? { ok: msg } : null)} />
+          <FormMsg state={state ?? pesan} />
         </div>
       </div>
     </section>

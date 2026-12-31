@@ -20,10 +20,15 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 export type FormState = { ok?: string; error?: string } | null;
 
+// Hasil yang sudah ditampilkan. Formulir di dalam modal dipasang ulang tiap dibuka, sedangkan hasil lamanya masih tersimpan.
+const sudahTampil = new WeakSet<object>();
+
 export function FormMsg({ state }: { state: FormState }) {
   // Pesan sukses tampil sebagai toast (tidak menggeser tata letak); galat tetap di tempat.
   useEffect(() => {
-    if (state?.ok) toast.success(state.ok);
+    if (!state?.ok || sudahTampil.has(state)) return;
+    sudahTampil.add(state);
+    toast.success(state.ok);
   }, [state]);
   if (!state?.error) return null;
   return (
