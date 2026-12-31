@@ -149,7 +149,7 @@ export default async function AdminAbsensi({ searchParams }: { searchParams: Pro
                   ))}
                 </div>
               </td>
-              <td className={`${td} max-w-[220px] text-xs text-muted`}>{a.keterangan}</td>
+              <td className={`${td} min-w-[180px] max-w-[260px] text-xs break-words`}>{a.keterangan.split("; ").map((k, i) => (k ? <p key={i}>{k}</p> : null))}</td>
               <td className={td}>
                 {bisaEdit && <AbsensiEditor rec={a} pegawai={peg} date={a.tanggal} />}
               </td>

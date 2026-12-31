@@ -13,6 +13,8 @@ const Body = z.object({
   lat: z.coerce.number().min(-90).max(90),
   lng: z.coerce.number().min(-180).max(180),
   accuracy: z.coerce.number().min(0).max(100000),
+  // Opsional, supaya HP yang masih memuat halaman versi lama tetap bisa absen.
+  keterangan: z.string().max(500).default("").transform((s) => s.replace(/\s+/g, " ").trim().slice(0, 150)),
 });
 
 /** Absen hari ini milik yang login; dipakai HP untuk memastikan kiriman yang balasannya hilang. */
@@ -72,7 +74,8 @@ export const POST = handle(async (req: Request) => {
     geo: { lat: +b.lat.toFixed(6), lng: +b.lng.toFixed(6), distance: g.distance },
     photo: driveLink(fileId),
     review: !g.inside,
-    note: !g.inside ? `Di luar radius ${g.distance} m` : undefined,
+    note:
+      [!g.inside && `Di luar radius ${g.distance} m`, b.keterangan && `${b.mode === "masuk" ? "Masuk" : "Pulang"}: ${b.keterangan}`].filter(Boolean).join("; ") || undefined,
   });
   if (!("status" in r)) throw new HttpError(409, r.message);
 

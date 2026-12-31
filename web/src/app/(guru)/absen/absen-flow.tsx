@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, CheckCircle2, ImageUp, Loader2, LocateFixed, MapPin, RefreshCcw, XCircle } from "lucide-react";
+import { Camera, CheckCircle2, ImageUp, Loader2, LocateFixed, MapPin, NotebookPen, RefreshCcw, XCircle } from "lucide-react";
 import { checkGeofence } from "@/lib/geo";
 import { compressFotoAbsen } from "@/lib/image";
 
@@ -51,6 +51,7 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
   const [locating, setLocating] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
+  const [keterangan, setKeterangan] = useState("");
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const terkirim = useRef(false);
@@ -108,6 +109,7 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
     fd.set("lng", String(pos.lng));
     fd.set("accuracy", String(pos.accuracy));
     fd.set("foto", photo.blob, "foto.jpg");
+    if (keterangan.trim()) fd.set("keterangan", keterangan.trim());
     let hasil: Result;
     try {
       const { res, data } = await ambil("/api/absen", { method: "POST", body: fd });
@@ -216,6 +218,22 @@ export function AbsenFlow({ mode, school }: { mode: "masuk" | "pulang"; school: 
           <Camera className="size-5 text-brand" /> 2. Foto
         </h2>
         <PhotoPicker photo={photo} onChange={setPhoto} />
+      </section>
+
+      <section className="card rise rise-2 p-4">
+        <label htmlFor="keterangan" className="flex items-center gap-2 font-semibold">
+          <NotebookPen className="size-5 text-brand" /> Keterangan <span className="text-xs font-normal text-muted">(opsional)</span>
+        </label>
+        {geo && !geo.inside && <p className="mt-1 text-xs text-muted">Kamu di luar area sekolah. Tulis alasannya supaya yayasan tahu.</p>}
+        <textarea
+          id="keterangan"
+          value={keterangan}
+          onChange={(e) => setKeterangan(e.target.value)}
+          maxLength={150}
+          rows={2}
+          placeholder="Contoh: rapat di luar sekolah"
+          className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-base outline-none focus:border-brand focus:ring-4 focus:ring-brand-100"
+        />
       </section>
 
       {result && !result.ok && (

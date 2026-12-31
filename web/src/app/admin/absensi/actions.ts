@@ -20,7 +20,7 @@ const Koreksi = z.object({
   jam_pulang: jam,
   status_masuk: z.string().optional(),
   status_pulang: z.string().optional(),
-  keterangan: z.string().max(300).optional(),
+  keterangan: z.string().max(600).optional(),
 });
 
 const sec = (t: string) => (t && t.length === 5 ? `${t}:00` : t);
